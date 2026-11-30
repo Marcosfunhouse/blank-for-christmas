@@ -653,6 +653,7 @@ details.sec>summary{font-family:'Cortesia',cursive;font-weight:400;font-size:22p
 .headshot::before{content:"";position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(233,214,160,.85);transform:rotate(3deg);box-shadow:0 1px 2px rgba(0,0,0,.15)}
 .notecard textarea.t{min-height:96px}
 .adm-note .an-text p{margin:0 0 8px;font-size:15.5px;line-height:1.5}
+.twist-text{font-family:'Courier Prime','Courier New',monospace;font-size:16px;line-height:1.55;background:#fffdf7;border-left:4px solid var(--cran);padding:12px 14px;margin:10px 0;border-radius:4px}
 .pix{image-rendering:pixelated;image-rendering:crisp-edges}
 .hunk-portrait{display:block;width:120px;height:120px;margin:12px auto 4px;border-radius:12px;border:3px solid var(--ink,#1d1d1f);box-shadow:0 6px 14px rgba(0,0,0,.2)}
 .topbar+.round-head,.topbar+.winner{margin-top:112px}
@@ -919,7 +920,7 @@ const MARCO={
     {title:'The Christmas Tree Farm Owner',backstory:"Runs the family's 40-acre tree farm. Can identify spruce vs. fir by smell alone.",vibe:'Burlap, biceps, gentle lumberjack energy.',line:'The best trees are the ones you grow with love.',redflag:'Talks to his trees like employees.',verdict:'Tree whisperer with big arms? Classic holiday-movie excellence.'},
     {title:'The Local Baker Who Wins Every Holiday Contest',backstory:'Runs Sugar & Snow. Known for gingerbread, dimples, and dangerous charm.',vibe:'Flour-dusted, warm, smells like cinnamon.',line:"Careful... my pastries aren't the only thing that's sweet.",redflag:'Wakes up at 3:45 AM and judges you for disliking gingerbread.',verdict:'Feeds you for life. Also dimples. Enough said.'}
   ],
-  twistQuestions:["What would be the most embarrassing thing to happen at a holiday party?", "What would be the most scandalous secret to come out at Christmas dinner?", "What would be the most unbearable thing a relative could do at Christmas?", "What would be the most disappointing gift to unwrap on Christmas morning?", "What would be the most bizarre family Christmas tradition?"]
+  twistQuestions:["What would be an embarrassing thing to happen at a holiday party?", "What would be a scandalous secret to come out at Christmas dinner?", "What would be an unbearable thing a relative could do at Christmas?", "What would be a disappointing gift to unwrap on Christmas morning?", "What would be a bizarre family Christmas tradition?"]
 };
 
 /* Randomizer presets. kind: random = app decides; choose = player taps the outcome (props or a pick). */
@@ -939,7 +940,7 @@ const PRESETS={
   pullCard:{label:'Pull a real card',icon:'cards',kind:'choose',style:'cards',prop:'A deck of cards',instr:'Shuffle one card of each career rank (A, K, Q, J…) face-down. Each player pulls one at random and taps it below.'},
   drawSlip:{label:'Draw a numbered slip',icon:'ticket',kind:'choose',style:'tiles',prop:'Numbered paper slips + a hat',instr:'Number slips of paper and toss them in a hat. Draw one, then tap that number.'},
   digitalHat:{label:'Typed in the app, drawn from a digital hat',icon:'phone',kind:'twist',style:'hat',prop:null,instr:'Everyone types their answers privately in the app. The host taps "Draw from the hat" and each player gets someone else\'s slip.'},
-  paperHat:{label:'Paper slips in a real hat',icon:'slip',kind:'twist',style:'hat',prop:'Paper slips, pens + a hat',instr:'The questions show on screen. Everyone writes answers on paper, folds it and tosses it in a hat. Each player draws one (redraw if it\'s yours) and keeps it for the pitch.'},
+  paperHat:{label:'Paper slips in a real hat',icon:'slip',kind:'twist',style:'hat',prop:'Paper slips, pens + a hat',instr:'The questions show on screen. Everyone writes answers on paper, folds it and tosses it in a hat. Each player draws one (redraw if it\'s yours) and picks one to three answers that fit together for the pitch.'},
   custom:{label:'Our own challenge',icon:'pencil',kind:'choose',style:'tiles',prop:'Your call',instr:'Complete the challenge, then tap the number you won.'}
 };
 const ROUND_PRESETS={
@@ -1388,7 +1389,22 @@ function houseSVG(i){
 }
 function cupSVG(n){return `<svg viewBox="0 0 60 70"><ellipse cx="30" cy="10" rx="24" ry="6" fill="#f2f2f2" stroke="#8a0f22" stroke-width="2"/><path d="M6 10 L13 64 Q30 70 47 64 L54 10 Q30 18 6 10Z" fill="#c42a43" stroke="#8a0f22" stroke-width="2"/><path d="M9 22 Q30 30 51 22" fill="none" stroke="#e86a7e" stroke-width="2"/><text x="30" y="50" font-family="Hanken Grotesk,sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#fff">${n}</text></svg>`;}
 
-function slipOf(p){const g=S.game;const src=g&&g.twists&&g.twists[p.id];return (src&&S.slips[src])||p.drawnSlip||null;}
+function slipOf(p){const g=S.game;const src=g&&g.twists&&g.twists[p.id];const base=(src&&S.slips[src])||p.drawnSlip||null;
+  const idx=g&&g.twistPick&&g.twistPick[p.id];if(!base||!idx||!base.answers)return base;
+  return {...base,full:base.answers,pick:idx,answers:base.answers.map((a,i)=>idx.includes(i)?a:'')};}
+/* The twist = 1 to 3 answers that hang together, in story order (party, dinner, relative, gift, tradition). */
+const TWIST_COMBOS={1:[[0],[1],[2],[3],[4]],2:[[1,2],[2,3],[1,4],[0,1],[3,4],[0,2],[2,4],[1,3]],3:[[0,1,2],[1,2,3],[2,3,4],[1,3,4],[0,2,3],[0,1,4]]};
+function pickTwist(answers){answers=answers||[];const ok=i=>answers[i]&&String(answers[i]).trim();
+  if(answers.length!==5){const have=answers.map((_,i)=>i).filter(ok);return shuffle(have).slice(0,Math.min(have.length,1+Math.floor(Math.random()*3))).sort((a,b)=>a-b);}
+  const r=Math.random();const size=r<.2?1:r<.65?2:3;
+  for(const sz of [size,2,1,3]){const opts=TWIST_COMBOS[sz].filter(c=>c.every(ok));if(opts.length)return opts[Math.floor(Math.random()*opts.length)];}
+  return [];}
+const TWIST_FRAMES=['at the holiday party, disaster: ','at Christmas dinner, a secret comes out: ','a relative crosses the line: ','under the tree, the worst gift: ','the family tradition nobody warned her about: '];
+function twistText(p){const sl=slipOf(p);if(!sl||!sl.answers)return '';const c=C();const idx=sl.pick||sl.answers.map((a,i)=>a?i:-1).filter(i=>i>=0);
+  const fin=x=>{x=String(x||'').trim();return /[.!?…"'”’)]$/.test(x)?x:x+'.';};
+  if(!sl.pick||c.twistQuestions.length!==5)return idx.map(i=>fin(sl.answers[i])).join(' ');
+  const lead=['','Then ','And to top it off, '];
+  return idx.map((i,k)=>{const t=lead[k]+TWIST_FRAMES[i]+fin(sl.answers[i]);return t.charAt(0).toUpperCase()+t.slice(1);}).join(' ');}
 function twistMode(){return (S.game&&S.game.mechanics&&S.game.mechanics.twist)||'digitalHat';}
 function vTwistPaper(){
   const g=S.game,ps=plist(),c=C();const w=S.ui.drawnFor&&S.players[S.ui.drawnFor]?S.ui.drawnFor:null;let top='';
@@ -1397,7 +1413,7 @@ function vTwistPaper(){
      ${c.twistQuestions.map((q,i)=>`<label class="f">${i+1}. ${esc(q)}</label><textarea class="t" rows="2" data-k="dslip${w}${i}" data-slip="${w}" data-i="${i}">${esc(a[i])}</textarea>`).join('')}
      <div class="row" style="margin-top:12px"><button class="btn primary" data-act="saveDrawn" data-id="${w}">Save my slip</button></div></div>`;}
   const qs=`<div class="paper cream"><div class="eyebrow">Grab a slip of paper and a pen</div><h3>Answer these in secret</h3><ol class="twistq">${c.twistQuestions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>
-    <ol class="small" style="margin:10px 0 0;padding-left:18px"><li>Write your answers, fold the slip and toss it in the hat.</li><li>Everyone draws one. Got your own? Put it back and draw again.</li><li>Keep it! Every detail goes into your pitch.</li></ol></div>`;
+    <ol class="small" style="margin:10px 0 0;padding-left:18px"><li>Write your answers, fold the slip and toss it in the hat.</li><li>Everyone draws one. Got your own? Put it back and draw again.</li><li>Keep it! Pick one to three answers that fit together. That’s your twist.</li></ol></div>`;
   const list=`<div class="paper"><h3>Optional: type in your drawn slip</h3><p class="small muted" style="margin-top:0">Skip this if you like. Typing it in puts the twist on your movie card and your pitch sheet.</p><ul class="plist">${ps.map(p=>`<li><span class="dot" style="background:${p.color}"></span><span class="pname">${esc(p.name)}</span><span class="spacer"></span>${p.drawnSlip?(canAct(p)?`<button class="link small" data-act="openDrawn" data-id="${p.id}">Edit</button>`:'')+'<span class="done-badge">✓ Typed in</span>':canAct(p)?`<button class="btn small" data-act="openDrawn" data-id="${p.id}">Type in my slip</button>`:'<span class="small muted">Holding a paper slip</span>'}</li>`).join('')}</ul></div>`;
   return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${esc(twistBlurb())}</p>${slrow('Director: you &amp; your friends',5,1)}</div>${g.cues&&g.cues.twist?`<div class="cue"><span class="cue-l">Host cue</span>${esc(g.cues.twist)}</div>`:''}${top}${qs}${list}`;
 }
@@ -1424,7 +1440,7 @@ function vTwist(){
     if(drawn){const src=g.twists[p.id];return `<li><span class="dot" style="background:${p.color}"></span><span class="pname">${esc(p.name)}</span><span class="spacer"></span>${src&&S.slips[src]?(canAct(p)?`<button class="btn small gold" data-act="showTwist" data-id="${p.id}">Reveal twist</button>`:'<span class="done-badge">Drew a slip</span>'):'<span class="small muted">No slip</span>'}</li>`;}
     return `<li><span class="dot" style="background:${p.color}"></span><span class="pname">${esc(p.name)}</span><span class="spacer"></span>${has?'<span class="done-badge">✓ In the hat</span>':canAct(p)?`<button class="btn small" data-act="openSlip" data-id="${p.id}">Write slip</button>`:'<span class="small muted">Writing…</span>'}</li>`;}).join('')}</ul>
     ${!drawn&&isHost()?`<div class="row" style="margin-top:12px"><button class="btn gold" data-act="drawHat" ${Object.keys(S.slips).filter(id=>S.players[id]).length?'':'disabled'}>Draw from the hat</button><span class="small muted">Everyone gets someone else's slip.</span></div>`:''}
-    ${drawn?'<p class="small muted" style="margin-top:10px">You must use every detail from your slip in your pitch.</p>':''}</div>`;
+    ${drawn?'<p class="small muted" style="margin-top:10px">Your twist mixes one to three answers from the slip. Work every part of it into your pitch.</p>':''}</div>`;
   return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${esc(twistBlurb())}</p>${slrow('Director: you &amp; your friends',5,1)}</div>
   ${g.cues&&g.cues.twist?`<div class="cue"><span class="cue-l">Host cue</span>${esc(g.cues.twist)}</div>`:''}${top}${list}`;
 }
@@ -1629,7 +1645,7 @@ function heuristicVerdict(p){
   const b=soloBrief(p),pp=p.pitch||{};const txt=[pp.title,pp.tagline,pp.plot].join(' ').toLowerCase();
   const has=(t,min)=>keyWords(t,min).some(w=>txt.includes(w));
   const checks={name:has(b.name,3),career:has(b.career),motive:has(b.motive+' '+b.place),hunk:has(b.hunk)};
-  b.twist.forEach((t,i)=>{checks['twist'+i]=!!t.a&&has(t.a,5);});
+  b.twist.forEach((t,i)=>{if(t.a)checks['twist'+i]=has(t.a,5);});
   const used=Object.values(checks).filter(Boolean).length,total=Object.keys(checks).length;
   const plot=(pp.plot||'').trim();const effort=!!(pp.title&&pp.title.trim())&&!!(pp.tagline&&pp.tagline.trim())&&plot.length>=250&&plot.split(/[.!?]+\s/).length>=3;
   const pass=effort&&used>total/2;
@@ -2060,7 +2076,7 @@ A.closeSlip=()=>{S.ui.slipFor=null;render();};
 A.submitSlip=async el=>{const id=el.dataset.id;const solo=!!(S.game&&S.game.solo);const a=(S.ui.slipDraft&&S.ui.slipDraft[id])||[];
   if(a.filter(x=>x&&x.trim()).length<C().twistQuestions.length){toast('Answer every question. Drama requires commitment.');return;}
   await S.store.setSlip(id,{answers:a.map(x=>x.trim()),at:Date.now()});S.ui.slipFor=null;delete S.ui.slipDraft[id];
-  if(solo){await S.store.updateGame({twists:{[id]:id}});toast('Twist locked in');}else toast('Into the hat it goes');render();};
+  if(solo){await S.store.updateGame({twists:{[id]:id},twistPick:{[id]:pickTwist(a.map(x=>x.trim()))}});setTimeout(()=>A.showTwist({dataset:{id}}),250);}else toast('Into the hat it goes');render();};
 A.drawHat=async()=>{
   const ids=plist().map(p=>p.id);const slipIds=Object.keys(S.slips).filter(id=>S.players[id]);
   if(!slipIds.length)return;
@@ -2070,10 +2086,11 @@ A.drawHat=async()=>{
     ids.forEach((pid,k)=>{if(!pool.length)pool=shuffle(slipIds);const s=pool.shift();map[pid]=s;if(s===pid)fixed++;});
     if(!best||fixed<best.f)best={m:map,f:fixed};if(fixed===0||slipIds.length<2)break;
   }
-  await S.store.updateGame({twists:best.m});confetti();
+  const pick={};Object.entries(best.m).forEach(([pid,src])=>{const sl=S.slips[src];if(sl&&sl.answers)pick[pid]=pickTwist(sl.answers);});
+  await S.store.updateGame({twists:best.m,twistPick:pick});confetti();
 };
-A.showTwist=el=>{const p=S.players[el.dataset.id];const src=S.game.twists[el.dataset.id];const s=S.slips[src];const c=C();
-  modal(`<div class="eyebrow">${poss(p.name)} twist</div><div class="reveal-title">Drawn from the hat</div>${c.twistQuestions.map((q,i)=>`<div class="kv"><b>${esc(q)}</b>${esc(s.answers[i]||'')}</div>`).join('')}<p class="small muted">Use every detail in your pitch!</p><div class="row"><span class="spacer"></span><button class="btn primary" data-act="closeModal">Got it</button></div>`);};
+A.showTwist=el=>{const p=S.players[el.dataset.id];if(!p)return;const pp={id:el.dataset.id,...p};const t=twistText(pp);
+  modal(`<div class="eyebrow">${S.game.solo?'A Christmas Twist':poss(p.name)+' twist'}</div><div class="reveal-title">${S.game.solo?'Your twist':'Drawn from the hat'}</div><p class="twist-text">${esc(t)}</p><p class="small muted">Work every part of it into your pitch.</p><div class="row"><span class="spacer"></span><button class="btn primary" data-act="closeModal">Got it</button></div>`);};
 A.tStart=async el=>{const n=el.dataset.t;const t=S.game[n];const left=timerOf(t)>0?timerOf(t):(n==='prep'?S.game.settings.prepMin:S.game.settings.pitchMin)*60000;chime.armed=true;try{const A2=window.AudioContext||window.webkitAudioContext;if(A2&&!chime.c)chime.c=new A2();}catch(e){}await S.store.updateGame({[n]:{endsAt:Date.now()+left,left}});};
 A.tPause=async el=>{const n=el.dataset.t;await S.store.updateGame({[n]:{endsAt:null,left:Math.max(0,timerOf(S.game[n]))}});};
 A.tReset=async el=>{const n=el.dataset.t;await S.store.updateGame({[n]:{endsAt:null,left:(n==='prep'?S.game.settings.prepMin:S.game.settings.pitchMin)*60000}});};
@@ -2265,7 +2282,7 @@ function buildKit(jsPDF,K){
   para('Hand out name tags and Movie Worksheets. Players fill in their worksheet as the night goes on.',{after:10});
   ROUND_KEYS.forEach(k=>{const r=ROUNDS[k];h2(`Round ${r.n}: ${r.title}`);cue(K.cues&&K.cues[k]);label('Read aloud');readAloud(r.blurb);label('How it works');para(kitInstr(k,K),{after:12});});
   h2('Round 5: '+ROUNDS.twist.title);cue(K.cues&&K.cues.twist);label('Read aloud');readAloud(ROUNDS.twist.blurb);
-  label('How it works');para('Give everyone a twist slip. They answer every question in secret, fold it up and toss it in the hat. Then each player draws one (draw again if you get your own). That slip is the dramatic twist in their movie.',{after:12});
+  label('How it works');para('Give everyone a twist slip. They answer every question in secret, fold it up and toss it in the hat. Then each player draws one (draw again if you get your own). They pick one to three answers that fit together. That’s the dramatic twist in their movie.',{after:12});
   h2('Pitch prep');label('Read aloud');readAloud(`You have ${prm} minutes to combine all your elements (your name, your job, your crisis, your hunk and your new twist) into a blockbuster Christmas movie pitch. Fill in the bottom of your Movie Worksheet: a title, a tagline and a plot summary. You must use every detail from your slip. Add as much extra drama as you like. Prepare to sell your story to the movie executives... that's us!`);
   h2('The pitches');para(`The player whose birthday is closest to Christmas goes first; continue clockwise. Each pitch gets ${pm} minutes. Applause is mandatory.`,{after:12});
   h2('Vote & crown the winner');para('Hand out ballots. Everyone votes for their favorite pitch (not their own) and folds the ballot into the hat. Count them dramatically, one at a time.',{after:6});
@@ -2406,7 +2423,7 @@ function dictStart(pid){if(!SR)return;if(DICT)dictStop();
   dictRefreshBtn();}
 function pitchForm(p){
   const d=pitchDraft(p.id);const b=pitchBits(p);const c=C(),sl=slipOf(p);const U=x=>esc(String(x||'').toUpperCase());
-  const tw=sl&&sl.answers?c.twistQuestions.map((q,i)=>sl.answers[i]?esc(sent(sl.answers[i]).replace(/^./,ch=>ch.toUpperCase())):'').filter(Boolean).join(' '):'';
+  const tw=sl&&sl.answers?esc(twistText({id:p.id,...p})):'';
   const scene=b.m?`<div class="sc-slug">INT. ${U(b.m.title)} &mdash; NIGHT</div>`:'';
   const action=`<div class="sc-act">${U(b.full||p.name)}, a ${esc(b.career)}, steps off the train.${b.h?` She falls, eventually, for ${U(b.h.title)}.`:''}</div>${b.h&&b.h.redflag?`<div class="sc-par">(red flag: ${esc(sent(b.h.redflag).replace(/\.$/,''))})</div>`:''}`;
   const twist=`<div class="sc-char">The Twist</div><div class="sc-dia">${tw||esc(twistMode()==='paperHat'?'(Check the paper slip you drew from the hat.)':'(Your twist shows up here once it’s drawn.)')}</div>`;
