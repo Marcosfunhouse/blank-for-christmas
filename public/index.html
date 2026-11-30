@@ -1426,7 +1426,7 @@ function vTwistPaper(){
 }
 function vSoloTwist(sp,sl){const g=S.game;const drawn=!!g.twists;
   const recap=`<ol class="break-recap">${C().twistQuestions.map((q,i)=>`<li><span class="ing-q">${esc(q)}</span> ${esc(sl.answers[i])}</li>`).join('')}</ol>`;
-  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${drawn?'Your twist is locked in. Work every part of it into your pitch.':'Remember those commercial breaks? Surprise. They’re in your movie now.'}</p></div>
+  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${drawn?'Your twist is locked in. Work every part of it into your pitch.':'Surprise! They’re now major plot points you have to work into your summary!'}</p></div>
    <div class="paper cream"><div class="eyebrow">Previously, during the commercials</div><h3>You said all of this</h3>${recap}
    <div class="row" style="margin-top:12px">${drawn?`<button class="btn gold" data-act="showTwist" data-id="${sp.id}">See my twist again</button>`:`<button class="btn primary" data-act="plotTwist">Reveal my twist</button><span class="small muted">Two of these are about to become your plot.</span>`}</div></div>`;}
 function twistBlurb(){return S.game&&S.game.solo?'Every holiday movie needs drama before the happy ending. Answer these, then work every answer into your pitch.':ROUNDS.twist.blurb;}
