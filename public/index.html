@@ -579,6 +579,8 @@ details.sec>summary{font-family:'Cortesia',cursive;font-weight:400;font-size:22p
 .sc-fade{margin:4px 0}.sc-fade.r{text-align:right;margin:12px 0 0}
 .sc-slug{font-weight:700;text-transform:uppercase;margin:12px 0 4px}
 .sc-act{margin:0 0 6px}
+.sc-pts-h{text-align:center;text-decoration:underline;text-transform:uppercase;margin:12px 0 4px}
+.sc-pt .sc-slug{margin:12px 0 2px}.sc-pt .sc-act b{font-weight:700}
 .sc-par{margin:0 0 4px 18%;font-style:italic}
 .sc-char{margin:12px 0 0 30%;text-transform:uppercase}
 .sc-dia{margin:0 8% 8px 16%}
@@ -2462,14 +2464,17 @@ function dictStart(pid){if(!SR)return;if(DICT)dictStop();
 function pitchForm(p){
   const d=pitchDraft(p.id);const b=pitchBits(p);const c=C(),sl=slipOf(p);const U=x=>esc(String(x||'').toUpperCase());
   const tw=sl&&sl.answers?esc(twistText({id:p.id,...p})):'';
-  const scene=b.m?`<div class="sc-slug">INT. ${U(b.m.title)} &mdash; NIGHT</div>`:'';
-  const action=`<div class="sc-act">${U(b.full||p.name)}, a ${esc(b.career)}, steps off the train.${b.h?` She falls, eventually, for ${U(b.h.title)}.`:''}</div>${b.h&&b.h.redflag?`<div class="sc-par">(red flag: ${esc(sent(b.h.redflag).replace(/\.$/,''))})</div>`:''}`;
-  const twist=`<div class="sc-char">The Twist</div><div class="sc-dia">${tw||esc(twistMode()==='paperHat'?'(Check the paper slip you drew from the hat.)':'(Your twist shows up here once it’s drawn.)')}</div>`;
+  const capS=x=>{x=sent(x);return x?x[0].toUpperCase()+x.slice(1):x;};
+  const pt=(lbl,body)=>`<div class="sc-pt"><div class="sc-slug">${lbl}</div><div class="sc-act">${body}</div></div>`;
+  const her=pt('Our leading lady',`${U(b.full||p.name)}${p.career!=null?`, ${esc(b.career)}`:''}.`);
+  const why=b.m?pt('Why she goes home',`<b>${esc(b.m.place)}: ${esc(b.m.title)}.</b> ${esc(b.m.text)}`):'';
+  const match=b.h?pt('Her match',`<b>${esc(b.h.title)}.</b> ${esc(capS(b.h.backstory))}${b.h.vibe?` ${esc(capS(b.h.vibe))}`:''}${b.h.line?`<br>Signature line: “${esc(String(b.h.line).replace(/^["“]|["”]$/g,''))}”`:''}${b.h.redflag?`<br>Red flag: ${esc(capS(b.h.redflag))}`:''}`):'';
+  const twist=pt('The twist',tw||esc(twistMode()==='paperHat'?'(Check the paper slip you drew from the hat.)':'(Your twist shows up here once it’s drawn.)'));
   return `<div class="paper pitchsheet script"><span class="sc-brad t" aria-hidden="true"></span><span class="sc-brad b" aria-hidden="true"></span>
   <div class="sc-top"><button class="link small" data-act="closePitch">Close</button><span class="sc-pg">1.</span></div>
   <div class="sc-ttl">${poss(p.name)} Pitch Draft</div><div class="sc-by">written by<br>${esc(p.name)}</div>
-  <div class="sc-fade">FADE IN:</div>${scene}${action}${twist}
-  <p class="sc-note">Work in as many of these as you can. The twist is where the fun is.</p>
+  <div class="sc-fade">FADE IN:</div><div class="sc-pts-h">Your plot points</div>${her}${why}${match}${twist}
+  <p class="sc-note">Everything you rolled, in one place. Steal as much of it as you can. The twist is where the fun is.</p>
   <div class="sc-field"><label for="pt_${p.id}">TITLE:</label>${sugBtn(`data-kind="pitchTitle" data-pid="${p.id}"`)}</div>
   <input class="t ptitle-in" id="pt_${p.id}" data-k="pt_${p.id}" data-pitch="${p.id}" data-f="title" maxlength="80" placeholder="${esc(b.career)} for Christmas" value="${esc(d.title)}">
   <div class="sc-field"><label for="pg_${p.id}">TAGLINE:</label>${sugBtn(`data-kind="pitchTagline" data-pid="${p.id}"`)}</div>
