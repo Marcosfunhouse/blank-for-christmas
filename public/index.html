@@ -2189,10 +2189,10 @@ A.closeVote=()=>{S.ui.voter=null;render();};
 A.castVote=async el=>{await S.store.setVote(el.dataset.v,{target:el.dataset.t,at:Date.now()});S.ui.voter=null;toast('Ballot sealed');render();};
 A.tv=()=>{S.tv=!S.tv;render();window.scrollTo(0,0);};
 A.menu=()=>{
-  const g=S.game;const host=isHost();const i=PHASES.indexOf(g.phase);
+  const g=S.game;const host=isHost();const PH=gamePhases();const i=PH.indexOf(g.phase);
   modal(`<h3>Menu</h3><div class="stack" style="margin-top:12px">
-   ${host&&i>0?`<button class="btn" data-act="jump" data-to="${PHASES[i-1]}">← Back to: ${esc(phaseName(PHASES[i-1]))}</button>`:''}
-   ${host&&i<PHASES.length-1?`<button class="btn" data-act="jump" data-to="${PHASES[i+1]}">Skip to: ${esc(phaseName(PHASES[i+1]))} →</button>`:''}
+   ${host&&i>0?`<button class="btn" data-act="jump" data-to="${PH[i-1]}">← Back to: ${esc(phaseName(PH[i-1]))}</button>`:''}
+   ${host&&i>=0&&i<PH.length-1?`<button class="btn" data-act="jump" data-to="${PH[i+1]}">Skip to: ${esc(phaseName(PH[i+1]))} →</button>`:''}
    <button class="btn" data-act="howto">Here's how it works</button>
    <button class="btn" data-act="tv">Toggle big-screen view</button>
    <button class="btn" data-act="sfxToggle" data-close="1">Sound effects: ${SFX_ON()?'on':'off'}</button>
@@ -2201,8 +2201,12 @@ A.menu=()=>{
    <button class="btn" data-act="leave">${host?'End game & start over':'Leave game'}</button>
    <button class="btn primary" data-act="closeModal">Close</button></div>`);
 };
-function phaseName(p){return ({lobby:'Casting call',intro:'Opening',prep:'Pitch prep',pitch:'Pitches',vote:'Voting',results:'Results'})[p]||(ROUNDS[p]?`Round ${ROUNDS[p].n}`:p);}
+/* Solo has no casting call, pitches or voting: prep goes straight to the studio's verdict. */
+function gamePhases(){return S.game&&S.game.solo?PHASES.filter(p=>!['lobby','pitch','vote'].includes(p)):PHASES;}
+function phaseName(p){const solo=S.game&&S.game.solo;if(solo&&p==='prep')return 'The writers’ room';if(solo&&p==='results')return 'The studio’s verdict';if(solo&&p==='intro')return 'Opening credits';return ({lobby:'Casting call',intro:'Opening',prep:'Pitch prep',pitch:'Pitches',vote:'Voting',results:'Results'})[p]||(ROUNDS[p]?`Round ${ROUNDS[p].n}`:p);}
 A.jump=async el=>{closeModal();const to=el.dataset.to;const patch={phase:to};const g=S.game;
+  if(g.solo&&to==='results')return soloSubmit();
+  if(g.solo&&g.phase==='results'&&to==='prep')return A.soloRewrite();
   if(to==='prep')patch.prep={endsAt:null,left:g.settings.prepMin*60000};
   if(to==='pitch'){patch.pitchOrder=shuffle(plist().map(p=>p.id));patch.pitchIdx=0;patch.pitch={endsAt:null,left:g.settings.pitchMin*60000};}
   await S.store.updateGame(patch);};
