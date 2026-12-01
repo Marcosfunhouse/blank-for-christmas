@@ -579,6 +579,16 @@ details.sec>summary{font-family:'Cortesia',cursive;font-weight:400;font-size:22p
 .sc-fade{margin:4px 0}.sc-fade.r{text-align:right;margin:12px 0 0}
 .sc-slug{font-weight:700;text-transform:uppercase;margin:12px 0 4px}
 .sc-act{margin:0 0 6px}
+.sc-pt summary{list-style:none;cursor:pointer;display:block;position:relative;padding-right:26px;text-align:left}
+.sc-pt summary .sc-head{margin:0;text-align:left}
+.sc-pt summary::-webkit-details-marker{display:none}
+.sc-pt summary .sc-slug{display:block}
+.sc-pt summary .sc-head{display:block;font-weight:700}
+.sc-pt summary .sc-more{position:absolute;right:2px;top:50%;width:18px;height:18px;margin-top:-4px;border:1.5px solid currentColor;border-radius:50%;opacity:.6}
+.sc-pt summary .sc-more::before,.sc-pt summary .sc-more::after{content:'';position:absolute;left:4px;right:4px;top:7.5px;height:1.5px;background:currentColor}
+.sc-pt summary .sc-more::after{transform:rotate(90deg);transition:transform .15s}
+.sc-pt[open] summary .sc-more::after{transform:rotate(0)}
+details.sc-pt>.sc-act{margin-top:4px}
 .sc-pts-h{text-align:center;text-decoration:underline;text-transform:uppercase;margin:12px 0 4px}
 .sc-pt .sc-slug{margin:12px 0 2px}.sc-pt .sc-act b{font-weight:700}
 .sc-par{margin:0 0 4px 18%;font-style:italic}
@@ -2465,16 +2475,17 @@ function pitchForm(p){
   const d=pitchDraft(p.id);const b=pitchBits(p);const c=C(),sl=slipOf(p);const U=x=>esc(String(x||'').toUpperCase());
   const tw=sl&&sl.answers?esc(twistText({id:p.id,...p})):'';
   const capS=x=>{x=sent(x);return x?x[0].toUpperCase()+x.slice(1):x;};
-  const pt=(lbl,body)=>`<div class="sc-pt"><div class="sc-slug">${lbl}</div><div class="sc-act">${body}</div></div>`;
-  const her=pt('Our leading lady',`${U(b.full||p.name)}${p.career!=null?`, ${esc(b.career)}`:''}.`);
-  const why=b.m?pt('Why she goes home',`<b>${esc(b.m.place)}: ${esc(b.m.title)}.</b> ${esc(b.m.text)}`):'';
-  const match=b.h?pt('Her match',`<b>${esc(b.h.title)}.</b> ${esc(capS(b.h.backstory))}${b.h.vibe?` ${esc(capS(b.h.vibe))}`:''}${b.h.line?`<br>Signature line: “${esc(String(b.h.line).replace(/^["“]|["”]$/g,''))}”`:''}${b.h.redflag?`<br>Red flag: ${esc(capS(b.h.redflag))}`:''}`):'';
-  const twist=pt('The twist',tw||esc(twistMode()==='paperHat'?'(Check the paper slip you drew from the hat.)':'(Your twist shows up here once it’s drawn.)'));
+  const po=S.ui.ptOpen||(S.ui.ptOpen={});
+  const pt=(k,lbl,head,body,dflt)=>{const open=k in po?po[k]:!!dflt;return body?`<details class="sc-pt" data-pt="${k}" ${open?'open':''}><summary><span class="sc-slug">${lbl}</span><span class="sc-head">${head}</span><span class="sc-more" aria-hidden="true"></span></summary><div class="sc-act">${body}</div></details>`:`<div class="sc-pt"><div class="sc-slug">${lbl}</div><div class="sc-act">${head}</div></div>`;};
+  const her=pt('her','Our leading lady',`${U(b.full||p.name)}${p.career!=null?`, ${esc(b.career)}`:''}.`,'');
+  const why=b.m?pt('why','Why she goes home',`${esc(b.m.place)}: ${esc(b.m.title)}`,esc(b.m.text)):'';
+  const match=b.h?pt('match','Her match',esc(b.h.title),`${esc(capS(b.h.backstory))}${b.h.vibe?` ${esc(capS(b.h.vibe))}`:''}${b.h.line?`<br>Signature line: “${esc(String(b.h.line).replace(/^["“]|["”]$/g,''))}”`:''}${b.h.redflag?`<br>Red flag: ${esc(capS(b.h.redflag))}`:''}`):'';
+  const twist=pt('twist','The twist',tw||esc(twistMode()==='paperHat'?'(Check the paper slip you drew from the hat.)':'(Your twist shows up here once it’s drawn.)'),'');
   return `<div class="paper pitchsheet script"><span class="sc-brad t" aria-hidden="true"></span><span class="sc-brad b" aria-hidden="true"></span>
   <div class="sc-top"><button class="link small" data-act="closePitch">Close</button><span class="sc-pg">1.</span></div>
   <div class="sc-ttl">${poss(p.name)} Pitch Draft</div><div class="sc-by">written by<br>${esc(p.name)}</div>
   <div class="sc-fade">FADE IN:</div><div class="sc-pts-h">Your plot points</div>${her}${why}${match}${twist}
-  <p class="sc-note">Everything you rolled, in one place. Steal as much of it as you can. The twist is where the fun is.</p>
+  <p class="sc-note">Tap a plot point for the full story. Steal as much of it as you can. The twist is where the fun is.</p>
   <div class="sc-field"><label for="pt_${p.id}">TITLE:</label>${sugBtn(`data-kind="pitchTitle" data-pid="${p.id}"`)}</div>
   <input class="t ptitle-in" id="pt_${p.id}" data-k="pt_${p.id}" data-pitch="${p.id}" data-f="title" maxlength="80" placeholder="${esc(b.career)} for Christmas" value="${esc(d.title)}">
   <div class="sc-field"><label for="pg_${p.id}">TAGLINE:</label>${sugBtn(`data-kind="pitchTagline" data-pid="${p.id}"`)}</div>
@@ -2491,6 +2502,7 @@ async function savePitchFields(pid,fields){const d=pitchDraft(pid);const cur=(S.
   (fields||['title','tagline','plot']).forEach(f=>{const v=(d[f]||'').trim();if(v!==(cur[f]||''))patch[f]=v;});
   if(!Object.keys(patch).length)return false;await S.store.updatePlayer(pid,{pitch:patch});return true;}
 A.dictate=el=>{const pid=el.dataset.pid;if(DICT&&DICT.pid===pid)dictStop();else dictStart(pid);};
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.pt){(S.ui.ptOpen||(S.ui.ptOpen={}))[d.dataset.pt]=d.open;}},true);
 A.openPitch=el=>{S.ui.pitchFor=el.dataset.id;render();toPanel('[data-act="closePitch"]');};
 A.closePitch=async()=>{if(DICT)dictStop(false);const id=S.ui.pitchFor;S.ui.pitchFor=null;if(id)try{await savePitchFields(id);}catch(e){}render();};
 A.savePitch=async el=>{if(DICT)dictStop(false);const id=el.dataset.id;try{await savePitchFields(id);toast('Pitch saved');}catch(e){return;}if(S.ui.pitchFor===id)S.ui.pitchFor=null;render();};
