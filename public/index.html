@@ -2134,7 +2134,6 @@ A.openSlip=el=>{S.ui.slipFor=el.dataset.id;render();toPanel('[data-act="closeSli
 A.closeSlip=()=>{S.ui.slipFor=null;render();};
 /* Solo: a "commercial break" after rounds 1-4 asks one twist question. The answers come back as the round 5 twist. */
 function breakAnswer(i){const sp=plist()[0];const sl=sp&&S.slips[sp.id];return sl&&sl.answers&&sl.answers[i]&&String(sl.answers[i]).trim();}
-const BREAK_LEADS=['Quick question while we pay the bills.','A word from our sponsors. Well, a question.','Stay tuned. But first, this.','Before the big finale, one more.'];
 function showBreak(i,to){const q=C().twistQuestions[i];const n=C().twistQuestions.length;
   const sh=CREDIT_SHOTS[[1,3,6,8][i]]||CREDIT_SHOTS[0];
   modal(`<div class="break"><div class="tvset brk-tv" role="region" aria-label="Commercial break">
@@ -2146,8 +2145,7 @@ function showBreak(i,to){const q=C().twistQuestions[i];const n=C().twistQuestion
    </div></div>
    <div class="tv-panel" aria-hidden="true"><span class="tv-brand">FUNHOUSE</span><span class="tv-knob"></span><span class="tv-knob sm"></span><span class="tv-ch">CH 3</span></div></div>
    <div class="brk-n">We’ll be right back · Break ${i+1} of ${n}</div></div>
-   <label class="f" for="brk">${esc(BREAK_LEADS[i]||BREAK_LEADS[0])}</label>
-   <textarea class="t" rows="3" id="brk" placeholder="Go big. Nobody's grading this.">${esc((S.ui.brkDraft&&S.ui.brkDraft[i])||'')}</textarea>
+   <textarea class="t" rows="3" id="brk" aria-label="Your answer" style="margin-top:12px" placeholder="Go big. Nobody's grading this.">${esc((S.ui.brkDraft&&S.ui.brkDraft[i])||'')}</textarea>
    <div class="row" style="margin-top:10px"><button type="button" class="sugbtn" data-act="breakSug" data-i="${i}">Stuck? Suggest one</button><span class="spacer"></span><button class="btn primary" data-act="breakDone" data-i="${i}" data-to="${esc(to)}">Back to the show →</button></div></div>`);
   setTimeout(()=>{const t=document.getElementById('brk');if(t)t.focus();},80);}
 A.breakSug=el=>{const i=+el.dataset.i;const t=document.getElementById('brk');if(!t)return;const q=C().twistQuestions[i];const idx=MARCO.twistQuestions.indexOf(q);
