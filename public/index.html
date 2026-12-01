@@ -904,6 +904,12 @@ figure.aud figcaption{font-size:13px;color:var(--muted);margin-top:2px}
 .ko-big{font-family:'Redbell','Cortesia',cursive;font-size:44px;line-height:1.05;margin:8px 0 6px;color:#1f5f3a}
 .ko-sub{font-weight:700;font-size:17px;line-height:1.35}
 .ko-sig{font-family:'Redbell','Cortesia',cursive;font-size:22px;margin-top:10px;text-align:right;color:#a0302a}
+.ko-note.pink{background-color:#f9c9d4;background-image:none;transform:rotate(2deg);animation-name:koInP}
+.ko-note.pink::after{background:linear-gradient(135deg,#eaa9b8 50%,rgba(0,0,0,.12) 50%)}
+.ko-note.pink .ko-tape{background:rgba(255,255,255,.6);transform:rotate(-3deg)}
+.ko-note.pink .ko-from{color:#7a1f2e;border-bottom:1px dashed rgba(122,31,46,.5);padding-bottom:6px}
+.ko-note.pink .ko-big,.ko-note.pink .ko-sig{color:#9b1c31}
+@keyframes koInP{from{opacity:0;transform:rotate(12deg) scale(.6)}to{opacity:1;transform:rotate(2deg) scale(1)}}
 @keyframes koIn{from{opacity:0;transform:rotate(-12deg) scale(.6)}to{opacity:1;transform:rotate(-2.5deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.ko-note{animation:none}}
 </style>
@@ -1517,7 +1523,8 @@ function vSoloResults(){
   const g=S.game,p=plist()[0];if(!p)return '';const v=g.verdict||{pass:true,liked:soloNote(),missed:'',note:'',reviews:[],checks:null};const take=v.take||g.take||1;
   const title=esc((p.pitch&&p.pitch.title)||fullName(p)||p.name);
   const slate=`<div class="winner ${v.pass?'':'passed'}" style="padding:16px 0">${v.pass?`<div class="crown">${homeBowSVG(0)}</div>`:''}<div class="eyebrow">Take ${take} · pitched by ${esc(p.name)}</div><h2>${title}</h2>${p.pitch&&p.pitch.tagline?`<p style="font-style:italic;margin:4px 0">${esc(p.pitch.tagline)}</p>`:''}<p>starring ${esc(fullName(p)||'?')}</p>${slrow(v.pass?'That\'s a wrap':'Back to the writers\' room',9,take)}</div>`;
-  const banner=v.knockout?`<div class="ko-note" role="note"><span class="ko-tape" aria-hidden="true"></span><div class="ko-from">Memo from the studio</div><div class="ko-big">It’s a knockout!</div><div class="ko-sub">The studio is already giving you a sequel!</div><div class="ko-sig">— The Network</div></div>`:`<div class="verdict-banner ${v.pass?'yes':'no'}">${v.pass?"You've been greenlit!":'The studio passed!'}</div>`;
+  const memo=(cls,from,big,sub)=>`<div class="ko-note ${cls}" role="note"><span class="ko-tape" aria-hidden="true"></span><div class="ko-from">${from}</div><div class="ko-big">${big}</div><div class="ko-sub">${sub}</div><div class="ko-sig">— The Network</div></div>`;
+  const banner=v.knockout?memo('','Memo from the studio','It’s a knockout!','The studio is already giving you a sequel!'):v.pass?memo('','Memo from the studio','You’ve been greenlit!','Production starts Monday. Bring a scarf.'):memo('pink','Pink slip · Notice of pass','The studio passed!','Don’t take it personally. Take it back to the writers’ room.');
   const notes=`<div class="paper"><div class="eyebrow">Notes from the studio</div>
     ${v.liked?`<h4 class="vh">What worked</h4><p class="vp">${esc(v.liked)}</p>`:''}
     ${v.missed?`<h4 class="vh">What could have gone better</h4><p class="vp">${esc(v.missed)}</p>`:''}
