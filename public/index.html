@@ -896,6 +896,16 @@ figure.aud figcaption{font-size:13px;color:var(--muted);margin-top:2px}
 .break-n{font-size:12px;opacity:.7}
 .break-lead{margin:0 0 6px;font-weight:600}
 .break-recap{margin:8px 0 0;padding-left:20px}.break-recap li{margin:6px 0}
+
+.ko-note{position:relative;max-width:320px;margin:10px auto 22px;padding:30px 22px 18px;background:#fff7c9;background-image:repeating-linear-gradient(transparent 0 27px,rgba(70,110,170,.18) 27px 28px);color:#2a2018;transform:rotate(-2.5deg);box-shadow:0 10px 22px rgba(0,0,0,.35),0 2px 4px rgba(0,0,0,.2);text-align:center;border-radius:2px;animation:koIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.ko-note::after{content:'';position:absolute;right:0;bottom:0;width:26px;height:26px;background:linear-gradient(135deg,#f0e4a6 50%,rgba(0,0,0,.12) 50%)}
+.ko-tape{position:absolute;top:-12px;left:50%;width:96px;height:26px;margin-left:-48px;background:rgba(214,58,47,.55);transform:rotate(3deg);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.ko-from{font-family:'Courier New',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a0302a}
+.ko-big{font-family:'Redbell','Cortesia',cursive;font-size:44px;line-height:1.05;margin:8px 0 6px;color:#1f5f3a}
+.ko-sub{font-weight:700;font-size:17px;line-height:1.35}
+.ko-sig{font-family:'Redbell','Cortesia',cursive;font-size:22px;margin-top:10px;text-align:right;color:#a0302a}
+@keyframes koIn{from{opacity:0;transform:rotate(-12deg) scale(.6)}to{opacity:1;transform:rotate(-2.5deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.ko-note{animation:none}}
 </style>
 </head>
 <body>
@@ -1507,7 +1517,7 @@ function vSoloResults(){
   const g=S.game,p=plist()[0];if(!p)return '';const v=g.verdict||{pass:true,liked:soloNote(),missed:'',note:'',reviews:[],checks:null};const take=v.take||g.take||1;
   const title=esc((p.pitch&&p.pitch.title)||fullName(p)||p.name);
   const slate=`<div class="winner ${v.pass?'':'passed'}" style="padding:16px 0">${v.pass?`<div class="crown">${homeBowSVG(0)}</div>`:''}<div class="eyebrow">Take ${take} · pitched by ${esc(p.name)}</div><h2>${title}</h2>${p.pitch&&p.pitch.tagline?`<p style="font-style:italic;margin:4px 0">${esc(p.pitch.tagline)}</p>`:''}<p>starring ${esc(fullName(p)||'?')}</p>${slrow(v.pass?'That\'s a wrap':'Back to the writers\' room',9,take)}</div>`;
-  const banner=`<div class="verdict-banner ${v.pass?'yes':'no'}">${v.knockout?'It’s a knockout!':v.pass?"You've been greenlit!":'The studio passed!'}</div>${v.knockout?`<p class="center" style="margin:-4px 0 14px;font-weight:700;font-size:17px;color:#fff6e0;text-shadow:0 1px 3px rgba(0,0,0,.7)">The studio is already giving you a sequel!</p>`:''}`;
+  const banner=v.knockout?`<div class="ko-note" role="note"><span class="ko-tape" aria-hidden="true"></span><div class="ko-from">Memo from the studio</div><div class="ko-big">It’s a knockout!</div><div class="ko-sub">The studio is already giving you a sequel!</div><div class="ko-sig">— The Network</div></div>`:`<div class="verdict-banner ${v.pass?'yes':'no'}">${v.pass?"You've been greenlit!":'The studio passed!'}</div>`;
   const notes=`<div class="paper"><div class="eyebrow">Notes from the studio</div>
     ${v.liked?`<h4 class="vh">What worked</h4><p class="vp">${esc(v.liked)}</p>`:''}
     ${v.missed?`<h4 class="vh">What could have gone better</h4><p class="vp">${esc(v.missed)}</p>`:''}
