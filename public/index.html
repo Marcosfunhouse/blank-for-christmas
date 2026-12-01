@@ -915,6 +915,22 @@ figure.aud figcaption{font-size:13px;color:var(--muted);margin-top:2px}
 @keyframes koInP{from{opacity:0;transform:rotate(12deg) scale(.6)}to{opacity:1;transform:rotate(2deg) scale(1)}}
 @keyframes koIn{from{opacity:0;transform:rotate(-12deg) scale(.6)}to{opacity:1;transform:rotate(-2.5deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.ko-note{animation:none}}
+.rl{max-width:520px;margin:0 auto;padding-top:8px}
+.rl-head{text-align:center;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);margin:6px 0 14px}
+.rl-brand{font:600 11px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e9c46a}
+.rl-ttl{font-family:'Redbell','Cortesia',cursive;font-size:44px;line-height:1.05;margin:4px 0}
+.rl-head p{margin:4px 0 0;font-size:15px}
+.rl-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.rl-tab{border:2px solid rgba(255,255,255,.25);background:rgba(20,30,24,.55);color:#fff;border-radius:12px;padding:8px 4px;font:600 12px/1.2 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer}
+.rl-tab span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#e9c46a;margin-bottom:2px}
+.rl-tab.on{background:#fdf5db;color:#1d1d1f;border-color:#e2b93a}.rl-tab.on span{color:#c9302a}
+.rl-card{text-align:center}.rl-res{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0}
+.rl-res.spin .rl-big{opacity:.55;filter:blur(.5px)}
+.rl-big{font-family:'Redbell','Cortesia',cursive;font-size:34px;line-height:1.1;color:#1f5f3a;text-wrap:balance}
+.rl-k{font:600 11px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#c9302a;margin-bottom:4px}
+.rl-txt{margin:10px 0 0;text-align:left;font-size:15px;line-height:1.45}.rl-line{margin:10px 0 0;font-style:italic;font-size:16px}
+.rl-photo{width:140px;height:175px;object-fit:cover;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.3);margin-bottom:10px}
+.rl-empty{color:#7a6a58;font-size:16px}.rl-foot{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -1136,6 +1152,7 @@ function render(){
       case 'game':h=vGame();break;
       case 'hof':h=vHof();break;
       case 'admin':h=vAdmin();break;
+      case 'roll':h=vRoll();break;
       default:h=vHome();
     }
   }catch(e){console.error(e);h=`<div class="paper"><h3>Something went sideways</h3><p class="small muted">${esc(e.message)}</p><button class="btn" data-act="home">Back to start</button></div>`;}
@@ -1151,7 +1168,7 @@ function render(){
       if(['intro','name','career','motive','hunk','twist','prep','pitch','vote'].includes(ph))SFX.snap();
       else if(ph==='results'){if(S.game.solo){const v=S.game.verdict;if(v&&v.pass===false)SFX.womp();else SFX.fanfare();}else SFX.fanfare();}}
     S.ui.lastPh=key;}else S.ui.lastPh=null;
-  if(S.web){const want=S.view==='hof'?'/hall-of-fame':S.view==='admin'?'/admin':'/';if(location.pathname!==want)try{history.replaceState(null,'',want);}catch(e){}}
+  if(S.web){const want=S.view==='hof'?'/hall-of-fame':S.view==='admin'?'/admin':S.view==='roll'?'/roll':'/';if(location.pathname!==want)try{history.replaceState(null,'',want);}catch(e){}}
   tick();document.body.dataset.wrap=wrapFor();document.body.dataset.scene=S.view==='game'?((S.game&&S.game.phase)||'lobby'):S.view;
 }
 function wrapFor(){return S.view==='home'?'photo':'scene';const p=S.game&&S.game.phase;return ({lobby:'plaid',intro:'stars',name:'candy',career:'gold',motive:'plaid',hunk:'dots',twist:'stars',prep:'kraft',pitch:'gold',vote:'candy',results:'dots'})[p]||'dots';}
@@ -2285,12 +2302,16 @@ function kitInstr(k,K){
   if(id==='custom')return (K.custom&&K.custom[k])||PRESETS.custom.instr;
   if(id==='pullCard')return 'Shuffle one card of each rank from the Career Key (A, K, Q, J…) face-down. Each player pulls one, and you read them the matching career.';
   if(id==='drawSlip'){const what={name:'name (use the Name Chart; draw twice: first name, then last)',career:'career on the Career Key',motive:'Motive Card (read it aloud)',hunk:'Hunk Card (read it aloud)'}[k];return 'Number slips of paper and toss them in a hat. Each player draws one, and the number matches their '+what+'.';}
-  if(k==='name')return id==='realDice'?PRESETS.realDice.instr+' Look the numbers up on the Name Chart.':'Roll two dice (or tap Roll in the companion app). The total is your first name; roll again for your last. Use the Name Chart.';
-  if(k==='career')return id==='cardRace'?PRESETS.cardRace.instr+' Read the winner their career from the Career Key, then keep racing until everyone has one.':'Shuffle the Career Cards and deal one face-down to each player (or deal them in the companion app). Flip on three!';
+  if(k==='name')return id==='realDice'?PRESETS.realDice.instr+' Look the numbers up on the Name Chart.':'Roll two dice'+(rollQR(K)?' (or use the randomizer)':'')+'. The total is your first name; roll again for your last. Use the Name Chart.';
+  if(k==='career')return id==='cardRace'?PRESETS.cardRace.instr+' Read the winner their career from the Career Key, then keep racing until everyone has one.':'Shuffle the Career Cards and deal one face-down to each player'+(rollQR(K)?' (or use the randomizer)':'')+'. Flip on three!';
   if(k==='motive')return id==='realVillage'?"Fold the Village Labels and set one on each house in your Christmas village (or around the room). Each player walks up and picks a house. Read them the matching Motive Card aloud and hand it over. Taken houses are off-limits.":'Lay the Village Labels out like a little town. Each player picks a place; read them the matching Motive Card aloud. Taken places are off-limits.';
-  if(k==='hunk')return id==='beerPong'?`Set up ${c.hunks.length} cups in a triangle with a Cup Label on each. Take your shot! Read the shooter the Hunk Card that matches the cup they sank, then pull that cup. Once he's chosen, he's off the market.`:'Shuffle the Hunk Cards face-down. Each player draws one and reads it aloud with feeling (or toss in the companion app).';
+  if(k==='hunk')return id==='beerPong'?`Set up ${c.hunks.length} cups in a triangle with a Cup Label on each. Take your shot! Read the shooter the Hunk Card that matches the cup they sank, then pull that cup. Once he's chosen, he's off the market.`:'Shuffle the Hunk Cards face-down. Each player draws one and reads it aloud with feeling'+(rollQR(K)?' (or use the randomizer)':'')+'.';
   return '';
 }
+const ROLL_QR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEICAIAAAAslP2oAAAEOUlEQVR42u3dUWpbMRCG0T8l6wjd/6pKNnLzXKihBomZkc55bm3H8YfMnejq43meAH/75S0AYYAwQBggDBAGCAOEAcIAYYAwQBggDBAGIAx47fPd//D19XvED/b9/WfJ47z6ed99/FXv26vn3f17qXreqs+DFQOEAcIAYYAwQBggDMjIOUY2zw0yZK7S7Xmr3v9TPw9WDBAGCAOEAcIAYYAwIEfNMVK0D2H369m9D+Hdx989H9j9vN0+D1YMEAYIA4QBwgBhgDAgV88xTrVq/rDquv6UfRpWDBAGCAOEAcIAhAHCgJhj5NR5SNWcxIoBCAOEAcIAYYAwQBiQA+cY9gP0fN+6nRduxQBhgDBAGCAMEAYgDMjGOcb0v/uvOqdi1f6KbvOB6Z8HKwYIA4QBwgBhgDBAGJCRcwz7KzJqnrB7HnLq58GKAcIAYYAwQBggDBAGtPDxPE8q9g+k2X2Z3n2dU/Y/rHofpv9+rRggDBAGCAOEAcIAYUCumGOk2fXvVfsNds8B0uz6fbf7PlXdp8uKAcIAYYAwQBggDBAG5Kj7Sr17/Xv3fGP6OQwpOo+iar6UIfMQKwYIA4QBwgBhgDBAGJCj7iuVzdfLp9wfaff+kG5zg92fh6rzzq0YIAwQBggDhAHCAGFAjrqvVIrObUiz/QbT72c1fR5ixQBhgDBAGCAMEAYIA2I/Rvqfe50h52RPP9cizscAX6VAGIAwQBggDBAGZO59pXLodfSqeUXVfZa6zVvsxwBfpUAYIAwQBggDhAExx8jcfQsZct296j5X3R6n2+fHigHCAGGAMEAYIAwQBsR+jPQ5N2P6fbSmz5ecjwG+SoEwQBggDBAGIAz4h880u49T1f6BVfOZKeeIn7pfxfkY4KsUCAOEAcIAYYAwIOYY6bOPYvr9oFa9P1X7GarmKrt/LisGCAOEAcIAYYAwQBiQK/Zj7L7Ovftxctn54t3uc1V1rrkVA4QBwgBhgDBAGCAMyBVzjG7nKmT4foZu95vqNtdyXynwVQqEAcIAYYAwQBiQq8/5nu6287DTbJ9D1fzEHAN8lQJhgDBAGCAMEAbkiv0YVdehs+i6ddWcYfecpNv537vf592Pb8UAYYAwQBggDBAGCANy9TnfaXYe9u5zG6peT4bcN6zqnHgrBggDhAHCAGGAMEAYEOd8555zNqrmIav2pbx63m7naez+nFgxQBggDBAGCAOEAcKAXDHHIEuvx6/a75HLzmu3HwN8lQJhgDBAGCAMEAbEHOMiu/ddVO1DyPDzUuzHAF+lQBggDBAGCAOEATHHSP/r67vPYaja57B7blA1P6k6p9yKAcIAYYAwQBggDBAG5Io5Rre/y696nVXnXVQ9/qr5w6p/b8UAYYAwQBggDBAGCAOO8vE8j3cBrBggDBAGCAOEAcIAYYAwQBggDBAGCAOEAQgDhAH/7wdbDgPj2um4aAAAAABJRU5ErkJggg==';
+/* The randomizer QR only goes in kits that use the default content, since the hidden page rolls from it. */
+function rollQR(K){const c=K&&K.content;if(!c)return false;const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  return same(c.firstNames,MARCO.firstNames)&&same(c.lastNames,MARCO.lastNames)&&same(c.careers,MARCO.careers)&&same((c.motives||[]).map(m=>m.title),MARCO.motives.map(m=>m.title))&&same((c.hunks||[]).map(h=>h.title),MARCO.hunks.map(h=>h.title));}
 function buildKit(jsPDF,K){
   const c=K.content;const doc=new jsPDF({unit:'pt',format:'letter'});
   [['redbell','Redbell','normal'],['cortesia','Cortesia','normal'],['hanken400','Hanken','normal'],['hanken600','Hanken','bold']].forEach(([f,n,st])=>{doc.addFileToVFS(f+'.ttf',KIT_FONTS[f]);doc.addFont(f+'.ttf',n,st);});
@@ -2351,7 +2372,7 @@ function buildKit(jsPDF,K){
   doc.setFont('Redbell','normal');doc.setFontSize(34);doc.text(String(K.copies),sx+356,482,{align:'center'});doc.text('1',sx+463,482,{align:'center'});
   y=526;para(`Everything you need to run the party, for ${K.copies} players: your script, the charts, cut-out cards, twist slips, name tags, worksheets and ballots. You read, they play.`,{size:15,font:'Cortesia',after:12});
   h2("What you'll need");
-  const need=['This kit, printed (single-sided), plus scissors and tape','Pens for everyone','A hat or bowl for the twist slips','A phone timer (or the companion app)','A prize for the best pitch'];
+  const need=['This kit, printed (single-sided), plus scissors and tape','Pens for everyone','A hat or bowl for the twist slips','A phone timer','A prize for the best pitch'];
   ROUND_KEYS.forEach(k=>{const p=PRESETS[K.mechanics[k]];if(physical(k)&&p.prop)need.unshift(p.prop==='Two dice'?'Two dice':p.prop==='A deck of cards'?`A deck of cards (you'll use ${nCareer} ranks)`:p.prop==='Solo cups + ping pong balls'?`${c.hunks.length} solo cups + a few ping pong balls`:p.prop);});
   bullets([...new Set(need)]);
   h2('Before the party');
@@ -2370,6 +2391,11 @@ function buildKit(jsPDF,K){
   /* script */
   newPage();h1('The Host Script');
   para('Shaded boxes are read aloud. Everything else is just for you.',{color:MU,style:'italic'});
+  if(rollQR(K)){ensure(104);const bx=M,bw=W-2*M,bh=92;fill(CREAM);draw(GD);doc.setLineWidth(1);doc.roundedRect(bx,y,bw,bh,6,6,'FD');
+    try{doc.addImage(ROLL_QR,'PNG',bx+10,y+8,76,76,'rollqr','FAST');}catch(e){}
+    doc.setFont('Redbell','normal');doc.setFontSize(18);col(CR);doc.text('Lost the dice?',bx+100,y+26);
+    doc.setFont('Hanken','normal');doc.setFontSize(10);col(INK);doc.splitTextToSize('Scan this for the secret randomizer. It rolls names, careers, houses and hunks, one round at a time, with no repeats. It only lives behind this code, so keep this page handy.',bw-112).forEach((l,i)=>doc.text(l,bx+100,y+44+i*13.5));
+    y+=bh+12;}
   h2('Welcome');cue(c.openingCue);label('Read aloud');readAloud(c.intro);
   para('Hand out name tags and Movie Worksheets. Players fill in their worksheet as the night goes on.',{after:10});
   ROUND_KEYS.forEach(k=>{const r=ROUNDS[k];h2(`Round ${r.n}: ${r.title}`);cue(K.cues&&K.cues[k]);label('Read aloud');readAloud(r.blurb);label('How it works');para(kitInstr(k,K),{after:12});});
@@ -2620,7 +2646,6 @@ function vSetup(){
    ${extras.length?`<div class="sg-h">${m==='host'?'The kit':'The finale'}</div><div class="sgrid one">${extras.join('')}</div>`:''}
    ${needs.length?`<div class="props-need"><b>Props you'll need:</b> ${needs.map(x=>esc(x)).join(', ')}</div>`:''}
    <div class="row" style="margin-top:18px">${go}</div>
-   ${m==='host'?`<p class="small muted" style="margin-top:10px">Want timers and a big-screen view while you host? <button class="link" data-act="createGame">Open the companion app</button> too. It's optional.</p>`:''}
    <p class="small center" style="margin-top:14px">${S.caps.sample?`<button class="link" data-act="go" data-to="ai">Have Claude write the whole game</button> · `:''}<button class="link" data-act="go" data-to="import">Load a saved setup</button> · <button class="link" data-act="exportSetup">Copy this setup</button> · <button class="link" data-act="resetSetup">Reset to defaults</button></p>
   </div>`;
 }
@@ -2841,6 +2866,31 @@ function hofPitchHTML(x,admin){
 function loadHof(){if(S.ui.hofLoading)return;S.ui.hofLoading=true;
   fetch('/api/hof',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{S.ui.hof={list:j.list||[]};}).catch(()=>{S.ui.hof={error:true,list:[]};}).finally(()=>{S.ui.hofLoading=false;if(S.view==='hof')render();});}
 A.hofView=()=>{closeModal();S.view='hof';S.ui.hof=null;render();window.scrollTo(0,0);};
+/* ---------- the hidden randomizer: only reachable from the QR code in the host kit (/roll) ---------- */
+const ROLL_ROUNDS=[{k:'name',n:1,t:'Your name'},{k:'career',n:2,t:'Your destiny'},{k:'motive',n:3,t:'Why she goes home'},{k:'hunk',n:4,t:'Your match'}];
+function rollPool(k){const c=MARCO;if(k==='name')return c.firstNames.length;return {career:c.careers,motive:c.motives,hunk:c.hunks}[k].length;}
+function rollState(){return S.ui.roll||(S.ui.roll={r:0,used:{name:[],career:[],motive:[],hunk:[]},cur:{},spin:null});}
+function rollPick(k,used){const n=rollPool(k);let free=[...Array(n).keys()].filter(i=>!used.includes(i));if(!free.length){used.length=0;free=[...Array(n).keys()];}return free[Math.floor(Math.random()*free.length)];}
+function rollResult(k,v,spin){const c=MARCO;if(v==null)return `<div class="rl-empty">Tap roll for player one.</div>`;
+  if(k==='name'){const f=c.firstNames[v[0]],l=c.lastNames[v[1]];return `<div class="rl-big">${esc(f)} ${esc(l)}</div>`;}
+  if(k==='career')return `<div class="rl-big">${esc(c.careers[v])}</div>`;
+  if(k==='motive'){const m=c.motives[v];return `<div class="rl-k">${esc(m.place)}</div><div class="rl-big">${esc(m.title)}</div>${spin?'':`<p class="rl-txt">${esc(m.text)}</p>`}`;}
+  const h=c.hunks[v];const ph=!spin&&HUNK_PHOTOS[v];
+  return `${ph?`<figure class="headshot"><img src="${ph}" alt="${esc(h.title)}" width="480" height="600"><figcaption>Headshot on file</figcaption></figure>`:''}<div class="rl-big">${esc(h.title)}</div>${spin?'':`<p class="rl-txt">${esc(h.backstory)}</p>${h.line?`<p class="rl-line">“${esc(String(h.line).replace(/^["“]|["”]$/g,''))}”</p>`:''}${h.redflag?`<p class="rl-txt"><b>Red flag:</b> ${esc(h.redflag)}</p>`:''}`}`;}
+function vRoll(){const st=rollState();const R=ROLL_ROUNDS[st.r];const used=st.used[R.k];const spin=st.spin&&st.spin.k===R.k?st.spin.v:null;
+  const shown=spin!=null?spin:st.cur[R.k];
+  return `<div class="rl"><div class="rl-head"><div class="rl-brand">Blank for Christmas</div><div class="rl-ttl">The Randomizer</div><p>You found the secret screen. Pass the phone, one roll per player.</p></div>
+   <div class="rl-tabs">${ROLL_ROUNDS.map((x,i)=>`<button class="rl-tab ${i===st.r?'on':''}" data-act="rollTab" data-i="${i}"><span>Round ${x.n}</span>${esc(x.t)}</button>`).join('')}</div>
+   <div class="paper rl-card"><div class="eyebrow">Round ${R.n} · ${esc(R.t)}</div><div class="rl-res ${spin!=null?'spin':''}">${rollResult(R.k,shown,spin!=null)}</div>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" data-act="rollGo" ${st.spin?'disabled':''}>${st.cur[R.k]!=null?'Next player: roll':'Roll'}</button></div>
+    <p class="small muted center" style="margin:10px 0 0">${used.length?`${used.length} rolled so far, no repeats. `:''}${used.length?`<button class="link small" data-act="rollReset">Start this round over</button>`:''}</p></div>
+   ${st.r<ROLL_ROUNDS.length-1?`<p class="center"><button class="btn small" data-act="rollTab" data-i="${st.r+1}">On to Round ${st.r+2} →</button></p>`:`<p class="center small rl-foot">Round 5 happens on paper: slips in the hat.</p>`}</div>`;}
+A.rollTab=el=>{const st=rollState();if(st.spin)return;st.r=+el.dataset.i;render();window.scrollTo(0,0);};
+A.rollReset=()=>{const st=rollState();const k=ROLL_ROUNDS[st.r].k;st.used[k]=[];delete st.cur[k];render();};
+A.rollGo=()=>{const st=rollState();if(st.spin)return;const k=ROLL_ROUNDS[st.r].k;const used=st.used[k];
+  let fin;if(k==='name'){const a=rollPick('name',used);used.push(a);fin=[a,Math.floor(Math.random()*MARCO.lastNames.length)];}else{fin=rollPick(k,used);used.push(fin);}
+  const rnd=()=>k==='name'?[Math.floor(Math.random()*MARCO.firstNames.length),Math.floor(Math.random()*MARCO.lastNames.length)]:Math.floor(Math.random()*rollPool(k));
+  let t=0;const steps=14;const go=()=>{t++;if(t<steps){st.spin={k,v:rnd()};try{SFX.snap();}catch(e){}render();setTimeout(go,40+t*12);}else{st.spin=null;st.cur[k]=fin;try{SFX.fanfare();}catch(e){}render();}};go();};
 function vHof(){
   if(!S.web)return `<div class="on-dark" style="padding-top:10px">${backBtn('home')}</div><div class="paper center"><h2>The Hall of Fame</h2><p>The Hall of Fame lives at blankforchristmas.com/hall-of-fame.</p></div>`;
   const st=S.ui.hof;if(!st)loadHof();
@@ -3063,13 +3113,14 @@ async function webSample(prompt,opts){
 async function initWeb(){
   if(!/^https?:$/.test(location.protocol))return;
   S.web=true;S.caps.canWrite=true;
-  {const pth=location.pathname.replace(/\/+$/,'').toLowerCase(),h=location.hash.toLowerCase();if(pth==='/hall-of-fame'||h==='#hall-of-fame')S.view='hof';else if(pth==='/admin'||h==='#admin')S.view='admin';}
+  {const pth=location.pathname.replace(/\/+$/,'').toLowerCase(),h=location.hash.toLowerCase();if(pth==='/hall-of-fame'||h==='#hall-of-fame')S.view='hof';else if(pth==='/admin'||h==='#admin')S.view='admin';else if(pth==='/roll'||h==='#roll')S.view='roll';}
   S.caps.user={id:async()=>null,can:async()=>true};
   S.caps.downloads={save({filename,data}){const blob=new Blob([data],{type:/\.pdf$/i.test(filename)?'application/pdf':'application/octet-stream'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);}};
   try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok){S.caps.db=new WebDb();const c=await r.json();if(c.ai&&AI_FEATURES)S.caps.sample=webSample;}}catch(e){console.warn(e);}
   render();
 }
 (async function(){
+  {const pth=location.pathname.replace(/\/+$/,'').toLowerCase();if(pth==='/roll'||location.hash.toLowerCase()==='#roll'){S.view='roll';render();}}
   if(!window.claude||typeof window.claude.use!=='function'){initWeb();return;}
   try{
     const [db,user,sample,downloads]=await Promise.all([claude.use('db').catch(()=>null),claude.use('user').catch(()=>null),claude.use('sample').catch(()=>null),claude.use('downloads').catch(()=>null)]);
