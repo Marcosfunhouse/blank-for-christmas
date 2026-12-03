@@ -1038,6 +1038,7 @@ body.typing .footer-bar{display:none}
 .st-b,.st-g{width:45%;border-radius:3px 3px 0 0;min-height:2px}.st-b{background:#1f5f3a}.st-g{background:#c9302a}
 .st-key{display:flex;gap:14px;font-size:12px;color:#6b5a48;margin-top:6px}.st-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}.k1{background:#1f5f3a}.k2{background:#c9302a}
 .st-tbl{width:100%;border-collapse:collapse;font-size:14px}.st-tbl th,.st-tbl td{padding:7px 4px;border-bottom:1px solid #ece2c8;text-align:right}.st-tbl th:first-child,.st-tbl td:first-child{text-align:left}.st-tbl th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b5a48}
+.svy-only{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1488,6 +1489,7 @@ function vIntro(){
 function vRound(key){
   const g=S.game,r=ROUNDS[key],m=mechOf(key),ps=plist();
   const instr=g.mechanics[key]==='custom'?(g.custom&&g.custom[key])||m.instr:m.instr;
+  if(g.solo&&ps[0]&&isDone(ps[0],key)){const sv=soloSurvey(key);if(sv)return sv.replace('<div class="paper">','<div class="paper svy-only">');}
   // auto-open my own turn when I control exactly one player
   const mine=ps.filter(p=>p.controller===S.myUid);
   let acting=S.acting&&S.players[S.acting]?S.acting:null;
@@ -1508,7 +1510,7 @@ function vH2HRound(key){const g=S.game,r=ROUNDS[key],me=meP();const bi=ROUND_KEY
   if(!isDone(me,key))return head+vPicker(key,me);
   const got=`<div class="paper center solo-done"><div class="eyebrow">You got</div><div class="reveal-title" style="margin:6px 0 10px">${esc(resultLabel(key,me))}</div><button class="btn small" data-act="showReveal" data-key="${key}" data-id="${me.id}">See it again</button></div>`;
   const ans=bi<C().twistQuestions.length?breakAnswer(bi):'x';
-  if(!ans)return head+got+`<div class="paper">${breakInner(bi,'')}</div>`;
+  if(!ans)return `<div class="paper svy-only">${breakInner(bi,'')}</div>`;
   return head+got+waitCard('Waiting for the others','Ready','Still rolling');}
 function soloSurvey(key){const bi=ROUND_KEYS.indexOf(key);if(bi<0||bi>=C().twistQuestions.length||breakAnswer(bi))return '';return `<div class="paper">${breakInner(bi,H2H_NEXT[key])}</div>`;}
 function resultLabel(key,p){
@@ -1837,7 +1839,7 @@ function vvSync(){const v=window.visualViewport;if(!v)return;document.documentEl
    keyboard is what made Chrome's autofill bar bounce). */
 let LOCKY=null;
 /* When a survey card appears below a round's result, glide down to it once. */
-function svyNudge(){const sv=document.querySelector('.svy');if(!sv||!S.game||$('#modal').classList.contains('show'))return;const k=(S.game.code||'')+S.game.phase;if(S.ui.svyAt===k)return;S.ui.svyAt=k;setTimeout(()=>{try{sv.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},350);}
+function svyNudge(){const sv=document.querySelector('.svy');if(!sv||!S.game||$('#modal').classList.contains('show'))return;const k=(S.game.code||'')+S.game.phase;if(S.ui.svyAt===k)return;S.ui.svyAt=k;setTimeout(()=>{try{window.scrollTo(0,0);}catch(e){}},50);}
 function lockScroll(on){const b=document.body;if(on){if(LOCKY!==null)return;LOCKY=window.scrollY||0;b.style.position='fixed';b.style.top=(-LOCKY)+'px';b.style.left='0';b.style.right='0';}
   else{if(LOCKY===null)return;const y=LOCKY;LOCKY=null;b.style.position='';b.style.top='';b.style.left='';b.style.right='';window.scrollTo(0,y);}}
 /* Free-text boxes are not addresses or card numbers: tell browsers not to offer autofill on them. */
