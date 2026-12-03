@@ -1259,7 +1259,7 @@ function render(){
   app.innerHTML=h;
   if(S.ui.pop&&$('#modal').classList.contains('show')){const sh=$('#sheet'),st=sh.scrollTop;sh.innerHTML=popHTML();sh.scrollTop=st;}
   if(keep){const el=document.querySelector(`[data-k="${CSS.escape(keep.k)}"]`);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.e);}catch(e){}}}
-  noAutofill(app);
+  noAutofill(app);svyNudge();
   if(document.querySelector('.sc-ticket'))mountScratch();
   if(document.querySelector('.flapboard'))mountFlaps();
   {const st=app.querySelector(':scope .steps'),rh=app.querySelector('.round-head,.winner');if(st&&rh){rh.prepend(st);st.classList.add('in-clap');}}
@@ -1405,6 +1405,7 @@ function hostBar(){
   const dis=(g.phase==='lobby'&&ps.length<1)||(g.phase==='twist'&&!g.twists&&twistMode()!=='paperHat')?'disabled':'';
   if(S.ui.judging)return `<div class="footer-bar"><div class="in"><span class="small">Take ${g.take||1}</span><span class="spacer"></span><button class="btn primary small" disabled><span class="spin-ld"></span>The studio is reading your pitch…</button></div></div>`;
   if(g.solo&&g.phase==='prep'&&!S.ui.judging)return '';
+  if(g.solo&&ROUND_KEYS.includes(g.phase)){const p0=plist()[0];const bi=ROUND_KEYS.indexOf(g.phase);if(p0&&isDone(p0,g.phase)&&bi<C().twistQuestions.length&&!breakAnswer(bi))return '';}
   if(g.solo&&(g.phase==='pitch'||g.phase==='prep'))status='Take '+(g.take||1);
   return `<div class="footer-bar"><div class="in"><span class="small">${status}</span><span class="spacer"></span><button class="btn primary small" data-act="advance" data-to="${nxt[1]}" ${dis}>${nxt[0]} →</button></div></div>`;
 }
@@ -1484,7 +1485,7 @@ function vRound(key){
   return `<div class="round-head"><div class="eyebrow">Round ${r.n} of 5 · Chapter ${r.n} of her story</div><h2>${esc(r.title)}</h2><p>${esc(r.blurb)}</p>${slrow('Director: you &amp; your friends',r.n,1)}</div>
   ${g.cues&&g.cues[key]?`<div class="cue"><span class="cue-l">Host cue</span>${esc(g.cues[key])}</div>`:''}
   ${g.solo?'':`<div class="paper cream"><div class="mech"><div class="ico">${ic(m.icon)}</div><div><b>${esc(m.label)}</b>${m.prop&&g.mechanics[key]!=='custom'?` <span class="tag">${esc(m.prop)}</span>`:''}<p class="small" style="margin:4px 0 0">${esc(instr)}</p></div></div></div>`}
-  ${g.solo&&ps[0]?(isDone(ps[0],key)?`<div class="paper center solo-done"><div class="eyebrow">You got</div><div class="reveal-title" style="margin:6px 0 10px">${esc(resultLabel(key,ps[0]))}</div><button class="btn small" data-act="showReveal" data-key="${key}" data-id="${ps[0].id}">See it again</button></div>`:vPicker(key,ps[0])):`${ap?vPicker(key,ap):''}
+  ${g.solo&&ps[0]?(isDone(ps[0],key)?`<div class="paper center solo-done"><div class="eyebrow">You got</div><div class="reveal-title" style="margin:6px 0 10px">${esc(resultLabel(key,ps[0]))}</div><button class="btn small" data-act="showReveal" data-key="${key}" data-id="${ps[0].id}">See it again</button></div>`+soloSurvey(key):vPicker(key,ps[0])):`${ap?vPicker(key,ap):''}
   <div class="paper"><h3>${ap?'Everyone else':'Whose turn?'}</h3><ul class="plist">${ps.map(p=>{const done=isDone(p,key);const res=resultLabel(key,p);
     return `<li><span class="dot" style="background:${p.color}"></span><div><div class="pname">${esc(p.name)}</div>${done?`<div class="pres">${esc(res)}</div>`:''}</div><span class="spacer"></span>
     ${done?`<button class="link small" data-act="showReveal" data-key="${key}" data-id="${p.id}">See</button>${isHost()?`<button class="link small" data-act="redo" data-key="${key}" data-id="${p.id}">Redo</button>`:''}`:canAct(p)?`<button class="btn small ${p.id===acting?'gold':''}" data-act="takeTurn" data-id="${p.id}">${p.id===acting?'Up now':'Take turn'}</button>`:'<span class="small muted">Waiting…</span>'}</li>`;}).join('')}</ul></div>`}`;
@@ -1497,6 +1498,7 @@ function vH2HRound(key){const g=S.game,r=ROUNDS[key],me=meP();const bi=ROUND_KEY
   const ans=bi<C().twistQuestions.length?breakAnswer(bi):'x';
   if(!ans)return head+got+`<div class="paper">${breakInner(bi,'')}</div>`;
   return head+got+waitCard('Waiting for the others','Ready','Still rolling');}
+function soloSurvey(key){const bi=ROUND_KEYS.indexOf(key);if(bi<0||bi>=C().twistQuestions.length||breakAnswer(bi))return '';return `<div class="paper">${breakInner(bi,H2H_NEXT[key])}</div>`;}
 function resultLabel(key,p){
   const c=C();
   if(key==='name')return fullName(p)||'';
@@ -1810,6 +1812,8 @@ function vvSync(){const v=window.visualViewport;if(!v)return;document.documentEl
 /* iPhone browsers ignore overflow:hidden, so pin the page in place while a popup is open (the page scrolling under the
    keyboard is what made Chrome's autofill bar bounce). */
 let LOCKY=null;
+/* When a survey card appears below a round's result, glide down to it once. */
+function svyNudge(){const sv=document.querySelector('.svy');if(!sv||!S.game||$('#modal').classList.contains('show'))return;const k=(S.game.code||'')+S.game.phase;if(S.ui.svyAt===k)return;S.ui.svyAt=k;setTimeout(()=>{try{sv.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},350);}
 function lockScroll(on){const b=document.body;if(on){if(LOCKY!==null)return;LOCKY=window.scrollY||0;b.style.position='fixed';b.style.top=(-LOCKY)+'px';b.style.left='0';b.style.right='0';}
   else{if(LOCKY===null)return;const y=LOCKY;LOCKY=null;b.style.position='';b.style.top='';b.style.left='';b.style.right='';window.scrollTo(0,y);}}
 /* Free-text boxes are not addresses or card numbers: tell browsers not to offer autofill on them. */
@@ -1818,7 +1822,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',vvSync);visua
 const isField=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/i.test(el.type||'')));
 document.addEventListener('focusin',e=>{if(isField(e.target))document.body.classList.add('typing');});
 document.addEventListener('focusout',e=>{if(isField(e.target))setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('typing');},80);});
-function closeModal(){$('#modal').classList.remove('show');document.documentElement.classList.remove('modal-open');lockScroll(false);$('#sheet').classList.remove('wide');if(S.ui.pop){S.ui.pop=null;render();}}
+function closeModal(){$('#modal').classList.remove('show');document.documentElement.classList.remove('modal-open');lockScroll(false);setTimeout(svyNudge,50);$('#sheet').classList.remove('wide');if(S.ui.pop){S.ui.pop=null;render();}}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 function revealHTML(key,p){
   const c=C();
@@ -2347,7 +2351,7 @@ A.advance=async el=>{
   const to=el.dataset.to;const g=S.game;const ps=plist();
   if(g.solo&&to==='results')return soloSubmit();
   if(ROUND_KEYS.includes(g.phase)){const left=ps.filter(p=>!isDone(p,g.phase)).length;if(left&&!el.dataset.sure){el.dataset.sure='1';el.textContent=`${left} haven't gone. Skip anyway?`;return;}}
-  if(g.solo&&ROUND_KEYS.includes(g.phase)&&!el.dataset.brk){const bi=ROUND_KEYS.indexOf(g.phase);if(bi<C().twistQuestions.length&&!breakAnswer(bi))return showBreak(bi,to);}
+  if(g.solo&&ROUND_KEYS.includes(g.phase)&&!el.dataset.brk){const bi=ROUND_KEYS.indexOf(g.phase);if(bi<C().twistQuestions.length&&!breakAnswer(bi)){const b=document.getElementById('brk');if(b){b.scrollIntoView({block:'center',behavior:'smooth'});}toast('Fill out the studio’s survey card first.');return;}}
   if(g.phase==='vote'){const left=ps.filter(p=>!S.votes[p.id]).length;if(left&&!el.dataset.sure){el.dataset.sure='1';el.textContent=`${left} haven't voted. Reveal anyway?`;return;}}
   const patch={phase:to};
   if(to==='prep')patch.prep={endsAt:null,left:g.settings.prepMin*60000};
@@ -2395,7 +2399,7 @@ A.closeSlip=()=>{S.ui.slipFor=null;render();};
 /* Solo: a "test screening survey" card after rounds 1-4 asks one twist question. The answers come back as the round 5 twist. */
 function breakAnswer(i){const sp=meP();const sl=sp&&S.slips[sp.id];return sl&&sl.answers&&sl.answers[i]&&String(sl.answers[i]).trim();}
 function showBreak(i,to){modal(breakInner(i,to));setTimeout(()=>{const t=document.getElementById('brk');if(t)t.focus();},80);}
-function breakInner(i,to){const q=C().twistQuestions[i];const n=C().twistQuestions.length;const inl=H2H();
+function breakInner(i,to){const q=C().twistQuestions[i];const n=C().twistQuestions.length;const inl=soloish();
   const box=k=>`<span class="svy-box ${k<i?'done':k===i?'now':''}">${k<i?'&#10003;':k+1}</span>`;
   return `<div class="svy" role="region" aria-label="Audience test screening survey">
    <div class="svy-hd"><div class="svy-studio">Marco’s Funhouse Studios · Audience Research</div><div class="svy-ttl">Test Screening Survey</div>
@@ -2406,7 +2410,7 @@ function breakInner(i,to){const q=C().twistQuestions[i];const n=C().twistQuestio
    <div class="row svy-foot"><button type="button" class="sugbtn" data-act="breakSug" data-i="${i}">Stuck? Suggest one</button><span class="spacer"></span><button class="btn primary" data-act="breakDone" data-i="${i}" data-to="${esc(to)}">Submit card →</button></div>
   </div>`;
 }
-A.breakSug=el=>{const i=+el.dataset.i;const t=document.getElementById('brk');if(!t)return;if(H2H())setTimeout(()=>{S.ui.brkTxt=t.value;},0);const q=C().twistQuestions[i];const idx=MARCO.twistQuestions.indexOf(q);
+A.breakSug=el=>{const i=+el.dataset.i;const t=document.getElementById('brk');if(!t)return;if(soloish())setTimeout(()=>{S.ui.brkTxt=t.value;},0);const q=C().twistQuestions[i];const idx=MARCO.twistQuestions.indexOf(q);
   t.value=pickFrom(idx>=0?BANK['twist'+idx]:BANK.generic,[t.value]);};
 A.breakDone=async el=>{const i=+el.dataset.i;const t=document.getElementById('brk');const v=(t&&t.value||'').trim();
   if(!v){toast('The studio needs an answer. Anything at all.');return;}
@@ -2414,7 +2418,8 @@ A.breakDone=async el=>{const i=+el.dataset.i;const t=document.getElementById('br
   const a=Array.from({length:n},(_,k)=>k===i?v:(prev[k]||''));
   if(S.ui.brkDraft)delete S.ui.brkDraft[i];
   await S.store.setSlip(sp.id,{answers:a,at:Date.now()});closeModal();
-  if(H2H()){S.ui.brkTxt='';await markReady(S.game.phase);return;}
+  S.ui.brkTxt='';
+  if(H2H()){await markReady(S.game.phase);return;}
   await A.advance({dataset:{to:el.dataset.to,brk:'1',sure:'1'}});};
 A.plotTwist=async()=>{const sp=plist()[0];if(!sp)return;const sl=S.slips[sp.id];if(!sl||!sl.answers)return;
   await S.store.updateGame({twists:{[sp.id]:sp.id},twistPick:{[sp.id]:pickTwist(sl.answers,true)}});
