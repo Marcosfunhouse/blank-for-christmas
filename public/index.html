@@ -1113,10 +1113,10 @@ const PROPS_MECH={name:'realDice',career:'cardRace',motive:'realVillage',hunk:'b
 const DIGITAL_MECH={name:'nameWheel',career:'digitalScratch',motive:'mysteryHouses',hunk:'adventMatch',twist:'digitalHat'};
 
 const ROUNDS={
-  name:{n:1,title:'Your Holiday Movie Identity',blurb:"You can't star in a holiday movie without the perfect festive name. Fate picks your first name and your last. Embrace your cheerful new persona."},
-  career:{n:2,title:'Secure Your Holiday Calling',blurb:'Every holiday-movie hero has a charming, often struggling career that pulls them back to their hometown. Is it your true calling, or the very career you fled the big city to escape?'},
-  motive:{n:3,title:'Your Christmas Motive',blurb:'No holiday story is complete without an urgent, heartwarming and slightly dramatic reason to come home.'},
-  hunk:{n:4,title:'Meet Your Holiday Hunk',blurb:"Time to find the flannel-wearing, kind-hearted man who'll make you believe in the magic of Christmas again. Once he's chosen, he's off the market."},
+  name:{n:1,title:'Your Holiday Movie Name',blurb:"You can't star in a holiday movie without the perfect festive name. Fate picks your first name and your last. Embrace your cheerful new persona."},
+  career:{n:2,title:'Discover Your Destiny',blurb:'Every holiday-movie hero has a charming, often struggling career that pulls them back to their hometown. Is it your true calling, or the very career you fled the big city to escape?'},
+  motive:{n:3,title:'Why She Goes Home',blurb:'No holiday story is complete without an urgent, heartwarming and slightly dramatic reason to come home.'},
+  hunk:{n:4,title:'Meet Your Match',blurb:"Time to find the flannel-wearing, kind-hearted man who'll make you believe in the magic of Christmas again. Once he's chosen, he's off the market."},
   twist:{n:5,title:'A Christmas Twist',blurb:"Every holiday movie needs drama before the happy ending. Answer the twist questions in secret. They all go in the hat, and you'll draw someone else's slip."}
 };
 const PHASES=['lobby','intro','name','career','motive','hunk','twist','prep','pitch','vote','results'];
@@ -1324,9 +1324,9 @@ function vHome(){
   <p class="hsum">The made-for-TV holiday movie is in a league of its own. Now it's your turn to produce the next big hit. Grab a few friends, let fate hand you a name, a job, a crisis and a hunk, then pitch your masterpiece. The best pitch gets red-and-green-lit!<span class="hsum-tag">This is your chance to turn plot holes into a plot <i>home</i>.</span></p>
   <div class="hbtns">
     <button class="hbtn hb-pink" data-act="howto"><b>How to play</b></button>
-    <button class="hbtn hb-green" data-act="quickMenu"><b>Quick play</b><span>Start Marco's version in seconds</span></button>
+    <button class="hbtn hb-green" data-act="quickMenu"><b>Quick play</b><span>Pick how many of you and go</span></button>
     <button class="hbtn hb-yellow" data-act="go" data-to="join"><b>Join a game</b><span>Got a code? Hop in on your phone</span></button>
-    <button class="hbtn hb-blue" data-act="goSetup"><b>Make it your own!</b><span>You're the producer</span></button>
+    <button class="hbtn hb-blue" data-act="goSetup"><b>Make it your own!</b><span>Swap in your own names, jobs and inside jokes</span></button>
   </div>
   <section class="hpeek"><h2 class="hp-h">Previously on Blank for Christmas</h2>
    <button class="hbtn hb-pink hp-btn" data-act="sample"><b>Show me a sample pitch!</b></button></section>
@@ -1520,7 +1520,7 @@ function resultLabel(key,p){
 function vPicker(key,p){
   const g=S.game,m=mechOf(key),c=C();
   let inner='';
-  const head=soloish()?`<div class="solo-instr"><b>${esc(m.label)}</b> · ${esc(g.mechanics[key]==='custom'?(g.custom&&g.custom[key])||m.instr:m.instr)}</div>`:`<div class="row"><span class="dot" style="background:${p.color}"></span><h3 style="margin:0">${poss(p.name)} turn</h3><span class="spacer"></span><button class="link small" data-act="cancelTurn">Close</button></div>`;
+  const head=soloish()?`<div class="solo-instr">${esc(g.mechanics[key]==='custom'?(g.custom&&g.custom[key])||m.instr:m.instr)}</div>`:`<div class="row"><span class="dot" style="background:${p.color}"></span><h3 style="margin:0">${poss(p.name)} turn</h3><span class="spacer"></span><button class="link small" data-act="cancelTurn">Close</button></div>`;
   if(key==='name'){
     const step=p.first==null?'first':'last';
     const list=step==='first'?c.firstNames:c.lastNames;
@@ -1883,7 +1883,7 @@ function quickMenuHTML(){const online=!!S.caps.db;const kb=S.ui.kitBusy;
     <input class="t" id="soloName" data-k="soloName" placeholder="Your name" maxlength="30" autocomplete="given-name" style="margin-top:6px">
     <div class="row" style="margin-top:14px"><button class="link" data-act="qmBack">Back</button><span class="spacer"></span><button class="btn primary" data-act="startSolo">Action!</button></div>`;
   const opt=(act,tag,title,sub,dis)=>`<button class="choice qm" data-act="${act}" ${dis?'disabled':''}><span class="qm-tag">${tag}</span><b>${title}</b><span class="small">${sub}</span></button>`;
-  return `<button class="qm-back" data-act="closeModal" aria-label="Back to the home screen">← Back</button><div class="eyebrow">Quick play</div><h2>How are you playing?</h2><p class="small muted">Every option uses Marco's version, ready to go.</p>
+  return `<button class="qm-back" data-act="closeModal" aria-label="Back to the home screen">← Back</button><div class="eyebrow">Quick play</div><h2>How are you playing?</h2><p class="small muted">Everything’s ready to go. Just pick how you’re playing.</p>
   <div class="qm-sec">On your phones <span>digital</span></div>
   <div class="qm-list">
    ${opt('qmSolo','Digital · 1 player','Solo mode','Just you. Roll your own heroine, fill out the studio’s test screening survey, then pitch your movie. Great for a test run or a cocoa-for-one night.')}
@@ -2013,7 +2013,7 @@ function flapHTML(p,step){const c=C(),list=step==='first'?c.firstNames:c.lastNam
    <div class="flap-hint">${done?'Locked in':`<button class="link small" data-act="flipName" data-id="${p.id}" data-step="${step}" ${st.spinning?'disabled':''}>or tap to flip</button>`}</div></div>`;}
 function flapBoardHTML(p){const c=C();
   const tf=takenNames('first',p.id),tl=takenNames('last',p.id);const nt=Object.keys(tf).length+Object.keys(tl).length;
-  return `<div class="flapboard"><div class="fb-head">Arrivals: your new name</div>${flapHTML(p,'first')}${flapHTML(p,'last')}
+  return `<div class="flapboard"><div class="fb-head">Arrivals</div>${flapHTML(p,'first')}${flapHTML(p,'last')}
    <div class="fb-out" id="fbOut">${p.first!=null&&p.last!=null?esc(fullName(p)):p.first!=null||p.last!=null?'Now the other one…':'Swipe down. Get famous.'}</div></div>
    ${nt?`<p class="small muted center" style="margin:6px 0 0">Names other players already have are skipped.</p>`:''}`;}
 function flapEls(pid,step){const col=document.querySelector(`.flapcol[data-id="${pid}"][data-step="${step}"]`);if(!col)return null;const q=c=>col.querySelector(c+' span');return {col,top:q('.top'),bot:q('.bot'),ftop:q('.ftop'),fbot:q('.fbot'),ftopEl:col.querySelector('.ftop'),fbotEl:col.querySelector('.fbot')};}
@@ -2117,7 +2117,7 @@ function adventHTML(pid,key){const a=adventFor(pid,key);const c=C();
   const door=(d,j)=>{const isOpen=a.open[j]||a.matched[j];const art=d.t==='item'?symArt(key,d.i):jobIcon(d.t==='coal'?'coal':d.sym);
     return `<button class="adoor ${isOpen?'open':''} ${a.matched[j]?'hit':''} ${d.t==='coal'?'coal':''} c${j%4}" data-act="openDoor" data-id="${pid}" data-key="${key}" data-d="${j}" ${a.done||a.busy?'disabled':''} aria-label="Door ${a.nums[j]}">
       <span class="ad-in ${d.t==='item'?'pixd':''}">${art}</span><span class="ad-door"><span class="ad-num">${a.nums[j]}</span><span class="ad-knob"></span></span></button>`;};
-  return `<div class="advent" data-id="${pid}"><div class="adv-head"><span class="adv-title">${key==='hunk'?'Meet Your Match':'Your Calling'}</span><span class="adv-sub">Advent calendar · match two doors</span></div>
+  return `<div class="advent" data-id="${pid}">
    <div class="adv-grid">${a.doors.map(door).join('')}</div>
    <div class="adv-foot"><span id="advMsg">${esc(a.msg)}</span>${unlimitedTries()?'':`<span class="adv-tries" aria-label="${a.tries} tries left">${[0,1,2].map(k=>`<i class="${k<a.tries?'on':''}"></i>`).join('')}</span>`}</div></div>`;}
 function adventRefresh(pid,key){const el=document.querySelector(`.advent[data-id="${pid}"]`);if(!el)return;const a=adventFor(pid,key);
@@ -2156,7 +2156,7 @@ function ticketFor(pid,key){S.ui.scratch=S.ui.scratch||{};return S.ui.scratch[pi
 const scWin=key=>key==='career'?'Three of a kind! Your destiny awaits…':'Three of a kind! Meet your man…';
 function scratchTicketHTML(pid,key){const t=ticketFor(pid,key);
   return `<div class="sc-ticket ${t.won?'won':''}" data-id="${pid}" data-key="${key}">
-   <div class="sc-head"><span class="sc-brand">${key==='career'?'Discover Your Destiny':'Holiday Hunk'}</span><span class="sc-sub">${key==='career'?'Scratch-off · Match 3 to find your calling':'Scratch-off · Match 3 to win a man'}</span></div>
+   <div class="sc-head" style="display:none"><span class="sc-brand">${key==='career'?'Discover Your Destiny':'Holiday Hunk'}</span><span class="sc-sub">${key==='career'?'Scratch-off · Match 3 to find your calling':'Scratch-off · Match 3 to win a man'}</span></div>
    <div class="sc-grid">${t.layout.map((a,i)=>`<div class="sc-cell ${t.cleared[i]?'clear':''} ${t.won&&a===t.win&&t.cleared[i]?'hit':''}" data-i="${i}" tabindex="0" role="button" aria-label="Scratch spot ${i+1}">${symArt(key,a)}<canvas></canvas></div>`).join('')}</div>
    <div class="sc-foot"><span id="scMsg">${t.won?scWin(key):'Scratch with your finger or mouse'}</span><button class="link" data-act="scratchAll" data-id="${pid}">${t.won?'':'Reveal for me'}</button></div></div>`;}
 function drawFoil(cv){const ctx=cv.getContext('2d');const w=cv.width,h=cv.height;
