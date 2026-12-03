@@ -991,6 +991,11 @@ mark.an-twist{--an:#cfe0f3;--anl:#2a5a8a}
 .svy-a{display:block;width:100%;box-sizing:border-box;border:1.5px solid #b9b2a0;border-radius:4px;padding:6px 10px;min-height:96px;font:400 17px/28px 'Hanken Grotesk',system-ui,sans-serif;color:#1d1d1f;resize:vertical;background:#fff repeating-linear-gradient(transparent 0 27px,#c9daf0 27px 28px);background-attachment:local}
 .svy-a:focus{outline:2px solid #1f5f3a;outline-offset:1px}
 .svy-foot{margin-top:12px}
+html.modal-open,html.modal-open body{overflow:hidden;overscroll-behavior:none}
+#modal{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh)}
+#modal .sheet{max-height:calc(var(--vvh,100dvh) - 32px);overscroll-behavior:contain}
+body.typing #modal{align-items:flex-start}
+body.typing .footer-bar{display:none}
 </style>
 </head>
 <body>
@@ -1740,8 +1745,15 @@ function vTV(){
 }
 
 /* ------------------------------------------------------------------ modals */
-function modal(html,keepPop){if(!keepPop)S.ui.pop=null;$('#sheet').classList.toggle('wide',!!keepPop||/class="howto"/.test(html));$('#sheet').innerHTML=html;$('#modal').classList.add('show');}
-function closeModal(){$('#modal').classList.remove('show');$('#sheet').classList.remove('wide');if(S.ui.pop){S.ui.pop=null;render();}}
+function modal(html,keepPop){if(!keepPop)S.ui.pop=null;$('#sheet').classList.toggle('wide',!!keepPop||/class="howto"/.test(html));$('#sheet').innerHTML=html;$('#modal').classList.add('show');document.documentElement.classList.add('modal-open');vvSync();}
+/* Phone keyboards: keep the modal pinned to the part of the screen you can actually see,
+   and hide the fixed bottom bar while typing, so nothing jumps around as you type. */
+function vvSync(){const v=window.visualViewport;const r=document.documentElement;if(!v){return;}r.style.setProperty('--vvh',v.height+'px');r.style.setProperty('--vvt',v.offsetTop+'px');}
+if(window.visualViewport){visualViewport.addEventListener('resize',vvSync);visualViewport.addEventListener('scroll',vvSync);}
+const isField=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/i.test(el.type||'')));
+document.addEventListener('focusin',e=>{if(isField(e.target))document.body.classList.add('typing');});
+document.addEventListener('focusout',e=>{if(isField(e.target))setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('typing');},80);});
+function closeModal(){$('#modal').classList.remove('show');document.documentElement.classList.remove('modal-open');$('#sheet').classList.remove('wide');if(S.ui.pop){S.ui.pop=null;render();}}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 function revealHTML(key,p){
   const c=C();
