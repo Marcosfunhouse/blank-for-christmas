@@ -1969,7 +1969,7 @@ function flapHTML(p,step){const c=C(),list=step==='first'?c.firstNames:c.lastNam
     <div class="fh ftop"${!done&&i<0&&!st.spinning?' style="visibility:hidden"':''}><span>${t}</span></div><div class="fh fbot"${!done&&i<0&&!st.spinning?' style="visibility:hidden"':''}><span>${t}</span></div>
     <div class="flap-axle"></div>
    </div>
-   <div class="flap-hint">${done?'Locked in':`<button class="link small" data-act="flipName" data-id="${p.id}" data-step="${step}" ${st.spinning?'disabled':''}>${ic('download','inl')}Swipe down or tap to flip</button>`}</div></div>`;}
+   <div class="flap-hint">${done?'Locked in':`<button class="link small" data-act="flipName" data-id="${p.id}" data-step="${step}" ${st.spinning?'disabled':''}>or tap to flip</button>`}</div></div>`;}
 function flapBoardHTML(p){const c=C();
   const tf=takenNames('first',p.id),tl=takenNames('last',p.id);const nt=Object.keys(tf).length+Object.keys(tl).length;
   return `<div class="flapboard"><div class="fb-head">Arrivals: your new name</div>${flapHTML(p,'first')}${flapHTML(p,'last')}
