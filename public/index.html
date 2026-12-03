@@ -2333,7 +2333,7 @@ A.menu=()=>{
    <button class="btn" data-act="howto">Here's how it works</button>
    <button class="btn" data-act="tv">Toggle big-screen view</button>
    <button class="btn" data-act="sfxToggle" data-close="1">Sound effects: ${SFX_ON()?'on':'off'}</button>
-   ${S.caps.downloads?`<button class="btn" data-act="downloadKit">Download printable kit</button>`:''}
+   ${S.caps.downloads&&g.playMode==='host'?`<button class="btn" data-act="downloadKit">Download printable kit</button>`:''}
    ${S.store.online?`<p class="small muted center">Join code: <b>${esc(g.code)}</b></p>`:''}
    <button class="btn" data-act="leave">${host?'End game & start over':'Leave game'}</button>
    <button class="btn primary" data-act="closeModal">Close</button></div>`);
