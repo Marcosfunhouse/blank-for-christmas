@@ -975,6 +975,22 @@ mark.an-twist{--an:#cfe0f3;--anl:#2a5a8a}
 .qm-sec span{font-weight:600;letter-spacing:.08em;color:#8a7a66;text-transform:none;font-size:12.5px}
 .hsum-tag{display:block;margin-top:8px;font-weight:600}
 .hsum-tag i{color:#f6dc94}
+.svy{position:relative;background:#fffef8;border:1.5px solid #cfc6b0;border-radius:6px;padding:18px 16px 14px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-family:'Hanken Grotesk',system-ui,sans-serif;color:#1d1d1f}
+.svy::before{content:'';position:absolute;left:10px;right:10px;top:-1px;border-top:2px dashed #cfc6b0}
+.svy-hd{border-bottom:2px solid #1d1d1f;padding-bottom:8px;margin-bottom:10px}
+.svy-studio{font:700 10.5px 'Courier New',monospace;letter-spacing:.14em;text-transform:uppercase;color:#6b5a48}
+.svy-ttl{font:700 22px/1.15 'Courier New',monospace;letter-spacing:.02em;margin:4px 0 6px;text-transform:uppercase}
+.svy-meta{display:flex;align-items:center;justify-content:space-between;font:600 11px 'Courier New',monospace;letter-spacing:.1em;text-transform:uppercase;color:#6b5a48}
+.svy-prog{display:inline-flex;gap:4px}
+.svy-box{display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid #1d1d1f;border-radius:3px;font:700 11px 'Courier New',monospace;color:#1d1d1f;background:#fff}
+.svy-box.done{background:#1f5f3a;border-color:#1f5f3a;color:#fff}
+.svy-box.now{background:#f6dc94}
+.svy-intro{margin:0 0 10px;font-size:14px;color:#5b4a3c;line-height:1.45}
+.svy-q{display:block;font-weight:700;font-size:17px;line-height:1.35;margin:0 0 8px}
+.svy-n{font-family:'Courier New',monospace;color:#c9302a;margin-right:2px}
+.svy-a{display:block;width:100%;box-sizing:border-box;border:1.5px solid #b9b2a0;border-radius:4px;padding:6px 10px;min-height:96px;font:400 17px/28px 'Hanken Grotesk',system-ui,sans-serif;color:#1d1d1f;resize:vertical;background:#fff repeating-linear-gradient(transparent 0 27px,#c9daf0 27px 28px);background-attachment:local}
+.svy-a:focus{outline:2px solid #1f5f3a;outline-offset:1px}
+.svy-foot{margin-top:12px}
 </style>
 </head>
 <body>
@@ -1535,18 +1551,18 @@ function vTwistPaper(){
 }
 function vSoloTwist(sp,sl){const g=S.game;const drawn=!!g.twists;
   const recap=`<ol class="break-recap">${C().twistQuestions.map((q,i)=>`<li><span class="ing-q">${esc(q)}</span> ${esc(sl.answers[i])}</li>`).join('')}</ol>`;
-  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${drawn?'Your twist is locked in. Work every part of it into your pitch.':'Surprise! They’re now major plot points you have to work into your summary!'}</p></div>
-   <div class="paper cream"><div class="eyebrow">Previously, during the commercials</div><h3>You said all of this</h3>${recap}
+  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${drawn?'Your twist is locked in. Work every part of it into your pitch.':'Surprise! The studio took your survey answers literally. They’re now major plot points you have to work into your summary!'}</p></div>
+   <div class="paper cream"><div class="eyebrow">Your test screening comment cards</div><h3>You said all of this</h3>${recap}
    <div class="row" style="margin-top:12px">${drawn?`<button class="btn gold" data-act="showTwist" data-id="${sp.id}">See my twist again</button>`:`<button class="btn primary" data-act="plotTwist">Reveal my twist</button><span class="small muted">Two of these are about to become your plot.</span>`}</div></div>`;}
 function vH2HTwist(){const g=S.game,me=meP();
   const head=(sub)=>`<div class="round-head"><div class="eyebrow">Round 5 of 5 · Head to Head</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${sub}</p></div>`;
   if(!me)return head('The twists are being handed out.');
-  if(!g.twists||!g.twists[me.id])return head('Shuffling the commercials…')+`<div class="paper center"><span class="spin-ld"></span> The studio is handing out the twists.</div>`;
+  if(!g.twists||!g.twists[me.id])return head('Collecting the comment cards…')+`<div class="paper center"><span class="spin-ld"></span> The studio is handing out the twists.</div>`;
   const giver=S.players[g.twists[me.id]]||{name:'someone'};const sl=S.slips[g.twists[me.id]]||{};const ans=sl.answers||[];
   if(me.rd==='twist')return head('Your twist is locked in.')+waitCard('Waiting for the others to read their twists','Ready','Still reading');
   const recap=`<ol class="break-recap">${C().twistQuestions.map((q,i)=>ans[i]?`<li><span class="ing-q">${esc(q)}</span> ${esc(ans[i])}</li>`:'').join('')}</ol>`;
-  return head(`Plot twist: you didn’t write your twist. <b>${esc(giver.name)}</b> did. Surprise! These are now major plot points you have to work into your pitch.`)+
-   `<div class="paper cream"><div class="eyebrow">Previously, during ${esc(poss(giver.name))} commercials</div><h3>${esc(giver.name)} said all of this</h3>${recap}
+  return head(`Plot twist: the studio mixed up the comment cards, and it took <b>${esc(poss(giver.name))}</b> notes literally. Surprise! These are now major plot points you have to work into your pitch.`)+
+   `<div class="paper cream"><div class="eyebrow">${esc(poss(giver.name))} comment cards</div><h3>${esc(giver.name)} said all of this</h3>${recap}
    <div class="row" style="margin-top:12px">${S.ui.h2hRev?`<button class="btn gold" data-act="showTwist" data-id="${me.id}">See my twist again</button><span class="spacer"></span><button class="btn primary" data-act="h2hReady">To the writers’ room →</button>`:`<button class="btn primary" data-act="h2hReveal">Reveal my twist</button><span class="small muted">Two of these are about to become your plot.</span>`}</div></div>`;}
 function twistBlurb(){return S.game&&S.game.solo?'Every holiday movie needs drama before the happy ending. Answer these, then work every answer into your pitch.':ROUNDS.twist.blurb;}
 function vTwist(){
@@ -1778,7 +1794,7 @@ function quickMenuHTML(){const online=!!S.caps.db;const kb=S.ui.kitBusy;
   return `<button class="qm-back" data-act="closeModal" aria-label="Back to the home screen">← Back</button><div class="eyebrow">Quick play</div><h2>How are you playing?</h2><p class="small muted">Every option uses Marco's version, ready to go.</p>
   <div class="qm-sec">On your phones <span>digital</span></div>
   <div class="qm-list">
-   ${opt('qmSolo','Digital · 1 player','Solo mode','Just you. Roll your own heroine, sit through a few commercial breaks, then pitch your movie. Great for a test run or a cocoa-for-one night.')}
+   ${opt('qmSolo','Digital · 1 player','Solo mode','Just you. Roll your own heroine, fill out the studio’s test screening survey, then pitch your movie. Great for a test run or a cocoa-for-one night.')}
    ${opt('quickH2H','Digital · 2 or 3 players','Head to Head',online?'Everyone plays on their own phone, side by side. Same rounds, one surprise we won’t spoil, and the studio picks a winner.':'Not available in this view.',!online)}
    ${opt('quickOnline','Digital · 3 to 8 players','Multiplayer',online?'Start it on your phone and friends join with a 4-letter code on theirs. Secret twists stay secret. No phone? Add them on the host’s device. Got a TV? Put it on the big screen.':'Not available in this view.',!online)}
   </div>
@@ -2296,27 +2312,24 @@ A.roll=async el=>{
 };
 A.openSlip=el=>{S.ui.slipFor=el.dataset.id;render();toPanel('[data-act="closeSlip"]');};
 A.closeSlip=()=>{S.ui.slipFor=null;render();};
-/* Solo: a "commercial break" after rounds 1-4 asks one twist question. The answers come back as the round 5 twist. */
+/* Solo: a "test screening survey" card after rounds 1-4 asks one twist question. The answers come back as the round 5 twist. */
 function breakAnswer(i){const sp=meP();const sl=sp&&S.slips[sp.id];return sl&&sl.answers&&sl.answers[i]&&String(sl.answers[i]).trim();}
 function showBreak(i,to){modal(breakInner(i,to));setTimeout(()=>{const t=document.getElementById('brk');if(t)t.focus();},80);}
 function breakInner(i,to){const q=C().twistQuestions[i];const n=C().twistQuestions.length;const inl=H2H();
-  const sh=CREDIT_SHOTS[[1,3,6,8][i]]||CREDIT_SHOTS[0];
-  return (`<div class="break"><div class="tvset brk-tv" role="region" aria-label="Commercial break">
-   <div class="tv-ant" aria-hidden="true"><i></i><i></i></div>
-   <div class="tv-cab"><div class="tv-bezel"><div class="tv-screen brk-screen">
-     <div class="tv-bg" style="background-size:${sh[0]};background-position:${sh[1]}"></div><div class="tv-shade deep"></div>
-     <div class="tv-frame"><div class="cr"><div class="cr-k">Commercial break</div><div class="cr-t brk-q">${esc(q)}</div></div></div>
-     <div class="tv-lines" aria-hidden="true"></div><div class="tv-glare" aria-hidden="true"></div>
-   </div></div>
-   <div class="tv-panel" aria-hidden="true"><span class="tv-brand">FUNHOUSE</span><span class="tv-knob"></span><span class="tv-knob sm"></span><span class="tv-ch">CH 3</span></div></div>
-   <div class="brk-n">We’ll be right back · Break ${i+1} of ${n}</div></div>
-   <textarea class="t" rows="3" id="brk" ${inl?'data-k="brk" data-bind="ui.brkTxt"':''} aria-label="Your answer" style="margin-top:12px" placeholder="Go big. Nobody's grading this.">${esc(inl?(S.ui.brkTxt||''):((S.ui.brkDraft&&S.ui.brkDraft[i])||''))}</textarea>
-   <div class="row" style="margin-top:10px"><button type="button" class="sugbtn" data-act="breakSug" data-i="${i}">Stuck? Suggest one</button><span class="spacer"></span><button class="btn primary" data-act="breakDone" data-i="${i}" data-to="${esc(to)}">Back to the show →</button></div></div>`);
+  const box=k=>`<span class="svy-box ${k<i?'done':k===i?'now':''}">${k<i?'&#10003;':k+1}</span>`;
+  return `<div class="svy" role="region" aria-label="Audience test screening survey">
+   <div class="svy-hd"><div class="svy-studio">Marco’s Funhouse Studios · Audience Research</div><div class="svy-ttl">Test Screening Survey</div>
+    <div class="svy-meta"><span>Comment card</span><span class="svy-prog" aria-label="Question ${i+1} of ${n}">${Array.from({length:n},(_,k)=>box(k)).join('')}</span></div></div>
+   <p class="svy-intro">${i===0?'The studio is test-screening its next holiday movie and wants your honest opinion. Quick answers only.':i===n-1?'Last one. The studio thanks you for your service.':'One more for the studio.'}</p>
+   <label class="svy-q" for="brk"><span class="svy-n">Q${i+1}.</span> ${esc(q)}</label>
+   <textarea class="svy-a" rows="3" id="brk" ${inl?'data-k="brk" data-bind="ui.brkTxt"':''} placeholder="Be honest. The studio can take it.">${esc(inl?(S.ui.brkTxt||''):((S.ui.brkDraft&&S.ui.brkDraft[i])||''))}</textarea>
+   <div class="row svy-foot"><button type="button" class="sugbtn" data-act="breakSug" data-i="${i}">Stuck? Suggest one</button><span class="spacer"></span><button class="btn primary" data-act="breakDone" data-i="${i}" data-to="${esc(to)}">Submit card →</button></div>
+  </div>`;
 }
 A.breakSug=el=>{const i=+el.dataset.i;const t=document.getElementById('brk');if(!t)return;if(H2H())setTimeout(()=>{S.ui.brkTxt=t.value;},0);const q=C().twistQuestions[i];const idx=MARCO.twistQuestions.indexOf(q);
   t.value=pickFrom(idx>=0?BANK['twist'+idx]:BANK.generic,[t.value]);};
 A.breakDone=async el=>{const i=+el.dataset.i;const t=document.getElementById('brk');const v=(t&&t.value||'').trim();
-  if(!v){toast('The sponsors need an answer. Anything at all.');return;}
+  if(!v){toast('The studio needs an answer. Anything at all.');return;}
   const sp=meP();if(!sp)return;const n=C().twistQuestions.length;const prev=(S.slips[sp.id]&&S.slips[sp.id].answers)||[];
   const a=Array.from({length:n},(_,k)=>k===i?v:(prev[k]||''));
   if(S.ui.brkDraft)delete S.ui.brkDraft[i];
@@ -2889,7 +2902,7 @@ function howtoSection(t){
     ${row(ic('gift'),"Marco's version",'The original game, ready to go. Classic cheesy names, jobs, crises and hunks. Start it from Quick play.')}
     ${row(ic('pencil'),'Make your own','Rewrite every list with your group\'s inside jokes and pick how each round is played. Save it and reuse it next year.')}
     <h4>Pick how you play</h4>
-    ${row(ic('clapper'),'Solo','Just you. Roll a heroine, sit through a few commercial breaks, then pitch your movie to a very picky network. In Quick play.')}
+    ${row(ic('clapper'),'Solo','Just you. Roll a heroine, fill out the studio’s test screening survey, then pitch your movie to a very picky network. In Quick play.')}
     ${row(ic('people'),'Head to Head','Two or three players, each on their own phone, side by side. The studio picks a winner. In Quick play.')}
     ${row(ic('phone'),'Multiplayer','Three to eight players. Friends join'+(S.web?' with a 4-letter code. No accounts needed.':' this page (they need to be signed in to Claude and invited as Editors).')+' Secret twists stay secret, and anyone without a phone can play on the host’s device.')}
     ${row(ic('mic'),'Print it, no screens','Download the host kit: script, charts, cut-out cards, slips, name tags and ballots. Bring real dice and props, and players just need a pen.')}
