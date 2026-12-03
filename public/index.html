@@ -2874,7 +2874,7 @@ Weave the inside jokes into about a third of the items. Write ONLY this round's 
 };
 
 /* ------------------------------------------------------------------ how it works */
-const HOWTO_TABS=[['gist','The gist'],['rounds','The rounds'],['supplies','What you need'],['players','How many players'],['tips','Tips & FAQ']];
+const HOWTO_TABS=[['gist','The gist'],['rounds','The rounds'],['supplies','What you need'],['players','How many players'],['tips','Hot (Chocolate) Tips']];
 function howtoSection(t){
   const row=(icon,title,body)=>`<div class="hrow"><div class="hico">${icon}</div><div><b>${title}</b><div class="small">${body}</div></div></div>`;
   let b='';
@@ -2928,11 +2928,10 @@ function howtoSection(t){
     <li><b>Playing Multiplayer in one room?</b> Open the game on a laptop hooked up to the TV and tap the TV button. Reveals, timers and votes all go big.</li>
     <li><b>Making your own?</b> Stack the inside jokes into host cues ("Katie, play a wordless carol"). They pop up on screen at the right moment.</li>
     <li><b>Send in the classic.</b> Got a great one? Submit it to the Hall of Fame${S.web?'':' (on blankforchristmas.com)'} from the results screen.</li>
-    <li><b>Prizes:</b> the winner gets greenlit. Last place gets a sequel.</li></ul>
-    <h4>Quick FAQ</h4>
-    <div class="faq"><b>Do we need accounts?</b><span>${S.web?'No. Not even when friends join on their own phones.':'Only if friends join on their own phones. One shared device or the printed kit needs nothing.'}</span>
-    <b>Can we save our version?</b><span>Yes. Custom setups save on this device, and you can copy a setup to share it.</span>
-    <b>Someone left mid-game?</b><span>The host can skip rounds or remove players from the menu.</span></div>`;}
+    <li><b>Prizes:</b> the winner gets greenlit. Last place gets a sequel.</li>
+    <li><b>No accounts needed.</b> ${S.web?'Not even when friends join on their own phones.':'Unless friends join on their own phones. The printed kit needs nothing.'}</li>
+    <li><b>Made your own version?</b> It saves on this device, and you can copy the setup to share it.</li>
+    <li><b>Someone left mid-game?</b> The host can skip ahead or remove players from the menu.</li></ul>`;}
   return b;
 }
 function howtoHTML(){
