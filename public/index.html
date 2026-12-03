@@ -127,7 +127,9 @@ details.sec .body{padding:0 16px 16px}
 .owner{font-size:11px;font-weight:700;color:var(--cran)}
 .g-houses{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
 .house{border:none;background:none;cursor:pointer;padding:0;text-align:center}
-.house svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.house svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));image-rendering:pixelated;transition:transform .15s}
+.house:not(.taken):hover svg,.house:not(.taken):focus-visible svg{transform:translateY(-3px)}
+.house:focus-visible{outline:2px solid #1f5f3a;outline-offset:3px;border-radius:6px}
 .house .hn{font-size:13px;font-weight:700;margin-top:4px;line-height:1.2}
 .cups{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px}
 .cups .crow{display:flex;gap:6px;justify-content:center}
@@ -1091,7 +1093,7 @@ const PRESETS={
   adventMatch:{label:'Meet your match',icon:'gift',kind:'random',style:'advent',prop:null,instr:'An advent calendar full of hunks. Open two doors at a time. Find two of the same man and he\'s yours.'},
   digitalDeal:{label:'Deal a digital card',icon:'cards',kind:'random',style:'cards',prop:null,instr:'Tap to be dealt a card. Your rank is your calling.'},
   realVillage:{label:'Pick a real house',icon:'house',kind:'choose',style:'houses',prop:'A Christmas village or decorations',instr:"Label the houses in your Christmas village (or any decorations around the room) with these names or numbers. Walk up, choose the one that calls to your soul, then tap it. Will this be where you meet the man of your dreams?"},
-  mysteryHouses:{label:'Mystery cottages on screen',icon:'house',kind:'choose',style:'houses',prop:null,instr:'Choose a cottage. Its secret is your reason for coming home. The studio reshuffles which secret hides where every game.'},
+  mysteryHouses:{label:'Mystery town on screen',icon:'house',kind:'choose',style:'houses',prop:null,instr:'Pick a spot in town. Its secret is your reason for coming home. The studio reshuffles which secret hides where every game.'},
   beerPong:{label:'Ping pong cup toss',icon:'cup',kind:'choose',style:'cups',prop:'Solo cups + ping pong balls',instr:'Set the cups up in a triangle and number them. Take your shot! Whatever cup you sink is your destined love interest. Tap it. Once he\'s chosen, he\'s off the market.'},
   digitalScratch:{label:'Discover your destiny',icon:'ticket',kind:'random',style:'scratch',prop:null,instr:'A scratch-off ticket. Scratch the 8 spots. Match three of the same job and that\'s your calling.'},
   digitalToss:{label:'Digital cup toss',icon:'cup',kind:'random',style:'cups',prop:null,instr:'Tap to toss the ball. Wherever it lands is your destiny.'},
@@ -1556,7 +1558,7 @@ function vPicker(key,p){
     inner=`<div class="grid g-cards">${items.map(it=>{const t=taken[it.i];const rk=RANKS[it.i]||String(it.i+1);const red=it.i%2===0;return `<button class="pcard ${red?'red':''} ${t?'taken':''}" ${t?'disabled':''} data-act="choose" data-key="${key}" data-id="${p.id}" data-i="${it.i}"><span class="rk">${rk}${SUITS[it.i%4]}</span><span class="lb">${esc(it.label)}</span>${t?`<span class="owner">${esc(t.name)}</span>`:''}</button>`;}).join('')}</div>`;
   } else if(style==='houses'&&g.mechanics[key]==='mysteryHouses'){
     const order=seededShuffle(items,(g.createdAt||g.code||'x')+'|'+key);
-    inner=`<div class="grid g-houses">${order.map((it,pos)=>{const t=taken[it.i];return `<button class="house ${t?'taken':''}" ${t?'disabled':''} data-act="choose" data-key="${key}" data-id="${p.id}" data-i="${it.i}">${houseSVG(pos)}<div class="hn">Cottage ${pos+1}</div>${t?`<div class="owner">${esc(t.name)}</div>`:''}</button>`;}).join('')}</div>`;
+    inner=`<div class="grid g-houses">${order.map((it,pos)=>{const t=taken[it.i];return `<button class="house ${t?'taken':''}" ${t?'disabled':''} data-act="choose" data-key="${key}" data-id="${p.id}" data-i="${it.i}" aria-label="Building ${pos+1}">${houseSVG(pos)}${t?`<div class="owner">${esc(t.name)}</div>`:''}</button>`;}).join('')}</div>`;
   } else if(style==='houses'){
     inner=`<div class="grid g-houses">${items.map(it=>{const t=taken[it.i];return `<button class="house ${t?'taken':''}" ${t?'disabled':''} data-act="choose" data-key="${key}" data-id="${p.id}" data-i="${it.i}">${houseSVG(it.i)}<div class="hn">${esc(it.place||('Cottage '+(it.i+1)))}</div>${t?`<div class="owner">${esc(t.name)}</div>`:''}</button>`;}).join('')}</div>`;
   } else if(style==='cups'){
@@ -1567,12 +1569,24 @@ function vPicker(key,p){
   }
   return `<div class="paper">${head}${inner}</div>`;
 }
-function houseSVG(i){
-  const roofs=['#a3162f','#1f5240','#6d3a8a','#c4862a','#2f6a8a','#8a4b2a','#3e4a5c','#b4532a'];
-  const walls=['#f3e6cf','#e9dcc4','#f6efe2','#e3d2b8'];
-  const r=roofs[i%roofs.length],w=walls[i%walls.length];
-  return `<svg viewBox="0 0 120 110"><rect x="18" y="48" width="84" height="56" rx="3" fill="${w}" stroke="#7a5f45" stroke-width="2"/><path d="M8 52 L60 12 L112 52 Z" fill="${r}" stroke="#4a2a1a" stroke-width="2"/><path d="M8 52 L60 12 L112 52" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"/><rect x="80" y="18" width="12" height="20" fill="#7a5f45"/><rect x="28" y="60" width="18" height="16" fill="#ffd36b" stroke="#7a5f45" stroke-width="2"/><rect x="74" y="60" width="18" height="16" fill="#ffd36b" stroke="#7a5f45" stroke-width="2"/><rect x="51" y="72" width="18" height="32" rx="2" fill="${r}" stroke="#4a2a1a" stroke-width="2"/><circle cx="60" cy="64" r="7" fill="#1f5240"/><text x="60" y="94" font-family="Hanken Grotesk,sans-serif" font-size="13" font-weight="800" text-anchor="middle" fill="#fff">${i+1}</text></svg>`;
-}
+/* Pixel-art Christmas town: eight different buildings on a 32x30 grid. */
+const TOWN=(()=>{const C={W:'#f3e6cf',w:'#e3d2b8',B:'#a3423a',b:'#7e2f29',L:'#8a5a3a',l:'#5a3a24',R:'#a3162f',r:'#7a0f22',G:'#1f5240',g:'#2f7a52',U:'#2f6a8a',u:'#1f4a66',Y:'#ffd76a',y:'#f0b93a',K:'#3a2a20',S:'#ffffff',s:'#dfe8ee',T:'#b9b2a0',t:'#8f897a',P:'#f2b8c6',O:'#e2b93a',V:'#6d3a8a',X:'#c9302a',Z:'#6fae7a'};
+  const R=(x,y,w,h,c)=>[x,y,w,h,c];
+  const roof=(cx,top,base,c,snow)=>{const o=[];for(let y=top;y<=base;y++){const h=y-top;o.push(R(cx-h-1,y,2*h+2,1,c));if(snow)o.push(R(cx-h-1,y,1,1,'S'),R(cx+h,y,1,1,'S'));}if(snow)o.push(R(cx-1,top,2,1,'S'));return o;};
+  const win=(x,y,w,h)=>[R(x-1,y-1,w+2,h+2,'K'),R(x,y,w,h,'Y'),R(x+Math.floor(w/2),y,1,h,'y')];
+  const ground=[R(0,28,32,2,'S'),R(0,29,32,1,'s')];
+  const B=[
+   /* chapel */ [...roof(16,1,6,'R',1),R(13,7,6,8,'W'),...win(15,9,2,3),...roof(16,9,15,'R',1),R(9,16,14,12,'W'),R(9,16,14,1,'w'),...win(11,19,2,4),...win(19,19,2,4),R(14,21,4,7,'l'),R(15,21,2,1,'L'),R(15,4,2,1,'O'),...ground],
+   /* bakery */ [R(4,8,24,20,'P'),R(3,7,26,2,'S'),R(22,3,3,5,'b'),R(22,2,3,1,'S'),R(4,13,24,3,'X'),R(5,13,2,3,'S'),R(9,13,2,3,'S'),R(13,13,2,3,'S'),R(17,13,2,3,'S'),R(21,13,2,3,'S'),R(25,13,2,3,'S'),R(4,16,24,1,'r'),R(11,9,10,3,'O'),...win(6,18,8,6),R(19,18,6,10,'l'),R(20,22,1,1,'O'),...ground],
+   /* town hall */ [R(13,1,6,1,'O'),R(12,2,8,11,'T'),R(14,4,4,4,'S'),R(15,5,1,2,'K'),R(16,6,1,1,'K'),...roof(16,8,13,'G',1),R(2,14,28,14,'B'),R(2,14,28,1,'b'),R(4,16,2,12,'W'),R(9,16,2,12,'W'),R(21,16,2,12,'W'),R(26,16,2,12,'W'),...win(13,17,6,4),R(13,23,6,5,'l'),R(1,13,30,1,'S'),...ground],
+   /* log cabin */ [R(23,4,3,8,'T'),R(24,1,2,2,'s'),R(26,0,2,2,'s'),...roof(16,6,15,'G',1),R(5,16,22,12,'L'),R(5,18,22,1,'l'),R(5,21,22,1,'l'),R(5,24,22,1,'l'),R(5,27,22,1,'l'),...win(8,19,4,4),...win(21,19,4,4),R(14,19,4,9,'l'),R(14,19,4,1,'K'),R(13,15,6,1,'S'),R(15,17,2,1,'X'),...ground],
+   /* toy shop */ [R(8,4,16,24,'U'),R(10,2,12,2,'U'),R(13,0,6,2,'U'),R(12,0,8,1,'S'),R(9,2,14,1,'S'),R(7,4,18,1,'S'),R(15,5,2,2,'O'),...win(11,8,10,4),R(8,14,16,1,'u'),R(9,15,14,9,'K'),R(10,16,12,7,'Y'),R(11,19,3,3,'X'),R(12,19,1,3,'O'),R(16,18,3,4,'g'),R(16,19,3,1,'O'),R(19,20,2,2,'V'),R(7,4,1,24,'X'),R(24,4,1,24,'X'),R(7,6,1,1,'S'),R(7,10,1,1,'S'),R(7,14,1,1,'S'),R(7,18,1,1,'S'),R(7,22,1,1,'S'),R(24,8,1,1,'S'),R(24,12,1,1,'S'),R(24,16,1,1,'S'),R(24,20,1,1,'S'),R(24,24,1,1,'S'),R(14,24,4,4,'l'),...ground],
+   /* train station */ [R(13,4,6,6,'W'),R(14,5,4,4,'S'),R(15,6,1,2,'K'),R(16,7,1,1,'K'),R(12,3,8,1,'S'),R(3,10,26,2,'G'),R(2,9,28,1,'S'),R(5,12,22,16,'w'),R(5,12,22,1,'t'),...win(8,15,4,5),...win(20,15,4,5),R(14,15,4,13,'l'),R(1,12,2,16,'K'),R(29,12,2,16,'K'),R(0,11,4,2,'Y'),R(28,11,4,2,'Y'),R(5,26,22,2,'T'),...ground],
+   /* inn */ [...roof(16,2,8,'r',1),R(5,9,22,19,'W'),R(5,9,22,1,'w'),...win(7,11,3,3),...win(14,11,3,3),...win(22,11,3,3),...win(7,17,3,3),...win(22,17,3,3),R(14,18,4,10,'l'),R(13,16,6,2,'g'),R(15,16,2,1,'X'),R(26,19,4,1,'K'),R(27,20,3,3,'O'),...win(7,23,3,3),...win(22,23,3,3),...ground],
+   /* bandstand */ [R(15,0,2,2,'O'),...roof(16,2,9,'R',1),R(5,10,22,1,'O'),R(6,11,1,1,'X'),R(9,11,1,1,'Y'),R(12,11,1,1,'g'),R(15,11,1,1,'X'),R(18,11,1,1,'Y'),R(21,11,1,1,'g'),R(24,11,1,1,'X'),R(6,12,1,12,'W'),R(11,12,1,12,'W'),R(20,12,1,12,'W'),R(25,12,1,12,'W'),R(15,12,2,12,'W'),R(4,24,24,2,'L'),R(3,26,26,2,'l'),R(8,20,1,4,'G'),R(23,20,1,4,'G'),R(7,19,3,1,'g'),R(22,19,3,1,'g'),...ground]
+  ];return {C,B};})();
+function houseSVG(i){const b=TOWN.B[((i%TOWN.B.length)+TOWN.B.length)%TOWN.B.length];
+  return `<svg viewBox="0 0 32 30" shape-rendering="crispEdges" aria-hidden="true">${b.map(([x,y,w,h,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${TOWN.C[c]||c}"/>`).join('')}</svg>`;}
 function cupSVG(n){return `<svg viewBox="0 0 60 70"><ellipse cx="30" cy="10" rx="24" ry="6" fill="#f2f2f2" stroke="#8a0f22" stroke-width="2"/><path d="M6 10 L13 64 Q30 70 47 64 L54 10 Q30 18 6 10Z" fill="#c42a43" stroke="#8a0f22" stroke-width="2"/><path d="M9 22 Q30 30 51 22" fill="none" stroke="#e86a7e" stroke-width="2"/><text x="30" y="50" font-family="Hanken Grotesk,sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#fff">${n}</text></svg>`;}
 
 function slipOf(p){const g=S.game;const src=g&&g.twists&&g.twists[p.id];const base=(src&&S.slips[src])||p.drawnSlip||null;
