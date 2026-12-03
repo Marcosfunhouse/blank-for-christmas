@@ -2031,12 +2031,14 @@ function sfxBtn(cls){const on=SFX_ON();return `<button class="btn small ghost ${
 function flapTick(){if(!SFX_ON())return;try{const c=chime.c||(chime.c=new (window.AudioContext||window.webkitAudioContext)());const len=.025,buf=c.createBuffer(1,c.sampleRate*len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;g.gain.value=.25;s.buffer=buf;s.connect(f).connect(g).connect(c.destination);s.start();}catch(e){}}
 async function flipOnce(pid,step,from,to,dur){const list=step==='first'?C().firstNames:C().lastNames;const e=flapEls(pid,step);
   const A=flapText(list,from),B=flapText(list,to);
-  if(e){e.top.textContent=B;e.bot.textContent=A;e.ftop.textContent=A;e.fbot.textContent=B;
-    e.ftopEl.style.transition='none';e.fbotEl.style.transition='none';e.ftopEl.style.transform='rotateX(0deg)';e.fbotEl.style.transform='rotateX(90deg)';void e.ftopEl.offsetWidth;
-    e.ftopEl.style.transition=`transform ${dur/2}ms ease-in`;e.ftopEl.style.transform='rotateX(-90deg)';}
-  flapTick();await sleep(dur/2);
-  const e2=flapEls(pid,step);if(e2){e2.fbotEl.style.transition=`transform ${dur/2}ms ease-out`;e2.fbotEl.style.transform='rotateX(0deg)';}
-  await sleep(dur/2);const e3=flapEls(pid,step);if(e3){e3.bot.textContent=B;e3.ftop.textContent=B;e3.top.textContent=B;}
+  /* One name at a time: both halves change together, and a flap swings down over the top half for the motion. */
+  if(e){[e.top,e.bot].forEach(x=>{const h=x.parentElement;if(h)h.classList.remove('idle');});[e.ftopEl,e.fbotEl].forEach(x=>{if(x)x.style.visibility='';});
+    e.top.textContent=B;e.bot.textContent=B;e.ftop.textContent=B;e.fbot.textContent=B;
+    e.fbotEl.style.transition='none';e.fbotEl.style.transform='rotateX(90deg)';
+    e.ftopEl.style.transition='none';e.ftopEl.style.transform='rotateX(-90deg)';e.ftopEl.style.filter='brightness(.55)';void e.ftopEl.offsetWidth;
+    e.ftopEl.style.transition=`transform ${dur}ms ease-out, filter ${dur}ms ease-out`;e.ftopEl.style.transform='rotateX(0deg)';e.ftopEl.style.filter='brightness(1)';}
+  flapTick();await sleep(dur);
+  const e3=flapEls(pid,step);if(e3){e3.bot.textContent=B;e3.ftop.textContent=B;e3.top.textContent=B;}
   flapState(pid,step).idx=to;}
 async function spinFlap(pid,step,power){const st=flapState(pid,step);const pl=S.players[pid];if(st.spinning||!pl||pl[step]!=null)return;
   const c=C(),list=step==='first'?c.firstNames:c.lastNames,n=list.length;const t=takenNames(step,pid);
