@@ -996,11 +996,14 @@ mark.an-twist{--an:#cfe0f3;--anl:#2a5a8a}
 .svy-a:focus{outline:2px solid #1f5f3a;outline-offset:1px}
 .svy-foot{margin-top:12px}
 html.modal-open,html.modal-open body{overflow:hidden;overscroll-behavior:none}
-#modal{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh)}
+#modal{top:0;bottom:auto;height:var(--vvh,100dvh)}
 #modal .sheet{max-height:calc(var(--vvh,100dvh) - 32px);overscroll-behavior:contain}
 body.typing #modal{align-items:flex-start}
 body.typing .footer-bar{display:none}
 .env-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.env-row.n1{grid-template-columns:minmax(0,220px);justify-content:center}
+.env-row.n3{grid-template-columns:1fr 1fr 1fr;gap:8px}
+.env-row.n3 .env-card-a{font-size:13.5px}.env-row.n3 .env-to b,.env-row.n3 .env-no{font-size:9.5px}
 .env{all:unset;box-sizing:border-box;position:relative;cursor:pointer;aspect-ratio:1.45/1;border-radius:6px;background:linear-gradient(160deg,#f3e3c3,#e7d1a6);box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 0 0 1px rgba(120,90,40,.25);overflow:hidden;display:block;transition:transform .15s}
 .env:hover,.env:focus-visible{transform:translateY(-2px) rotate(-1deg)}
 .env:focus-visible{outline:2px solid #1f5f3a;outline-offset:3px}
@@ -1249,6 +1252,7 @@ function render(){
   app.innerHTML=h;
   if(S.ui.pop&&$('#modal').classList.contains('show')){const sh=$('#sheet'),st=sh.scrollTop;sh.innerHTML=popHTML();sh.scrollTop=st;}
   if(keep){const el=document.querySelector(`[data-k="${CSS.escape(keep.k)}"]`);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.e);}catch(e){}}}
+  noAutofill(app);
   if(document.querySelector('.sc-ticket'))mountScratch();
   if(document.querySelector('.flapboard'))mountFlaps();
   {const st=app.querySelector(':scope .steps'),rh=app.querySelector('.round-head,.winner');if(st&&rh){rh.prepend(st);st.classList.add('in-clap');}}
@@ -1449,10 +1453,11 @@ function vIntro(){
   const needs=[...new Set(ROUND_KEYS.concat('twist').map(k=>{const m=mechOf(k);return g.mechanics[k]==='custom'?null:m.prop;}).filter(Boolean))];
   if(g.solo)return `<div class="round-head"><div class="eyebrow">Now presenting</div><h2>Opening credits</h2>${slrow('Director: you','—',1)}</div>${tvHTML()}`;
   if(g.h2h){const me=meP();return `<div class="round-head"><div class="eyebrow">Head to Head · now presenting</div><h2>Opening credits</h2>${slrow('Director: you &amp; your rivals','—',1)}</div>${me&&me.rd==='intro'?waitCard('Waiting for the others to finish the credits','Ready','Still watching'):tvHTML()}`;}
-  return `<div class="round-head"><div class="eyebrow">Now presenting</div><h2>${esc(c.title)}</h2>${slrow('Director: you &amp; your friends','—',1)}</div>
+  const tv=g.version==='marco';
+  return `<div class="round-head"><div class="eyebrow">Now presenting</div><h2>${tv?'Opening credits':esc(c.title)}</h2>${slrow('Director: you &amp; your friends','—',1)}</div>
   ${c.openingCue?`<div class="cue"><span class="cue-l">Host cue</span>${esc(c.openingCue)}</div>`:''}
-  <div class="paper cream" style="font-size:17px;line-height:1.55">${nl2p(c.intro)}</div>
-  ${g.version==='marco'?`<div class="paper"><div class="eyebrow">The formula</div><h3>Her story, every single time</h3>
+  ${tv?tvHTML()+`<p class="small center" style="color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);margin:8px 0 14px">${isHost()?'Tap FWD through the credits. On a TV? Read them out loud for the room.':'Tap FWD to watch along. The director starts Round 1.'}</p>`:`<div class="paper cream" style="font-size:17px;line-height:1.55">${nl2p(c.intro)}</div>`}
+  ${false?`<div class="paper"><div class="eyebrow">The formula</div><h3>Her story, every single time</h3>
    <ol class="beats">${[['Her name','Round 1','Something festive. Possibly a spice.'],['Her job','Round 2','Impressive in the city. Baffling in a town of 400.'],['Why she came home','Round 3','A will, a bakery, a fiancé who does not exist.'],['The man in flannel','Round 4','A meet-cute, ideally involving a collision.'],['The twist','Round 5','Everything is ruined. Briefly.'],['The pitch','Finale','Snow. Kiss. Credits.']].map(([a,b,d])=>`<li><b>${a}</b><span class="tag">${b}</span><div class="small muted">${d}</div></li>`).join('')}</ol>
    <p class="small" style="margin:10px 0 0"><b>Everyone plays her, no matter who you are.</b> That's the joke.</p></div>`:''}
   ${needs.length?`<div class="paper"><h3>Props for tonight</h3>${needs.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div>`:''}`;
@@ -1577,26 +1582,31 @@ function vTwistPaper(){
   return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${esc(twistBlurb())}</p>${slrow('Director: you &amp; your friends',5,1)}</div>${g.cues&&g.cues.twist?`<div class="cue"><span class="cue-l">Host cue</span>${esc(g.cues.twist)}</div>`:''}${top}${qs}${list}`;
 }
 /* Round 5: two sealed envelopes from the studio. Each holds one of the answers it picked at random. */
-function envState(){return S.ui.envOpen||(S.ui.envOpen={});}
-function envelopesHTML(pid,ans,pick,doneBtn){const op=envState();const n=pick&&pick.length?pick.length:2;
+function envState(pid){const all=S.ui.envOpen||(S.ui.envOpen={});return all[pid]||(all[pid]={});}
+function envelopesHTML(pid,ans,pick,doneBtn){const op=envState(pid);const n=pick&&pick.length?pick.length:2;
   const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
   const one=k=>{const opened=!!op[k]&&pick;const idx=pick?pick[k]:null;
     if(!opened)return `<button class="env" data-act="openEnv" data-i="${k}" data-id="${pid}" aria-label="Open envelope ${k+1}"><span class="env-flap" aria-hidden="true"></span><span class="env-to"><b>The Studio</b></span><span class="env-no">No. ${k+1}</span><span class="env-stamp">Confidential</span><span class="env-seal" aria-hidden="true">MF</span></button>`;
     return `<div class="env-card"><div class="env-card-k">Note ${k+1} of ${n} · from the studio</div><div class="env-card-lead">${esc(cap(TWIST_FRAMES[idx]||'').replace(/:\s*$/,''))}</div><div class="env-card-a">${esc(ans[idx]||'')}</div></div>`;};
   const all=pick&&Array.from({length:n},(_,k)=>op[k]).every(Boolean);
   const tw=all?twistText({id:pid,...(S.players[pid]||{})}):'';
-  return `<div class="paper cream env-wrap"><div class="eyebrow">Two envelopes from the studio</div><h3>${all?'Here’s your twist':'Open them to see what made the cut'}</h3>
-   <div class="env-row">${Array.from({length:n},(_,k)=>one(k)).join('')}</div>
+  const nw=['One envelope','Two envelopes','Three envelopes'][n-1]||n+' envelopes';
+  return `<div class="paper cream env-wrap"><div class="eyebrow">${nw} from the studio</div><h3>${all?'Here’s your twist':n===1?'Open it to see what made the cut':'Open them to see what made the cut'}</h3>
+   <div class="env-row n${n}">${Array.from({length:n},(_,k)=>one(k)).join('')}</div>
    ${all?`<p class="twist-text" style="margin-top:14px">${esc(tw)}</p><p class="small muted" style="margin:6px 0 0">Work every part of it into your pitch.</p>${doneBtn||''}`:`<p class="small muted center" style="margin:10px 0 0">Tap an envelope to open it.</p>`}</div>`;}
 A_LATE.push(()=>{
 A.openEnv=async el=>{const k=+el.dataset.i,pid=el.dataset.id;const g=S.game;
   if(g.solo&&!g.twists){const sl=S.slips[pid];if(!sl||!sl.answers)return;await S.store.updateGame({twists:{[pid]:pid},twistPick:{[pid]:pickTwist(sl.answers,true)}});}
-  envState()[k]=true;try{SFX.snap();}catch(e){}
-  const pick=S.game.twistPick&&S.game.twistPick[pid];if(pick&&pick.every((_,j)=>envState()[j])){try{setTimeout(()=>SFX.fanfare(),250);}catch(e){}}
+  envState(pid)[k]=true;try{SFX.snap();}catch(e){}
+  const pick=S.game.twistPick&&S.game.twistPick[pid];if(pick&&pick.every((_,j)=>envState(pid)[j])){try{setTimeout(()=>SFX.fanfare(),250);}catch(e){}}
+  if(S.ui.envModal===pid&&$('#modal').classList.contains('show')){const sh=$('#sheet'),st=sh.scrollTop;sh.innerHTML=envModalHTML(pid);sh.scrollTop=st;return;}
   render();};
 });
+function envModalHTML(pid){const g=S.game,p=S.players[pid]||{};const src=g.twists[pid];const ans=(S.slips[src]||{}).answers||[];
+  return `<div class="eyebrow">${esc(poss(p.name||'Your'))} twist</div><div class="reveal-title" style="margin-bottom:6px">Drawn from the hat</div>
+   ${envelopesHTML(pid,ans,g.twistPick[pid],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="closeModal">Got it</button></div>`)}`;}
 function vSoloTwist(sp,sl){const g=S.game;const pick=g.twistPick&&g.twistPick[sp.id];
-  if(g.twists&&pick&&!S.ui.envOpen)pick.forEach((_,k)=>envState()[k]=true);
+  if(g.twists&&pick&&!(S.ui.envOpen&&S.ui.envOpen[sp.id]))pick.forEach((_,k)=>envState(sp.id)[k]=true);
   return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>Surprise! The studio took your survey answers literally. They’re now major plot points you have to work into your summary!</p></div>
    ${envelopesHTML(sp.id,sl.answers||[],g.twists?pick:null,'')}`;}
 function vH2HTwist(){const g=S.game,me=meP();
@@ -1631,10 +1641,10 @@ function vTwist(){
   }
   let list=g.solo&&!drawn?'':`<div class="paper"><h3>${g.solo?'Your twist is locked in':drawn?'Who drew what':'The hat'}</h3><ul class="plist">${ps.map(p=>{
     const has=!!S.slips[p.id];
-    if(drawn){const src=g.twists[p.id];return `<li><span class="dot" style="background:${p.color}"></span><span class="pname">${esc(p.name)}</span><span class="spacer"></span>${src&&S.slips[src]?(canAct(p)?`<button class="btn small gold" data-act="showTwist" data-id="${p.id}">Reveal twist</button>`:'<span class="done-badge">Drew a slip</span>'):'<span class="small muted">No slip</span>'}</li>`;}
+    if(drawn){const src=g.twists[p.id];return `<li><span class="dot" style="background:${p.color}"></span><span class="pname">${esc(p.name)}</span><span class="spacer"></span>${src&&S.slips[src]?(canAct(p)?`<button class="btn small gold" data-act="showTwist" data-id="${p.id}">${g.twistPick&&g.twistPick[p.id]&&Object.keys(envState(p.id)).length?'See twist':'Open envelopes'}</button>`:'<span class="done-badge">Drew a slip</span>'):'<span class="small muted">No slip</span>'}</li>`;}
     return `<li><span class="dot" style="background:${p.color}"></span><span class="pname">${esc(p.name)}</span><span class="spacer"></span>${has?'<span class="done-badge">✓ In the hat</span>':canAct(p)?`<button class="btn small" data-act="openSlip" data-id="${p.id}">Write slip</button>`:'<span class="small muted">Writing…</span>'}</li>`;}).join('')}</ul>
     ${!drawn&&isHost()?`<div class="row" style="margin-top:12px"><button class="btn gold" data-act="drawHat" ${Object.keys(S.slips).filter(id=>S.players[id]).length?'':'disabled'}>Draw from the hat</button><span class="small muted">Everyone gets someone else's slip.</span></div>`:''}
-    ${drawn?'<p class="small muted" style="margin-top:10px">Your twist mixes one to three answers from the slip. Work every part of it into your pitch.</p>':''}</div>`;
+    ${drawn?'<p class="small muted" style="margin-top:10px">The studio sealed one to three answers from your slip into envelopes. Open them, then work every part into your pitch.</p>':''}</div>`;
   return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${esc(twistBlurb())}</p>${slrow('Director: you &amp; your friends',5,1)}</div>
   ${g.cues&&g.cues.twist?`<div class="cue"><span class="cue-l">Host cue</span>${esc(g.cues.twist)}</div>`:''}${top}${list}`;
 }
@@ -1783,15 +1793,22 @@ function vTV(){
 }
 
 /* ------------------------------------------------------------------ modals */
-function modal(html,keepPop){if(!keepPop)S.ui.pop=null;$('#sheet').classList.toggle('wide',!!keepPop||/class="howto"/.test(html));$('#sheet').innerHTML=html;$('#modal').classList.add('show');document.documentElement.classList.add('modal-open');vvSync();}
+function modal(html,keepPop){if(!keepPop)S.ui.pop=null;$('#sheet').classList.toggle('wide',!!keepPop||/class="howto"/.test(html));$('#sheet').innerHTML=html;$('#modal').classList.add('show');document.documentElement.classList.add('modal-open');lockScroll(true);vvSync();noAutofill($('#sheet'));}
 /* Phone keyboards: keep the modal pinned to the part of the screen you can actually see,
    and hide the fixed bottom bar while typing, so nothing jumps around as you type. */
-function vvSync(){const v=window.visualViewport;const r=document.documentElement;if(!v){return;}r.style.setProperty('--vvh',v.height+'px');r.style.setProperty('--vvt',v.offsetTop+'px');}
+function vvSync(){const v=window.visualViewport;if(!v)return;document.documentElement.style.setProperty('--vvh',v.height+'px');}
+/* iPhone browsers ignore overflow:hidden, so pin the page in place while a popup is open (the page scrolling under the
+   keyboard is what made Chrome's autofill bar bounce). */
+let LOCKY=null;
+function lockScroll(on){const b=document.body;if(on){if(LOCKY!==null)return;LOCKY=window.scrollY||0;b.style.position='fixed';b.style.top=(-LOCKY)+'px';b.style.left='0';b.style.right='0';}
+  else{if(LOCKY===null)return;const y=LOCKY;LOCKY=null;b.style.position='';b.style.top='';b.style.left='';b.style.right='';window.scrollTo(0,y);}}
+/* Free-text boxes are not addresses or card numbers: tell browsers not to offer autofill on them. */
+function noAutofill(root){(root||document).querySelectorAll('textarea:not([autocomplete]),input:not([autocomplete]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])').forEach(el=>{el.setAttribute('autocomplete','off');el.setAttribute('data-form-type','other');el.setAttribute('data-lpignore','true');});}
 if(window.visualViewport){visualViewport.addEventListener('resize',vvSync);visualViewport.addEventListener('scroll',vvSync);}
 const isField=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/i.test(el.type||'')));
 document.addEventListener('focusin',e=>{if(isField(e.target))document.body.classList.add('typing');});
 document.addEventListener('focusout',e=>{if(isField(e.target))setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('typing');},80);});
-function closeModal(){$('#modal').classList.remove('show');document.documentElement.classList.remove('modal-open');$('#sheet').classList.remove('wide');if(S.ui.pop){S.ui.pop=null;render();}}
+function closeModal(){$('#modal').classList.remove('show');document.documentElement.classList.remove('modal-open');lockScroll(false);$('#sheet').classList.remove('wide');if(S.ui.pop){S.ui.pop=null;render();}}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
 function revealHTML(key,p){
   const c=C();
@@ -2407,7 +2424,8 @@ A.drawHat=async()=>{
   const pick={};Object.entries(best.m).forEach(([pid,src])=>{const sl=S.slips[src];if(sl&&sl.answers)pick[pid]=pickTwist(sl.answers);});
   await S.store.updateGame({twists:best.m,twistPick:pick});confetti();
 };
-A.showTwist=el=>{const p=S.players[el.dataset.id];if(!p)return;const pp={id:el.dataset.id,...p};const t=twistText(pp);
+A.showTwist=el=>{const p=S.players[el.dataset.id];if(!p)return;
+  {const g=S.game;if(!g.solo&&!g.h2h&&g.twists&&g.twistPick&&g.twistPick[el.dataset.id]&&g.twists[el.dataset.id]&&S.slips[g.twists[el.dataset.id]]){S.ui.envModal=el.dataset.id;modal(envModalHTML(el.dataset.id));return;}}const pp={id:el.dataset.id,...p};const t=twistText(pp);
   const giverN=S.game.h2h&&S.game.twists&&S.players[S.game.twists[el.dataset.id]]?S.players[S.game.twists[el.dataset.id]].name:'';
   modal(`<div class="eyebrow">${S.game.solo?'A Christmas Twist':S.game.h2h?'A Christmas Twist':poss(p.name)+' twist'}</div><div class="reveal-title">${S.game.solo?'Your twist':S.game.h2h?'Courtesy of '+esc(giverN):'Drawn from the hat'}</div><p class="twist-text">${esc(t)}</p><p class="small muted">Work every part of it into your pitch.</p><div class="row"><span class="spacer"></span><button class="btn primary" data-act="closeModal">Got it</button></div>`);};
 A.tStart=async el=>{const n=el.dataset.t;const t=S.game[n];const left=timerOf(t)>0?timerOf(t):(n==='prep'?S.game.settings.prepMin:S.game.settings.pitchMin)*60000;chime.armed=true;try{const A2=window.AudioContext||window.webkitAudioContext;if(A2&&!chime.c)chime.c=new A2();}catch(e){}await S.store.updateGame({[n]:{endsAt:Date.now()+left,left}});};
@@ -3172,7 +3190,7 @@ function tvShow(i){S.ui.tvFrame=i;
   setTimeout(()=>{const host=document.querySelector('.tvset');if(host)host.outerHTML=tvHTML();const nw=document.querySelector('.tvset');if(nw){nw.classList.add('enter');}},140);}
 A.tvTap=()=>{const i=S.ui.tvFrame||0;if(i>=CREDITS.length-1)return A.tvGo();tvShow(i+1);};
 A.tvBack=()=>{const i=S.ui.tvFrame||0;if(i>0)tvShow(i-1);};
-A.tvGo=()=>{if(!S.game||S.game.phase!=='intro')return;if(H2H()){markReady('intro');return;}A.advance({dataset:{to:'name'}});};
+A.tvGo=()=>{if(!S.game||S.game.phase!=='intro')return;if(H2H()){markReady('intro');return;}if(!S.game.solo&&!isHost()){toast('That’s the credits. The director will start Round 1.');return;}A.advance({dataset:{to:'name'}});};
 
 /* notes for the studio (suggestions) */
 function notesCard(){if(!S.web||!S.game)return '';if(!S.game.solo&&!isHost())return '';
