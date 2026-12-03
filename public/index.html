@@ -1311,7 +1311,7 @@ function vLobby(){
    <div class="cs-hd"><h3>Call Sheet</h3><div class="cs-day">${esc(String(g.content.title||'Blank for Christmas').toUpperCase())}<br>SHOOT DAY 1 OF 1</div></div>
    <div class="cs-meta"><div>DIRECTOR<span>${host?'You':'The host'}</span></div><div>CREW CALL<span>Now-ish</span></div><div>WEATHER<span>Fake snow</span></div></div>
    <table class="cs-tab"><thead><tr><th>#</th><th>CAST</th><th>ROLE</th><th>STATUS</th><th></th></tr></thead><tbody>${rows}${host||!me?open:''}</tbody></table>
-   ${host||!me?`<div class="cs-add"><input class="t" data-k="addname" data-bind="ui.addName" placeholder="${host?'Add a star on this device':'Your name'}" value="${esc(S.ui.addName||'')}" aria-label="${host?'Player name':'Your name'}"><button class="btn primary small" data-act="addPlayer">Add</button></div>`:''}
+   ${host||!me?`<div class="cs-add"><input class="t" data-k="addname" data-bind="ui.addName" placeholder="${host?'Type a player’s name':'Your name'}" value="${esc(S.ui.addName||'')}" aria-label="${host?'Player name':'Your name'}"><button class="btn primary small" data-act="addPlayer">Add</button></div>`:''}
    ${!host&&me?`<p class="cs-wait">You're on the call sheet. Waiting for the director to start.</p>`:''}
    ${S.store.online?`<div class="cs-code"><div>JOIN CODE<small>${S.web?`${esc(location.host)} &rarr; Join a game`:'This page &rarr; Join a game'}</small></div><span>${esc(g.code)}</span></div>
    <p class="cs-note">${S.web?'No accounts needed. No phone? Add them above and they play on this device.':'Friends need to be signed in to Claude and invited to this page as Editors. Anyone else: add them above.'}</p>`:''}
