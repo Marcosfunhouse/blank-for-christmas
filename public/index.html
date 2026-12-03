@@ -996,6 +996,22 @@ html.modal-open,html.modal-open body{overflow:hidden;overscroll-behavior:none}
 #modal .sheet{max-height:calc(var(--vvh,100dvh) - 32px);overscroll-behavior:contain}
 body.typing #modal{align-items:flex-start}
 body.typing .footer-bar{display:none}
+.env-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.env{all:unset;box-sizing:border-box;position:relative;cursor:pointer;aspect-ratio:1.45/1;border-radius:6px;background:linear-gradient(160deg,#f3e3c3,#e7d1a6);box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 0 0 1px rgba(120,90,40,.25);overflow:hidden;display:block;transition:transform .15s}
+.env:hover,.env:focus-visible{transform:translateY(-2px) rotate(-1deg)}
+.env:focus-visible{outline:2px solid #1f5f3a;outline-offset:3px}
+.env-flap{position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,#ecd8b0,#dcc290);clip-path:polygon(0 0,100% 0,50% 100%);box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.env-seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0574d,#a31f17 70%);color:#fbe3c8;font:700 13px 'Courier New',monospace;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.env-to{position:absolute;left:10px;bottom:9px;font:600 9.5px/1.3 'Courier New',monospace;color:#5b4a3c;text-transform:uppercase;letter-spacing:.06em}
+.env-to b{font-size:11px;color:#1d1d1f}
+.env-no{position:absolute;right:10px;bottom:9px;font:700 11px 'Courier New',monospace;color:#5b4a3c}
+.env-stamp{position:absolute;right:8px;top:8px;transform:rotate(8deg);border:1.5px solid #c9302a;color:#c9302a;font:700 8.5px 'Courier New',monospace;letter-spacing:.12em;text-transform:uppercase;padding:1px 4px;border-radius:2px;opacity:.85;z-index:1}
+.env-card{background:#fffef8;border:1.5px solid #cfc6b0;border-radius:6px;padding:10px 10px 12px;box-shadow:0 6px 14px rgba(0,0,0,.18);animation:envUp .45s cubic-bezier(.2,1.3,.4,1) both;min-height:100%;box-sizing:border-box}
+.env-card-k{font:700 9.5px 'Courier New',monospace;letter-spacing:.1em;text-transform:uppercase;color:#6b5a48;border-bottom:1px dashed #cfc6b0;padding-bottom:5px;margin-bottom:6px}
+.env-card-lead{font-size:12.5px;color:#9b1c31;font-weight:700;line-height:1.3}
+.env-card-a{font-size:15px;line-height:1.35;margin-top:4px;font-weight:600}
+@keyframes envUp{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.env-card{animation:none}}
 </style>
 </head>
 <body>
@@ -1193,6 +1209,7 @@ const mechOf=k=>PRESETS[S.game.mechanics[k]]||PRESETS.wheel;
 function fullName(p){const c=C();if(p.first==null||p.last==null)return null;return (c.firstNames[p.first]||'?')+' '+(c.lastNames[p.last]||'?');}
 function itemsFor(key){const c=C();if(key==='career')return c.careers.map((t,i)=>({i,label:t}));if(key==='motive')return c.motives.map((m,i)=>({i,label:m.title,place:m.place}));if(key==='hunk')return c.hunks.map((h,i)=>({i,label:h.title}));return [];}
 /* Head to Head: 2-3 players, each on their own phone, playing the solo flow side by side. */
+const A_LATE=[];
 const H2H=()=>!!(S.game&&S.game.h2h);
 function meP(){const ps=plist();if(!S.game)return null;return S.game.solo?ps[0]:ps.find(p=>p.controller===S.myUid)||null;}
 const soloish=()=>!!(S.game&&(S.game.solo||S.game.h2h));
@@ -1369,6 +1386,7 @@ function hostBar(){
   if(g.phase==='lobby')status=`${ps.length} in the cast`;
   const dis=(g.phase==='lobby'&&ps.length<1)||(g.phase==='twist'&&!g.twists&&twistMode()!=='paperHat')?'disabled':'';
   if(S.ui.judging)return `<div class="footer-bar"><div class="in"><span class="small">Take ${g.take||1}</span><span class="spacer"></span><button class="btn primary small" disabled><span class="spin-ld"></span>The studio is reading your pitch…</button></div></div>`;
+  if(g.solo&&g.phase==='prep'&&!S.ui.judging)return '';
   if(g.solo&&(g.phase==='pitch'||g.phase==='prep'))status='Take '+(g.take||1);
   return `<div class="footer-bar"><div class="in"><span class="small">${status}</span><span class="spacer"></span><button class="btn primary small" data-act="advance" data-to="${nxt[1]}" ${dis}>${nxt[0]} →</button></div></div>`;
 }
@@ -1554,21 +1572,37 @@ function vTwistPaper(){
   const list=`<div class="paper"><h3>Optional: type in your drawn slip</h3><p class="small muted" style="margin-top:0">Skip this if you like. Typing it in puts the twist on your movie card and your pitch sheet.</p><ul class="plist">${ps.map(p=>`<li><span class="dot" style="background:${p.color}"></span><span class="pname">${esc(p.name)}</span><span class="spacer"></span>${p.drawnSlip?(canAct(p)?`<button class="link small" data-act="openDrawn" data-id="${p.id}">Edit</button>`:'')+'<span class="done-badge">✓ Typed in</span>':canAct(p)?`<button class="btn small" data-act="openDrawn" data-id="${p.id}">Type in my slip</button>`:'<span class="small muted">Holding a paper slip</span>'}</li>`).join('')}</ul></div>`;
   return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${esc(twistBlurb())}</p>${slrow('Director: you &amp; your friends',5,1)}</div>${g.cues&&g.cues.twist?`<div class="cue"><span class="cue-l">Host cue</span>${esc(g.cues.twist)}</div>`:''}${top}${qs}${list}`;
 }
-function vSoloTwist(sp,sl){const g=S.game;const drawn=!!g.twists;
-  const recap=`<ol class="break-recap">${C().twistQuestions.map((q,i)=>`<li><span class="ing-q">${esc(q)}</span> ${esc(sl.answers[i])}</li>`).join('')}</ol>`;
-  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${drawn?'Your twist is locked in. Work every part of it into your pitch.':'Surprise! The studio took your survey answers literally. They’re now major plot points you have to work into your summary!'}</p></div>
-   <div class="paper cream"><div class="eyebrow">Your test screening comment cards</div><h3>You said all of this</h3>${recap}
-   <div class="row" style="margin-top:12px">${drawn?`<button class="btn gold" data-act="showTwist" data-id="${sp.id}">See my twist again</button>`:`<button class="btn primary" data-act="plotTwist">Reveal my twist</button><span class="small muted">Two of these are about to become your plot.</span>`}</div></div>`;}
+/* Round 5: two sealed envelopes from the studio. Each holds one of the answers it picked at random. */
+function envState(){return S.ui.envOpen||(S.ui.envOpen={});}
+function envelopesHTML(pid,ans,pick,doneBtn){const op=envState();const n=pick&&pick.length?pick.length:2;
+  const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
+  const one=k=>{const opened=!!op[k]&&pick;const idx=pick?pick[k]:null;
+    if(!opened)return `<button class="env" data-act="openEnv" data-i="${k}" data-id="${pid}" aria-label="Open envelope ${k+1}"><span class="env-flap" aria-hidden="true"></span><span class="env-to"><b>The Studio</b></span><span class="env-no">No. ${k+1}</span><span class="env-stamp">Confidential</span><span class="env-seal" aria-hidden="true">MF</span></button>`;
+    return `<div class="env-card"><div class="env-card-k">Note ${k+1} of ${n} · from the studio</div><div class="env-card-lead">${esc(cap(TWIST_FRAMES[idx]||'').replace(/:\s*$/,''))}</div><div class="env-card-a">${esc(ans[idx]||'')}</div></div>`;};
+  const all=pick&&Array.from({length:n},(_,k)=>op[k]).every(Boolean);
+  const tw=all?twistText({id:pid,...(S.players[pid]||{})}):'';
+  return `<div class="paper cream env-wrap"><div class="eyebrow">Two envelopes from the studio</div><h3>${all?'Here’s your twist':'Open them to see what made the cut'}</h3>
+   <div class="env-row">${Array.from({length:n},(_,k)=>one(k)).join('')}</div>
+   ${all?`<p class="twist-text" style="margin-top:14px">${esc(tw)}</p><p class="small muted" style="margin:6px 0 0">Work every part of it into your pitch.</p>${doneBtn||''}`:`<p class="small muted center" style="margin:10px 0 0">Tap an envelope to open it.</p>`}</div>`;}
+A_LATE.push(()=>{
+A.openEnv=async el=>{const k=+el.dataset.i,pid=el.dataset.id;const g=S.game;
+  if(g.solo&&!g.twists){const sl=S.slips[pid];if(!sl||!sl.answers)return;await S.store.updateGame({twists:{[pid]:pid},twistPick:{[pid]:pickTwist(sl.answers,true)}});}
+  envState()[k]=true;try{SFX.snap();}catch(e){}
+  const pick=S.game.twistPick&&S.game.twistPick[pid];if(pick&&pick.every((_,j)=>envState()[j])){try{setTimeout(()=>SFX.fanfare(),250);}catch(e){}}
+  render();};
+});
+function vSoloTwist(sp,sl){const g=S.game;const pick=g.twistPick&&g.twistPick[sp.id];
+  if(g.twists&&pick&&!S.ui.envOpen)pick.forEach((_,k)=>envState()[k]=true);
+  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>Surprise! The studio took your survey answers literally. They’re now major plot points you have to work into your summary!</p></div>
+   ${envelopesHTML(sp.id,sl.answers||[],g.twists?pick:null,'')}`;}
 function vH2HTwist(){const g=S.game,me=meP();
   const head=(sub)=>`<div class="round-head"><div class="eyebrow">Round 5 of 5 · Head to Head</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${sub}</p></div>`;
   if(!me)return head('The twists are being handed out.');
   if(!g.twists||!g.twists[me.id])return head('Collecting the comment cards…')+`<div class="paper center"><span class="spin-ld"></span> The studio is handing out the twists.</div>`;
   const giver=S.players[g.twists[me.id]]||{name:'someone'};const sl=S.slips[g.twists[me.id]]||{};const ans=sl.answers||[];
   if(me.rd==='twist')return head('Your twist is locked in.')+waitCard('Waiting for the others to read their twists','Ready','Still reading');
-  const recap=`<ol class="break-recap">${C().twistQuestions.map((q,i)=>ans[i]?`<li><span class="ing-q">${esc(q)}</span> ${esc(ans[i])}</li>`:'').join('')}</ol>`;
   return head(`Plot twist: the studio mixed up the comment cards, and it took <b>${esc(poss(giver.name))}</b> notes literally. Surprise! These are now major plot points you have to work into your pitch.`)+
-   `<div class="paper cream"><div class="eyebrow">${esc(poss(giver.name))} comment cards</div><h3>${esc(giver.name)} said all of this</h3>${recap}
-   <div class="row" style="margin-top:12px">${S.ui.h2hRev?`<button class="btn gold" data-act="showTwist" data-id="${me.id}">See my twist again</button><span class="spacer"></span><button class="btn primary" data-act="h2hReady">To the writers’ room →</button>`:`<button class="btn primary" data-act="h2hReveal">Reveal my twist</button><span class="small muted">Two of these are about to become your plot.</span>`}</div></div>`;}
+   envelopesHTML(me.id,ans,g.twistPick&&g.twistPick[me.id],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="h2hReady">To the writers’ room →</button></div>`);}
 function twistBlurb(){return S.game&&S.game.solo?'Every holiday movie needs drama before the happy ending. Answer these, then work every answer into your pitch.':ROUNDS.twist.blurb;}
 function vTwist(){
   if(S.game.h2h)return vH2HTwist();
@@ -1611,7 +1645,7 @@ function vPrep(){
   return `<div class="round-head"><div class="eyebrow">The writers' room</div><h2>Write your pitch</h2><p>Combine all your elements (your name, your job, your crisis, your hunk and your twist) into a blockbuster Christmas movie pitch. Use every detail from your slip, then add as much extra drama as you like.</p>${slrow('The writers\' room',6,1)}</div>
   <div class="timer" data-timer="prep">${fmt(timerOf(S.game.prep))}</div>${timerCtl('prep')}
   ${(()=>{const open=S.ui.pitchFor&&S.players[S.ui.pitchFor]?S.ui.pitchFor:(S.store.online&&!isHost()&&mine.length===1?mine[0].id:null);
-    return (open?pitchForm({id:open,...S.players[open]}):'')+`<div class="mcards" style="margin-top:16px">${mine.filter(p=>p.id!==open).map(p=>movieCard(p)+(canAct(p)?`<div class="tctl row" style="justify-content:center;margin:-6px 0 6px"><button class="btn small gold" data-act="openPitch" data-id="${p.id}">${p.pitch&&p.pitch.title?'Edit':'Write'} ${poss(p.name)} pitch</button></div>`:'')).join('')}</div>`;})()}`;
+    return (open?pitchForm({id:open,...S.players[open]}):'')+`<div class="mcards" style="margin-top:16px">${mine.filter(p=>p.id!==open).map(p=>movieCard(p)+(canAct(p)?`<div class="tctl row" style="justify-content:center;margin:-6px 0 6px"><button class="btn ${S.game.solo?'primary':'small gold'}" data-act="openPitch" data-id="${p.id}">${S.game.solo?(p.pitch&&p.pitch.title?'Keep writing your pitch!':'Write your pitch!'):`${p.pitch&&p.pitch.title?'Edit':'Write'} ${poss(p.name)} pitch`}</button></div>`:'')).join('')}</div>`;})()}`;
 }
 function vH2HPrep(){const me=meP();
   const head=`<div class="round-head"><div class="eyebrow">The writers’ room · Head to Head</div><h2>Write your pitch</h2><p>Same rules as always: use what fate handed you, especially the twist you didn’t write. The studio reads every pitch and picks one winner.</p>${slrow('The writers\' room',6,1)}</div>`;
@@ -1726,7 +1760,7 @@ function movieCard(p,withPoster,bigPitch){
   <dl><dt>Holiday calling</dt><dd>${p.career!=null?esc(c.careers[p.career]):'<span class="unk">TBD</span>'}</dd>
   <dt>Reason for coming home</dt><dd>${m?`<b>${esc(m.title)}</b><br><span class="small">${esc(m.text)}</span>`:'<span class="unk">TBD</span>'}</dd>
   <dt>Love interest</dt><dd>${h?`<b>${esc(h.title)}</b>${h.line||h.redflag?`<br><span class="small">${[h.line?`<i>"${esc(h.line)}"</i>`:'',h.redflag?`Red flag: ${esc(h.redflag)}`:''].filter(Boolean).join(' · ')}</span>`:''}`:'<span class="unk">TBD</span>'}</dd>
-  <dt>The twist</dt><dd>${showTwist?c.twistQuestions.map((q,i)=>`<div class="tw"><i>${esc(q)}</i>${esc(slip.answers[i]||'—')}</div>`).join(''):`<span class="unk">${twistMode()==='paperHat'&&g.phase!=='twist'?'On their paper slip':'Still in the hat'}</span>`}</dd></dl>
+  <dt>The twist</dt><dd>${showTwist?(c.twistQuestions.map((q,i)=>String(slip.answers[i]||'').trim()?`<div class="tw"><i>${esc(q)}</i>${esc(slip.answers[i])}</div>`:'').join('')||'<span class="unk">No twist answers</span>'):`<span class="unk">${twistMode()==='paperHat'&&g.phase!=='twist'?'On their paper slip':'Still in the hat'}</span>`}</dd></dl>
   ${withPoster?`<div style="padding:0 16px 16px" class="row">${p.poster?`<button class="btn small gold" data-act="showPoster" data-id="${p.id}">View poster</button>`:''}${S.caps.sample&&canAct(p)?`<button class="btn small ${p.poster?'':'gold'}" data-act="makePoster" data-id="${p.id}" ${S.ui.posterBusy===p.id?'disabled':''}>${S.ui.posterBusy===p.id?'<span class="spin-ld"></span>Designing…':(p.poster?'Remake poster':'Make my movie poster')}</button>`:''}</div>`:''}
   </div>`;
 }
@@ -1781,6 +1815,7 @@ function showPoster(p){modal(posterHTML(p)+`<div class="row" style="margin-top:1
 
 /* ------------------------------------------------------------------ actions */
 const A={};
+A_LATE.forEach(f=>f());
 A.openDrawn=el=>{S.ui.drawnFor=el.dataset.id;render();toPanel('[data-act="closeDrawn"]');};
 A.closeDrawn=()=>{S.ui.drawnFor=null;render();};
 A.saveDrawn=async el=>{const id=el.dataset.id;const a=((S.ui.slipDraft||{})[id]||[]).map(x=>(x||'').trim());if(!a.some(Boolean)){toast('Type in at least one answer.');return;}try{await S.store.updatePlayer(id,{drawnSlip:{answers:a}});}catch(e){return;}delete S.ui.slipDraft[id];S.ui.drawnFor=null;toast('Twist saved');render();};
@@ -2238,7 +2273,7 @@ function openStore(st){
   if(S.store)S.store.stop();S.store=st;S.game=null;S.players={};S.slips={};S.votes={};S.acting=null;S.ui.slipFor=null;S.ui.voter=null;
   let lastPhase=null;
   st.sub(d=>{S.game=d.game;S.players=d.players||{};S.slips=d.slips||{};S.votes=d.votes||{};
-    if(S.game&&S.game.phase!==lastPhase){if(S.game.phase!=='twist')S.ui.h2hRev=false;if(lastPhase!==null){S.acting=null;S.ui.slipFor=null;S.ui.voter=null;window.scrollTo(0,0);if(S.game.phase==='results'&&!(S.game.solo&&S.game.verdict&&!S.game.verdict.pass))confetti();}lastPhase=S.game.phase;}
+    if(S.game&&S.game.phase!==lastPhase){if(S.game.phase!=='twist'){S.ui.h2hRev=false;S.ui.envOpen=null;}if(lastPhase!==null){S.acting=null;S.ui.slipFor=null;S.ui.voter=null;window.scrollTo(0,0);if(S.game.phase==='results'&&!(S.game.solo&&S.game.verdict&&!S.game.verdict.pass))confetti();}lastPhase=S.game.phase;}
     render();if(S.game&&S.game.h2h)setTimeout(h2hTick,60);});
 }
 A.resume=()=>{const s=ls('hmh_session');if(!s)return;
@@ -2739,7 +2774,7 @@ function pitchForm(p){
   <textarea class="t sc-plot" id="pp_${p.id}" rows="8" data-k="pp_${p.id}" data-pitch="${p.id}" data-f="plot" placeholder="Act 1: arrives in town. Act 2: chaos. Act 3: a kiss in the snow, obviously.">${esc(d.plot)}</textarea>${dictateHTML(p.id)}
   <p class="sc-note">"Start me off" drafts a fill-in-the-blanks plot from your pieces. Replace anything in [brackets].</p>
   <div class="sc-fade r">CUT TO:</div>
-  <div class="row" style="margin-top:6px"><button class="btn primary" data-act="savePitch" data-id="${p.id}">Save my pitch</button><span class="small muted">${p.pitch&&p.pitch.title?'Saved':'Not saved yet'}</span></div></div>`;
+  <div class="row" style="margin-top:6px">${S.game&&S.game.solo?`<button class="btn primary" data-act="soloSend" data-id="${p.id}">Send it to the studio →</button><span class="spacer"></span><button class="link small" data-act="savePitch" data-id="${p.id}">Save for later</button>`:`<button class="btn primary" data-act="savePitch" data-id="${p.id}">Save my pitch</button><span class="small muted">${p.pitch&&p.pitch.title?'Saved':'Not saved yet'}</span>`}</div></div>`;
 }
 function pitchBlock(p,big){const pp=p.pitch;if(!pp||!(pp.title||pp.tagline||pp.plot))return '';
   return `<div class="pitchblock ${big?'big':''}">${pp.title?`<div class="pb-title">${esc(pp.title)}</div>`:''}${pp.tagline?`<div class="pb-tag">${esc(pp.tagline)}</div>`:''}${pp.plot?`<div class="pb-plot">${nl2p(pp.plot)}</div>`:''}</div>`;}
@@ -2749,6 +2784,9 @@ async function savePitchFields(pid,fields){const d=pitchDraft(pid);const cur=(S.
 A.dictate=el=>{const pid=el.dataset.pid;if(DICT&&DICT.pid===pid)dictStop();else dictStart(pid);};
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.pt){(S.ui.ptOpen||(S.ui.ptOpen={}))[d.dataset.pt]=d.open;}},true);
 A.openPitch=el=>{S.ui.pitchFor=el.dataset.id;render();toPanel('[data-act="closePitch"]');};
+A.soloSend=async el=>{const id=el.dataset.id;const d=pitchDraft(id),pp=(S.players[id]&&S.players[id].pitch)||{};const t=x=>String(x||'').trim();
+  if(!(t(d.title)||t(d.tagline)||t(d.plot)||t(pp.title)||t(pp.tagline)||t(pp.plot))){toast('Write your pitch sheet first. The studio needs something to read!');return;}
+  if(DICT)dictStop(false);S.ui.pitchFor=null;await soloSubmit();};
 A.closePitch=async()=>{if(DICT)dictStop(false);const id=S.ui.pitchFor;S.ui.pitchFor=null;if(id)try{await savePitchFields(id);}catch(e){}render();};
 A.savePitch=async el=>{if(DICT)dictStop(false);const id=el.dataset.id;try{await savePitchFields(id);toast('Pitch saved');}catch(e){return;}if(S.ui.pitchFor===id)S.ui.pitchFor=null;render();};
 
