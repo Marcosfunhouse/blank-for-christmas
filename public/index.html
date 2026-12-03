@@ -2545,6 +2545,7 @@ function buildKit(jsPDF,K){
     doc.setFont('Redbell','normal');doc.setFontSize(18);col(CR);doc.text('Lost the dice?',bx+100,y+26);
     doc.setFont('Hanken','normal');doc.setFontSize(10);col(INK);doc.splitTextToSize('Scan this for the secret randomizer. It rolls names, careers, houses and hunks, one round at a time, with no repeats. It only lives behind this code, so keep this page handy.',bw-112).forEach((l,i)=>doc.text(l,bx+100,y+44+i*13.5));
     y+=bh+12;}
+  h2('Host tips');bullets(['Appoint a Director. That’s you: read the shaded boxes with full made-for-TV gravitas. A trembling voice is encouraged.','Who goes first? Whoever’s birthday is closest to Christmas. Then clockwise.','Let the executives heckle. Follow-up questions like “And where is the dolphin during the kiss?” are fair game.']);
   h2('Welcome');cue(c.openingCue);label('Read aloud');readAloud(c.intro);
   para('Hand out name tags and Movie Worksheets. Players fill in their worksheet as the night goes on.',{after:10});
   ROUND_KEYS.forEach(k=>{const r=ROUNDS[k];h2(`Round ${r.n}: ${r.title}`);cue(K.cues&&K.cues[k]);label('Read aloud');readAloud(r.blurb);label('How it works');para(kitInstr(k,K),{after:12});});
@@ -2873,7 +2874,7 @@ Weave the inside jokes into about a third of the items. Write ONLY this round's 
 };
 
 /* ------------------------------------------------------------------ how it works */
-const HOWTO_TABS=[['gist','The gist'],['rounds','The rounds'],['supplies','What you need'],['players','How many players'],['tips','Host tips & FAQ']];
+const HOWTO_TABS=[['gist','The gist'],['rounds','The rounds'],['supplies','What you need'],['players','How many players'],['tips','Tips & FAQ']];
 function howtoSection(t){
   const row=(icon,title,body)=>`<div class="hrow"><div class="hico">${icon}</div><div><b>${title}</b><div class="small">${body}</div></div></div>`;
   let b='';
@@ -2921,13 +2922,12 @@ function howtoSection(t){
     <h4>Who it's for</h4><p class="small">Friends, family, office parties, a white elephant that ran long. Rewrite the names, jobs and hunks with your own inside jokes, or keep Marco's version for a mixed crowd.</p>`;}
   if(t==='tips'){b=`
     <ul class="htips">
-    <li><b>Appoint a Director.</b> The host reads the read-aloud bits with full made-for-TV gravitas. A trembling voice is encouraged.</li>
-    <li><b>Who goes first?</b> Whoever's birthday is closest to Christmas. Then clockwise.</li>
-    <li><b>Stack the inside jokes</b> into host cues during setup ("Katie, play a wordless carol"). They pop up on screen at the right moment.</li>
-    <li><b>Twist slips: be specific.</b> "My sister's ex at Applebee's" beats "a bad date." Use Suggest only if truly stuck.</li>
-    <li><b>Pitch rules:</b> every detail from your slip must appear. Bonus points for a dramatic pause, a fake commercial break, or a "previously on…"</li>
-    <li><b>Let the executives heckle.</b> Follow-up questions like "And where is the dolphin during the kiss?" are fair game.</li>
-    <li><b>Send in the classic.</b> After the vote, submit the best pitch to the Hall of Fame${S.web?'':' (on blankforchristmas.com)'}.</li>
+    <li><b>Twists: be specific.</b> "My sister's ex at Applebee's" beats "a bad date." Use Suggest only if you're truly stuck.</li>
+    <li><b>Pitch rules:</b> work in everything fate handed you, especially the twist. Bonus points for a dramatic pause, a fake commercial break, or a "previously on…"</li>
+    <li><b>Hate typing on a phone?</b> Tap "Say it out loud" in the writers' room and dictate your pitch instead.</li>
+    <li><b>Playing Multiplayer in one room?</b> Open the game on a laptop hooked up to the TV and tap the TV button. Reveals, timers and votes all go big.</li>
+    <li><b>Making your own?</b> Stack the inside jokes into host cues ("Katie, play a wordless carol"). They pop up on screen at the right moment.</li>
+    <li><b>Send in the classic.</b> Got a great one? Submit it to the Hall of Fame${S.web?'':' (on blankforchristmas.com)'} from the results screen.</li>
     <li><b>Prizes:</b> the winner gets greenlit. Last place gets a sequel.</li></ul>
     <h4>Quick FAQ</h4>
     <div class="faq"><b>Do we need accounts?</b><span>${S.web?'No. Not even when friends join on their own phones.':'Only if friends join on their own phones. One shared device or the printed kit needs nothing.'}</span>
