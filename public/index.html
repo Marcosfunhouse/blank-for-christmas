@@ -950,6 +950,9 @@ body.intro.intro-out svg.slate{transform:none;transition:transform 1.05s cubic-b
 body.intro:not(.intro-clap) svg.slate .arm{transform:rotate(-26deg);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
 body.intro-clap svg.slate .arm{transform:rotate(0deg);transition:transform .09s cubic-bezier(.6,0,1,.6)}
 @keyframes introIn{from{opacity:0}to{opacity:1}}
+.ttl-home{all:unset;cursor:pointer;display:flex;align-items:center;min-width:0;flex:1 1 auto;border-radius:8px}
+.ttl-home:focus-visible{outline:2px solid #e9c46a;outline-offset:3px}
+.ttl-home .ttl{flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -1295,7 +1298,7 @@ function vGame(){
   if(S.tv)return vTV();
   const idx=PHASES.indexOf(g.phase);
   const rot=/^blank for christmas$/i.test((g.content.title||'').trim());
-  const top=`<div class="topbar">${rot?`<span class="ttl rot"><span id="ttlWord">${esc(BLANK_WORDS[BLANK_I])}</span> for Christmas</span>`:`<span class="ttl">${esc(g.content.title)}</span>`}<span class="spacer"></span>${S.store.online?`<span class="code-pill">${esc(g.code)}</span>`:''}${sfxBtn()}<button class="btn small ghost" data-act="tv" title="Big-screen view" aria-label="Big-screen view">${ic('tv')}</button><button class="btn small ghost" data-act="menu" aria-label="Menu">${ic('menu')}</button></div>
+  const top=`<div class="topbar"><button class="ttl-home" data-act="goHome" aria-label="Back to the home screen" title="Home">${rot?`<span class="ttl rot"><span id="ttlWord">${esc(BLANK_WORDS[BLANK_I])}</span> for Christmas</span>`:`<span class="ttl">${esc(g.content.title)}</span>`}</button><span class="spacer"></span>${S.store.online?`<span class="code-pill">${esc(g.code)}</span>`:''}${sfxBtn()}<button class="btn small ghost" data-act="tv" title="Big-screen view" aria-label="Big-screen view">${ic('tv')}</button><button class="btn small ghost" data-act="menu" aria-label="Menu">${ic('menu')}</button></div>
     <div class="steps">${PHASES.slice(1).map((p,i)=>`<i class="${i+1<idx?'on':i+1===idx?'now':''}"></i>`).join('')}</div>`;
   let body='';
   switch(g.phase){
@@ -1740,6 +1743,7 @@ A.h2hSubmit=async()=>{const me=meP();if(!me)return;try{await savePitchFields(me.
   if(DICT)dictStop(false);await markReady('prep');window.scrollTo(0,0);};
 A.h2hUnsend=async()=>{const me=meP();if(!me||S.game.h2hRes)return;await S.store.updatePlayer(me.id,{rd:null});};
 A.home=()=>{S.view='home';render();};
+A.goHome=()=>{S.tv=false;closeModal();S.view='home';render();window.scrollTo(0,0);toast('Your game is saved. Tap “Resume the game in progress” to jump back in.',3500);};
 A.go=el=>{S.view=el.dataset.to;S.ui.aiErr=null;render();window.scrollTo(0,0);};
 A.closeModal=closeModal;
 function newDraft(version){return {version,content:clone(MARCO),mechanics:{...PROPS_MECH},custom:{},cues:{},settings:{prepMin:5,pitchMin:2,kitPlayers:8},playMode:'host',prompts:{name:'marco',career:'marco',motive:'marco',hunk:'marco',twist:'marco'}};}
