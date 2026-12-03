@@ -832,20 +832,6 @@ figure.aud figcaption{font-size:13px;color:var(--muted);margin-top:2px}
 .flapboard{margin-top:10px;background:#1b1b1d;border-radius:14px;padding:12px 12px 14px;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -3px 0 rgba(0,0,0,.5),0 8px 18px rgba(0,0,0,.3)}
 .fb-head{font:600 11px 'Hanken Grotesk',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#f6c344;text-align:center;margin-bottom:10px}
 .flapcol{margin:0 0 12px}
-.flap-row{display:flex;align-items:center;gap:10px}.flap-row .flap{flex:1 1 auto;min-width:0}
-.flap-spin{all:unset;box-sizing:border-box;flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#1b1b1d;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f6c344 55%,#c9961c);box-shadow:0 3px 0 #8a6510,0 5px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6);position:relative}
-.flap-spin::before{content:'';position:absolute;left:-7px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#f6c344;border-left:0}
-.flap-spin svg{width:24px;height:24px}
-.flap-spin:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6510,0 2px 6px rgba(0,0,0,.4)}
-.flap-spin:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.flap-spin[disabled]{opacity:.7;cursor:default}
-.flapcol.spinning .flap-spin svg{animation:flapspin .6s linear infinite}
-.flapcol:not(.done):not(.spinning) .flap-spin svg{animation:flapnudge 2.2s ease-in-out infinite}
-.flap-spin.locked{cursor:default;background:radial-gradient(circle at 35% 30%,#8fd3a2,#2f8a4c 60%,#1f5f3a);color:#fff;box-shadow:0 3px 0 #164a2c,0 5px 10px rgba(0,0,0,.45)}
-.flap-spin.locked::before{border-right-color:#2f8a4c}
-@keyframes flapspin{to{transform:rotate(360deg)}}
-@keyframes flapnudge{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(40deg)}90%{transform:rotate(-8deg)}}
-@media (prefers-reduced-motion:reduce){.flap-spin svg{animation:none!important}}
 .flap-lab{font:500 10.5px 'Hanken Grotesk',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#a6a9ad;margin:0 0 5px 2px}
 .flap{position:relative;height:74px;border-radius:8px;perspective:420px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transform:translateY(calc(var(--pull,0) * 6px));transition:transform .12s}
 .flap:focus-visible{outline:3px solid #f6c344;outline-offset:3px}
@@ -856,6 +842,10 @@ figure.aud figcaption{font-size:13px;color:var(--muted);margin-top:2px}
 .fh.bot,.fh.fbot{bottom:0;border-radius:0 0 8px 8px;background:linear-gradient(180deg,#26272a,#1e1f21)}
 .fh.bot span,.fh.fbot span{top:-100%}
 .fh.ftop{transform-origin:50% 100%;z-index:2}
+.fh.idle span{height:100%;top:0!important;font-size:17px;letter-spacing:.22em;color:#f6c344}
+.fh.bot.idle span svg{width:64px;height:18px;color:#f6c344;animation:idlebob 1.4s ease-in-out infinite}
+@keyframes idlebob{0%,100%{transform:translateY(-2px);opacity:.75}50%{transform:translateY(3px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.fh.bot.idle span svg{animation:none}}
 .fh.fbot{transform-origin:50% 0;transform:rotateX(90deg);z-index:2}
 .flap-axle{position:absolute;left:-3px;right:-3px;top:calc(50% - 2px);height:4px;z-index:3;background:linear-gradient(90deg,#55585d 0 10px,transparent 10px calc(100% - 10px),#55585d calc(100% - 10px));pointer-events:none}
 .flapcol.done .fh span{color:#f6c344}
@@ -1974,11 +1964,11 @@ function flapHTML(p,step){const c=C(),list=step==='first'?c.firstNames:c.lastNam
   const i=done?p[step]:st.idx;const t=esc(flapText(list,i));
   return `<div class="flapcol ${done?'done':''} ${st.spinning?'spinning':''}" data-id="${p.id}" data-step="${step}">
    <div class="flap-lab">${step==='first'?'First name':'Last name'}</div>
-   <div class="flap-row"><div class="flap" tabindex="${done?-1:0}" role="button" aria-label="${done?`${step} name: ${t}`:`Swipe down to flip your ${step} name`}">
-    <div class="fh top"><span>${t}</span></div><div class="fh bot"><span>${t}</span></div>
-    <div class="fh ftop"><span>${t}</span></div><div class="fh fbot"><span>${t}</span></div>
+   <div class="flap" tabindex="${done?-1:0}" role="button" aria-label="${done?`${step} name: ${t}`:`Swipe down to flip your ${step} name`}">
+    ${!done&&i<0&&!st.spinning?`<div class="fh top idle"><span>Swipe down</span></div><div class="fh bot idle"><span><svg viewBox="0 0 72 20" aria-hidden="true"><path d="M8 5l8 8 8-8M28 5l8 8 8-8M48 5l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>`:`<div class="fh top"><span>${t}</span></div><div class="fh bot"><span>${t}</span></div>`}
+    <div class="fh ftop"${!done&&i<0&&!st.spinning?' style="visibility:hidden"':''}><span>${t}</span></div><div class="fh fbot"${!done&&i<0&&!st.spinning?' style="visibility:hidden"':''}><span>${t}</span></div>
     <div class="flap-axle"></div>
-   </div>${done?`<span class="flap-spin locked" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:`<button class="flap-spin" data-act="flipName" data-id="${p.id}" data-step="${step}" ${st.spinning?'disabled':''} aria-label="Flip your ${step} name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19.5 3.5v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}</div>
+   </div>
    <div class="flap-hint">${done?'Locked in':`<button class="link small" data-act="flipName" data-id="${p.id}" data-step="${step}" ${st.spinning?'disabled':''}>${ic('download','inl')}Swipe down or tap to flip</button>`}</div></div>`;}
 function flapBoardHTML(p){const c=C();
   const tf=takenNames('first',p.id),tl=takenNames('last',p.id);const nt=Object.keys(tf).length+Object.keys(tl).length;
