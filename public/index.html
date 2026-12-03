@@ -938,6 +938,18 @@ figure.aud figcaption{font-size:13px;color:var(--muted);margin-top:2px}
 .h2h-list li.ok .small{color:#1f5f3a;font-weight:700}
 .h2h-aw{display:grid;grid-template-columns:1fr;gap:2px;padding:10px 0;border-bottom:1px dashed #d9cba6}.h2h-aw:last-child{border-bottom:0}
 .h2h-aw-t{font-family:'Redbell','Cortesia',cursive;font-size:24px;color:#9b1c31;line-height:1.1}
+
+body.intro{overflow:hidden}
+body.intro::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,.82));z-index:55;pointer-events:none;transition:opacity .9s ease .1s}
+body.intro.intro-out::after{opacity:0}
+body.intro #app,body.intro .home{position:relative;z-index:56}
+body.intro .home>*:not(svg.slate){opacity:0}
+body.intro.intro-out .home>*{opacity:1;transition:opacity .7s ease .45s}
+body.intro svg.slate{position:relative;z-index:60;transform:translate(var(--ix,0px),var(--iy,0px)) scale(var(--is,1));animation:introIn .5s ease-out both;cursor:default}
+body.intro.intro-out svg.slate{transform:none;transition:transform 1.05s cubic-bezier(.65,0,.22,1)}
+body.intro:not(.intro-clap) svg.slate .arm{transform:rotate(-26deg);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+body.intro-clap svg.slate .arm{transform:rotate(0deg);transition:transform .09s cubic-bezier(.6,0,1,.6)}
+@keyframes introIn{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -3155,8 +3167,9 @@ function homeBowSVG(k){
       a.onfinish=()=>g.remove();
     }
   }
+  window.slateGlitter=svg=>{const b=svg.querySelector('.clapbar').getBoundingClientRect();glitter(b.left+b.width*.55,b.top+4,b.width*.8);};
   function snap(svg){
-    if(busy)return;busy=true;
+    if(busy||document.body.classList.contains('intro'))return;busy=true;
     svg.classList.add('clap');setTimeout(()=>SFX.snap(),100);
     setTimeout(()=>{const b=svg.querySelector('.clapbar').getBoundingClientRect();glitter(b.left+b.width*.55,b.top+4,b.width*.8);},110);
     setTimeout(()=>svg.classList.remove('clap'),520);
@@ -3178,6 +3191,24 @@ setInterval(()=>{const el=document.getElementById('blankWord'),tw=document.getEl
     const b=document.getElementById('ttlWord');if(b){b.textContent=w;fitTtl();b.classList.remove('out');}
   },300);},2000);
 render();
+/* First visit only: the clapperboard fills the screen, claps, then pulls back to reveal the home menu.
+   All of its state lives on <body>, so a re-render mid-animation keeps it. */
+(function firstVisitIntro(){
+  try{if(ls('hmh_seen'))return;ls('hmh_seen',1);}catch(e){return;}
+  if(S.view!=='home')return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const sv=document.querySelector('svg.slate');if(!sv)return;
+  window.scrollTo(0,0);const r=sv.getBoundingClientRect();const vw=innerWidth,vh=innerHeight;
+  const sc=Math.max(1,Math.min(vw*.94/r.width,vh*.78/r.height));
+  const B=document.body;B.style.setProperty('--ix',(vw/2-(r.left+r.width/2))+'px');B.style.setProperty('--iy',(vh/2-(r.top+r.height/2))+'px');B.style.setProperty('--is',sc);
+  B.classList.add('intro');
+  const T=[];const done=()=>{T.forEach(clearTimeout);B.classList.remove('intro','intro-clap','intro-out');['--ix','--iy','--is'].forEach(v=>B.style.removeProperty(v));B.removeEventListener('pointerdown',skip,true);};
+  const out=()=>{B.classList.add('intro-out');T.push(setTimeout(done,1250));};
+  const skip=e=>{if(!B.classList.contains('intro-out')){T.forEach(clearTimeout);T.length=0;B.classList.add('intro-clap');out();}};
+  B.addEventListener('pointerdown',skip,true);
+  T.push(setTimeout(()=>{B.classList.add('intro-clap');try{SFX.snap();}catch(e){}const s2=document.querySelector('svg.slate');if(s2&&window.slateGlitter)setTimeout(()=>window.slateGlitter(s2),40);},900));
+  T.push(setTimeout(out,1650));
+})();
 
 /* ------------------------------------------------------------------ public-site mode
    Outside Claude, the same features run on our own Cloudflare server:
