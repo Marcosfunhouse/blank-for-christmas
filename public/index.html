@@ -953,6 +953,13 @@ body.intro-clap svg.slate .arm{transform:rotate(0deg);transition:transform .09s 
 .ttl-home{all:unset;cursor:pointer;display:flex;align-items:center;min-width:0;flex:1 1 auto;border-radius:8px}
 .ttl-home:focus-visible{outline:2px solid #e9c46a;outline-offset:3px}
 .ttl-home .ttl{flex:1 1 auto}
+.hpen{margin:12px 0;padding:12px 14px;border-left:4px solid #c9302a;background:#fff6e6;border-radius:0 10px 10px 0;font-size:15px;line-height:1.5}
+.hsample{margin:10px 0 6px;border:1.5px solid #d9cba6;border-radius:12px;background:#fffdf7}
+.hsample>summary{cursor:pointer;list-style:none;padding:11px 14px;font-weight:700;color:#1f5f3a;display:flex;align-items:center;gap:8px}
+.hsample>summary::-webkit-details-marker{display:none}
+.hsample>summary::before{content:'+';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:15px;line-height:1}
+.hsample[open]>summary::before{content:'–'}
+.hsample>.sample{padding:0 14px 14px}
 </style>
 </head>
 <body>
@@ -2856,6 +2863,8 @@ function howtoSection(t){
   if(t==='gist'){b=`
     <p class="hlead">Everyone builds a gloriously terrible made-for-TV Christmas movie, one random piece at a time. Then you pitch it to "the executives" (everyone else) and vote on which one gets greenlit.</p>
     <div class="hflow">${['Name','Job','Crisis','Hunk','Twist','Pitch','Vote'].map(x=>`<span>${x}</span>`).join('<i>→</i>')}</div>
+    <p class="hpen">Fate will help you build all the details of your made-for-TV movie, but you hold the pen that makes it made-by-you! Like any holiday movie, it’s your job to turn these plot holes into a plot home.</p>
+    <details class="hsample"><summary>Read a sample story</summary><div class="sample">${sampleBody()}</div></details>
     <h4>Pick a version</h4>
     ${row(ic('gift'),"Marco's version",'The original game, ready to go. Classic cheesy names, jobs, crises and hunks. Start it from Quick play.')}
     ${row(ic('pencil'),'Make your own','Rewrite every list with your group\'s inside jokes and pick how each round is played. Save it and reuse it next year.')}
@@ -2926,14 +2935,15 @@ const SAMPLE={title:'Strings Attached for Christmas',tagline:'She pulls the stri
   'Seconds before their first kiss, Beau finds out Tinsel told the whole town his trees are fake. He storms off. On Christmas morning the dog eats the ham, then the only evidence. All seems lost, until Tinsel stages a puppet show at the Championship that exposes the real thief: Grandma, who hid the recipe to get Tinsel home for the holidays.',
   'In the final scene, Tinsel gives Beau a framed photo of herself. He calls it the worst gift he has ever received, then hangs it in the barn where the trees can see it. Snow falls. Roll credits.'],
  note:'Greenlit. The studio has never wanted a sock-puppet detective spinoff more.'};
-function sampleHTML(){const x=SAMPLE,c=MARCO;
+function sampleBody(){const x=SAMPLE,c=MARCO;
  const row=(k,v)=>`<div class="ing-row"><dt>${k}</dt><dd>${v}</dd></div>`;
- return `<div class="sample"><div class="eyebrow">Sample pitch</div>
+ return `
  <div class="pitchblock big" style="padding:6px 0 10px;border:0;background:none"><div class="pb-title">${esc(x.title)}</div><div class="pb-tag">${esc(x.tagline)}</div></div>
  <div class="ingredients"><div class="eyebrow">What fate handed her</div><dl>${row('Starring',esc(x.who))}${row('Holiday calling',esc(x.career))}${row('Coming home because',esc(x.motive))}${row('Falling for',esc(x.hunk)+` <span class="ing-flag">(red flag: ${esc(x.flag)})</span>`)}</dl>
- <div class="ing-tw"><div class="ing-h">The twist she drew from the hat</div><ul>${c.twistQuestions.map((q,i)=>`<li><span class="ing-q">${esc(q)}</span> ${esc(x.twist[i]||'')}</li>`).join('')}</ul></div></div>
+ <div class="ing-tw"><div class="ing-h">The twist she drew from the hat</div><ul>${c.twistQuestions.map((q,i)=>x.twist[i]?`<li><span class="ing-q">${esc(q)}</span> ${esc(x.twist[i])}</li>`:'').join('')}</ul></div></div>
  <div class="ing-h" style="margin-top:14px">The pitch</div><div class="pb-plot sample-plot">${x.plot.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
- <div class="sample-note"><b>Studio note:</b> ${esc(x.note)}</div>
+ <div class="sample-note"><b>Studio note:</b> ${esc(x.note)}</div>`;}
+function sampleHTML(){return `<div class="sample"><div class="eyebrow">Sample pitch</div>${sampleBody()}
  <p class="small muted" style="margin:10px 0 0">Everyone gets their own random pieces, writes a pitch like this in a few minutes, then performs it. The room votes on the winner.</p>
  <div class="row" style="margin-top:14px;justify-content:space-between"><button class="link" data-act="closeModal">Close</button><button class="btn primary" data-act="sampleGo">Make your own</button></div></div>`;}
 A.sample=()=>{$('#sheet').classList.add('wide');modal(sampleHTML());const sh=$('#sheet');if(sh)sh.scrollTop=0;};
