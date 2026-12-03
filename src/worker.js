@@ -7,6 +7,7 @@
 //   /api/hof/submit       POST: send a pitch in for review
 //   /api/hof/admin        GET/POST: review queue (needs ADMIN_PASSWORD)
 //   /api/notes            POST: a suggestion for the studio (read on the admin page)
+//   /api/track            POST: anonymous activity counter (visits, games started/finished). No cookies, no IPs stored.
 // Everything else is the static game in /public.
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -34,6 +35,7 @@ export default {
     if (p === '/api/ai' && req.method === 'POST') return ai(req, env);
     if (p.startsWith('/api/hof')) return hof(req, env, ctx, p);
     if (p === '/api/notes' && req.method === 'POST') return note(req, env, ctx);
+    if (p === '/api/track' && req.method === 'POST') return track(req, env);
     if (p.startsWith('/api/')) return json({ error: 'not_found' }, 404);
     return env.ASSETS.fetch(req);
   }
@@ -132,12 +134,30 @@ async function hof(req, env, ctx, p) {
     if (a !== 'ok') return json({ error: 'password' }, 401);
     const url = new URL(req.url);
     if (req.method === 'GET' && url.searchParams.get('status') === 'notes') return hofStub(env).fetch('https://do/notes');
+    if (req.method === 'GET' && url.searchParams.get('status') === 'stats') return hofStub(env).fetch('https://do/stats');
     if (req.method === 'GET') return hofStub(env).fetch('https://do/admin?status=' + encodeURIComponent(url.searchParams.get('status') || 'pending'));
     if (req.method === 'POST') return hofStub(env).fetch('https://do/admin', { method: 'POST', body: await req.text() });
   }
   return json({ error: 'not_found' }, 404);
 }
 const url0 = req => new URL(req.url).origin;
+
+// ---------------------------------------------------------------- activity tracker
+// Daily totals only: one row per day per event. Nothing about the visitor is kept.
+const TRACK_EVENTS = new Set(['visit', 'start', 'finish', 'join', 'kit', 'howto', 'sample', 'hof', 'roll']);
+const TRACK_MODES = new Set(['', 'solo', 'h2h', 'online', 'local', 'host']);
+async function track(req, env) {
+  if (!env.HOF) return json({ ok: true });
+  let b; try { b = JSON.parse(await req.text()); } catch { return json({ ok: true }); }
+  const e = String(b.e || ''), m = String(b.m || '');
+  if (!TRACK_EVENTS.has(e) || !TRACK_MODES.has(m)) return json({ ok: true });
+  const ip = req.headers.get('cf-connecting-ip') || 'local';
+  if (!(await counter(env, 'track:' + (await sha(ip + ':' + today())), +env.TRACK_IP_DAILY_LIMIT || 300))) return json({ ok: true });
+  const keys = [m ? e + ':' + m : e];
+  if (e === 'visit' && b.n === 1) keys.push('visit_new');
+  await hofStub(env).fetch('https://do/track', { method: 'POST', body: JSON.stringify({ keys, day: today() }) });
+  return json({ ok: true });
+}
 
 async function note(req, env, ctx) {
   if (!env.HOF) return json({ error: 'off' }, 503);
@@ -192,6 +212,7 @@ export class HallOfFame {
   constructor(ctx, env) {
     this.ctx = ctx; this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS notes(id TEXT PRIMARY KEY, created INTEGER, text TEXT, email TEXT, mode TEXT)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS stats(day TEXT, ev TEXT, n INTEGER, PRIMARY KEY(day, ev))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS subs(id TEXT PRIMARY KEY, created INTEGER, status TEXT, featured INTEGER DEFAULT 0, data TEXT, email TEXT, newsletter INTEGER DEFAULT 0)`);
   }
   rows(q, ...a) { return [...this.sql.exec(q, ...a)]; }
@@ -216,6 +237,23 @@ export class HallOfFame {
       const b = await req.json();
       this.sql.exec(`INSERT INTO notes(id,created,text,email,mode) VALUES(?,?,?,?,?)`, crypto.randomUUID().slice(0, 12), Date.now(), b.text, b.email || '', b.mode || '');
       return json({ ok: true });
+    }
+    if (url.pathname === '/track' && req.method === 'POST') {
+      const b = await req.json();
+      for (const k of (b.keys || []).slice(0, 3)) this.sql.exec(`INSERT INTO stats(day,ev,n) VALUES(?,?,1) ON CONFLICT(day,ev) DO UPDATE SET n=n+1`, String(b.day), String(k).slice(0, 40));
+      return json({ ok: true });
+    }
+    if (url.pathname === '/stats') {
+      const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+      const rows = this.rows(`SELECT day, ev, n FROM stats WHERE day >= ? ORDER BY day`, since);
+      const sinceMs = Date.parse(since);
+      const day = ms => new Date(ms).toISOString().slice(0, 10);
+      this.rows(`SELECT created FROM subs WHERE created >= ?`, sinceMs).forEach(r => rows.push({ day: day(r.created), ev: 'submission', n: 1 }));
+      this.rows(`SELECT created FROM notes WHERE created >= ?`, sinceMs).forEach(r => rows.push({ day: day(r.created), ev: 'note', n: 1 }));
+      const counts = {}; this.rows(`SELECT status, COUNT(*) AS n FROM subs GROUP BY status`).forEach(r => counts[r.status] = r.n);
+      counts.notes = this.rows(`SELECT COUNT(*) AS n FROM notes`)[0].n;
+      const first = this.rows(`SELECT MIN(day) AS d FROM stats`)[0].d || null;
+      return json({ rows, counts, since: first, today: day(Date.now()) });
     }
     if (url.pathname === '/notes') {
       const list = this.rows(`SELECT * FROM notes ORDER BY created DESC LIMIT 500`);
