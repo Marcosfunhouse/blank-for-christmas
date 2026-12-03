@@ -3213,7 +3213,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.datas
 /* timers */
 const firedAt={};
 function tick(){
-  document.querySelectorAll('[data-timer]').forEach(el=>{const n=el.dataset.timer;const t=S.game&&S.game[n];const ms=timerOf(t);el.textContent=ms<=0&&t&&t.endsAt?"Time's up!":fmt(ms);el.classList.toggle('low',ms>0&&ms<30000);el.classList.toggle('up',ms<=0&&!!(t&&t.endsAt));
+  document.querySelectorAll('[data-timer]').forEach(el=>{const n=el.dataset.timer;const t=S.game&&S.game[n];const ms=timerOf(t);const txt=ms<=0&&t&&t.endsAt?"Time's up!":fmt(ms);if(el.textContent!==txt)el.textContent=txt;el.classList.toggle('low',ms>0&&ms<30000);el.classList.toggle('up',ms<=0&&!!(t&&t.endsAt));
     if(t&&t.endsAt&&ms<=0){const key=n+t.endsAt;if(!firedAt[key]){firedAt[key]=1;if(isHost()||S.tv)chime();}}});
 }
 setInterval(tick,250);
@@ -3279,7 +3279,8 @@ document.documentElement.style.setProperty('--goldbow',GOLD_BOW);
 /* boot */
 
 function fitTtl(){const t=document.querySelector('.topbar .ttl.rot');if(!t)return;t.style.fontSize='';let fs=parseFloat(getComputedStyle(t).fontSize)||22;let n=0;while(t.scrollWidth>t.clientWidth+1&&fs>12&&n<20){fs-=1;t.style.fontSize=fs+'px';n++;}}
-setInterval(()=>{const el=document.getElementById('blankWord'),tw=document.getElementById('ttlWord');if(!el&&!tw)return;
+setInterval(()=>{if(document.body.classList.contains('typing')||document.hidden)return;/* changing the title while a phone keyboard is up makes the page jump */
+  const el=document.getElementById('blankWord'),tw=document.getElementById('ttlWord');if(!el&&!tw)return;
   [el,tw].forEach(x=>x&&x.classList.add('out'));
   setTimeout(()=>{BLANK_I=(BLANK_I+1)%BLANK_WORDS.length;const w=BLANK_WORDS[BLANK_I];
     const a=document.getElementById('blankWord');if(a){a.textContent=w;a.setAttribute('font-size',40);try{const L=a.getComputedTextLength();if(L>370)a.setAttribute('font-size',Math.floor(40*370/L));}catch(e){}a.classList.remove('out');}
