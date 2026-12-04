@@ -1966,6 +1966,9 @@ function heuristicVerdict(p){
   const pass=effort&&used>total/2;
   const hasTT=!!(pp.title&&pp.title.trim())&&!!(pp.tagline&&pp.tagline.trim());const scenes=plot.length>=250&&plot.split(/[.!?]+\s/).length>=3;
   const twK=Object.keys(checks).filter(k=>k.startsWith('twist'));const twOk=twK.length&&twK.every(k=>checks[k]),twAny=twK.some(k=>checks[k]);
+  /* Exaggerated Plot… Twist: count how many sentences bring it up */
+  const pooledTw=!!(S.game&&S.game.content&&S.game.content.pooled);let twOnce=false;
+  if(pooledTw&&twAny){const tw=b.twist.find(t=>t.a);const kw=tw?keyWords(tw.a,5):[];const sents=txt.split(/[.!?\n]+/);twOnce=sents.filter(s=>kw.some(w=>s.includes(w))).length===1;}
   const W=[],B=[];
   if(hasTT)W.push('The title and tagline sell it before we even get to the plot.');else B.push('Give us a title and a tagline we can slap on the poster.');
   if(scenes)W.push(plot.length>=600?'You gave us real scenes, not a summary. We could see it.':'There’s an actual story here, with a beginning, a middle and a kiss in the snow.');else B.push('It reads more like a logline than a pitch. Give us a few actual scenes.');
@@ -1973,10 +1976,11 @@ function heuristicVerdict(p){
   if(!checks.name)B.push('We never really got to know her. Let her be the star.');else if(!checks.career)B.push('Her job kind of disappears. Make it cause her problems.');
   if(checks.motive)W.push('The reason she goes home gives the whole thing a heartbeat.');else B.push('We’re fuzzy on why she went home. Give the trip some stakes.');
   if(checks.hunk)W.push('The love interest earns his screen time.');else B.push('The love interest needs more screen time. Make us swoon.');
-  if(twOk)W.push('The twist landed. We gasped, then we laughed.');else if(twAny)B.push('Only part of the twist made it in. Lean into the rest of it; it’s the best part.');else if(twK.length)B.push('The twist got lost in the snow. That’s the best part. Use it.');
+  if(twOnce)B.unshift('Your Exaggerated Plot… Twist only came up once. Blow it out of proportion: the studio wants it everywhere.');
+  else if(twOk)W.push('The twist landed. We gasped, then we laughed.');else if(twAny)B.push('Only part of the twist made it in. Lean into the rest of it; it’s the best part.');else if(twK.length)B.push('The twist got lost in the snow. That’s the best part. Use it.');
   const knockout=effort&&used===total&&plot.length>=500||effort&&plot.length>=900&&used>=total-1;
   const liked=W.length?shuffle(W).slice(0,3).join(' '):'You showed up, and in this business that counts for something.';
-  const missed=knockout?'Honestly? Nothing. Maybe add a dog. There’s always room for a dog.':B.length?B.slice(0,3).join(' '):'Not much. Maybe one more scene where she nearly leaves town.';
+  const missed=knockout?(twOnce?B[0]:'Honestly? Nothing. Maybe add a dog. There’s always room for a dog.'):B.length?B.slice(0,3).join(' '):'Not much. Maybe one more scene where she nearly leaves town.';
   const note=knockout?'Clear your calendar for next December. We’ll need you back.':pass?'Get this into production before someone at the other network steals it.':!effort?'This reads like a sticky note, not a pitch. Give me a title, a tagline and a few real scenes.':'You’re close. Work in more of what you rolled and come back.';
   return {pass,knockout,checks,liked,missed,note,reviews:pass?shuffle(AUDIENCE).slice(0,3):[],by:'house'};
 
