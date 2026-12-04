@@ -2141,7 +2141,8 @@ const unlimitedTries=()=>soloish();
 function newAdvent(pid,key){const tk=takenMap(key,pid);const availIdx=itemsFor(key).filter(it=>!tk[it.i]).map(it=>it.i);const k=Math.min(6,Math.max(1,availIdx.length));const doors=[];
   if(key==='hunk'){const seen=new Set();const pick=[];shuffle(availIdx).forEach(i=>{const L=symLook(key,i);if(pick.length<6&&!seen.has(L)){seen.add(L);pick.push(i);}});pick.forEach(i=>{doors.push({t:'item',i},{t:'item',i});});}
   else{const syms=shuffle(ADVENT_SYMBOLS).slice(0,k);syms.forEach(sym=>{doors.push({t:'sym',sym},{t:'sym',sym});});}
-  while(doors.length<12)doors.push({t:'coal'});
+  /* no coal: when there aren't 6 different looks, repeat a pair so every door has a match */
+  const pairs=doors.length?doors.filter((_,j)=>j%2===0):[{t:'sym',sym:'star'}];let r=0;while(doors.length<12){const d=pairs[r++%pairs.length];doors.push({...d},{...d});}
   const nums=shuffle(Array.from({length:24},(_,i)=>i+1)).slice(0,12);
   return {doors:shuffle(doors),nums,open:Array(12).fill(0),matched:Array(12).fill(0),tries:3,first:null,busy:false,done:false,msg:key==='hunk'?'Open two doors. Find two of the same man.':'Open two doors. Find a match.'};}
 function adventFor(pid,key){S.ui.advent=S.ui.advent||{};return S.ui.advent[pid]||(S.ui.advent[pid]=newAdvent(pid,key));}
