@@ -1599,7 +1599,7 @@ function slipOf(p){const g=S.game;const src=g&&g.twists&&g.twists[p.id];const ba
 /* The twist = 1 to 3 answers that hang together, in story order (party, dinner, gift, tradition). Solo always gets 2. */
 const TWIST_COMBOS={1:[[0],[1],[2],[3]],2:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],3:[[0,1,2],[0,1,3],[0,2,3],[1,2,3]]};
 function pickTwist(answers,solo){answers=answers||[];const ok=i=>answers[i]&&String(answers[i]).trim();
-  if(answers.length!==4){const have=answers.map((_,i)=>i).filter(ok);return shuffle(have).slice(0,Math.min(have.length,solo?2:1+Math.floor(Math.random()*3))).sort((a,b)=>a-b);}
+  if(answers.length!==4){const have=answers.map((_,i)=>i).filter(ok);return shuffle(have).slice(0,Math.min(have.length,solo?(S.game&&S.game.content&&S.game.content.pooled?1:2):1+Math.floor(Math.random()*3))).sort((a,b)=>a-b);}
   const r=Math.random();const size=solo?2:r<.2?1:r<.65?2:3;
   for(const sz of [size,2,1,3]){const opts=TWIST_COMBOS[sz].filter(c=>c.every(ok));if(opts.length)return opts[Math.floor(Math.random()*opts.length)];}
   return [];}
@@ -1613,7 +1613,7 @@ function poolContent(base){const c=clone(base||MARCO);const mix=(a,b,n)=>{const 
 /* Pooled games: the studio slips in one ready-made twist of its own at the reveal. */
 /* The studio deals 2 envelopes from 4 candidates (3 survey answers + its own twist). Half the time its own twist makes the cut,
    replacing one of the answers. Mutates pick in place; returns the bonus map. */
-function bonusFor(ids,pick){if(!(S.game&&S.game.content&&S.game.content.pooled))return null;const b=shuffle(BANK.generic.slice());const o={};
+function bonusFor(ids,pick){return null;/* retired: the twist is now one of the player's own answers */const b=shuffle(BANK.generic.slice());const o={};
   ids.forEach((id,k)=>{const pk=pick&&pick[id];if(!pk||!pk.length||Math.random()<.5)return;o[id]=b[k%b.length];if(pk.length>1)pk.splice(Math.floor(Math.random()*pk.length),1);});return o;}
 function twistBonus(pid){const g=S.game;return (g&&g.twistBonus&&g.twistBonus[pid])||'';}
 function frameOf(i){const c=C();if(c.twistFrames)return c.twistFrames[i]||'';return c.twistQuestions.length===4?TWIST_FRAMES[i]||'':'';}
@@ -1639,18 +1639,18 @@ function vTwistPaper(){
 }
 /* Round 5: two sealed envelopes from the studio. Each holds one of the answers it picked at random. */
 function envState(pid){const all=S.ui.envOpen||(S.ui.envOpen={});return all[pid]||(all[pid]={});}
-function envelopesHTML(pid,ans,pick,doneBtn){const op=envState(pid);const bon=pick?twistBonus(pid):'';const np=pick&&pick.length?pick.length:2;const n=np+(bon||(!pick&&S.game&&S.game.content&&S.game.content.pooled)?1:0);
+function envelopesHTML(pid,ans,pick,doneBtn){const op=envState(pid);const bon=pick?twistBonus(pid):'';const pooled=!!(S.game&&S.game.content&&S.game.content.pooled);const np=pick&&pick.length?pick.length:(pooled?1:2);const n=np+(bon?1:0);
   const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
   const one=k=>{const opened=!!op[k]&&pick;const idx=pick?pick[k]:null;
     if(opened&&k>=np)return `<div class="env-card"><div class="env-card-k">Note ${k+1} of ${n} · from the studio</div><div class="env-card-lead">The studio’s own idea</div><div class="env-card-a">${esc(bon)}</div></div>`;
     if(!opened)return `<button class="env" data-act="openEnv" data-i="${k}" data-id="${pid}" aria-label="Open envelope ${k+1}"><span class="env-flap" aria-hidden="true"></span><span class="env-to"><b>The Studio</b></span><span class="env-no">No. ${k+1}</span><span class="env-stamp">Confidential</span><span class="env-seal" aria-hidden="true">MF</span></button>`;
-    return `<div class="env-card"><div class="env-card-k">Note ${k+1} of ${n} · from the studio</div><div class="env-card-lead">${esc(cap(frameOf(idx)).replace(/:\s*$/,''))}</div><div class="env-card-a">${esc(ans[idx]||'')}</div></div>`;};
+    return `<div class="env-card"><div class="env-card-k">${pooled?'Exaggerated Plot… Twist':`Note ${k+1} of ${n} · from the studio`}</div><div class="env-card-lead">${esc(cap(frameOf(idx)).replace(/:\s*$/,''))}</div><div class="env-card-a">${esc(ans[idx]||'')}</div></div>`;};
   const all=pick&&Array.from({length:n},(_,k)=>op[k]).every(Boolean);
   const tw=all?twistText({id:pid,...(S.players[pid]||{})}):'';
   const nw=['One envelope','Two envelopes','Three envelopes'][n-1]||n+' envelopes';
   return `<div class="paper cream env-wrap"><div class="eyebrow">${nw} from the studio</div><h3>${all?'Here’s your twist':n===1?'Open it to see what made the cut':'Open them to see what made the cut'}</h3>
    <div class="env-row n${n}">${Array.from({length:n},(_,k)=>one(k)).join('')}</div>
-   ${all?`<p class="twist-text" style="margin-top:14px">${esc(tw)}</p><p class="small muted" style="margin:6px 0 0">Work every part of it into your pitch.</p>${doneBtn||''}`:`<p class="small muted center" style="margin:10px 0 0">Tap an envelope to open it.</p>`}</div>`;}
+   ${all?`<p class="twist-text" style="margin-top:14px">${esc(tw)}</p><p class="small muted" style="margin:6px 0 0">${pooled?'Blow it out of proportion: mention it at least twice in your summary. The studio wants it everywhere.':'Work every part of it into your pitch.'}</p>${doneBtn||''}`:`<p class="small muted center" style="margin:10px 0 0">Tap an envelope to open it.</p>`}</div>`;}
 A_LATE.push(()=>{
 A.openEnv=async el=>{const k=+el.dataset.i,pid=el.dataset.id;const g=S.game;
   if(g.solo&&!g.twists){const sl=S.slips[pid];if(!sl||!sl.answers)return;const pk={[pid]:pickTwist(sl.answers,true)};const bo=bonusFor([pid],pk);await S.store.updateGame({twists:{[pid]:pid},twistPick:pk,twistBonus:bo});}
@@ -1664,7 +1664,7 @@ function envModalHTML(pid){const g=S.game,p=S.players[pid]||{};const src=g.twist
    ${envelopesHTML(pid,ans,g.twistPick[pid],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="closeModal">Got it</button></div>`)}`;}
 function vSoloTwist(sp,sl){const g=S.game;const pick=g.twistPick&&g.twistPick[sp.id];
   if(g.twists&&pick&&!(S.ui.envOpen&&S.ui.envOpen[sp.id]))Array.from({length:pick.length+(twistBonus(sp.id)?1:0)}).forEach((_,k)=>envState(sp.id)[k]=true);
-  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${C().pooled?'Surprise! The studio shuffled your survey answers in with a few ideas of its own and pulled two.':'Surprise! The studio took your survey answers literally.'} They’re now major plot points you have to work into your summary!</p></div>
+  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${C().pooled?'Surprise! The studio picked one of your survey answers and blew it way out of proportion. It’s now your Exaggerated Plot… Twist, and you have to mention it at least twice in your summary!':'Surprise! The studio took your survey answers literally. They’re now major plot points you have to work into your summary!'}</p></div>
    ${envelopesHTML(sp.id,sl.answers||[],g.twists?pick:null,'')}`;}
 function vH2HTwist(){const g=S.game,me=meP();
   const head=(sub)=>`<div class="round-head"><div class="eyebrow">Round 5 of 5 · Head to Head</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${sub}</p></div>`;
@@ -1672,7 +1672,7 @@ function vH2HTwist(){const g=S.game,me=meP();
   if(!g.twists||!g.twists[me.id])return head('Collecting the comment cards…')+`<div class="paper center"><span class="spin-ld"></span> The studio is handing out the twists.</div>`;
   const giver=S.players[g.twists[me.id]]||{name:'someone'};const sl=S.slips[g.twists[me.id]]||{};const ans=sl.answers||[];
   if(me.rd==='twist')return head('Your twist is locked in.')+waitCard('Waiting for the others to read their twists','Ready','Still reading');
-  return head(`Plot twist: the studio mixed up the comment cards, and it took <b>${esc(poss(giver.name))}</b> notes literally. Surprise! These are now major plot points you have to work into your pitch.`)+
+  return head(`Plot twist: the studio mixed up the comment cards, and it took <b>${esc(poss(giver.name))}</b> notes literally. ${C().pooled?'It picked one and blew it way out of proportion. That’s your Exaggerated Plot… Twist: mention it at least twice in your pitch.':'Surprise! These are now major plot points you have to work into your pitch.'}`)+
    envelopesHTML(me.id,ans,g.twistPick&&g.twistPick[me.id],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="h2hReady">To the writers’ room →</button></div>`);}
 function twistBlurb(){return S.game&&S.game.solo?'Every holiday movie needs drama before the happy ending. Answer these, then work every answer into your pitch.':ROUNDS.twist.blurb;}
 function vTwist(){
