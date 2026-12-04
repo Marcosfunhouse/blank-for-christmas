@@ -1013,17 +1013,32 @@ body.typing .footer-bar{display:none}
 .tst-cur.r{right:0;transform-origin:100% 50%;animation:tstR 1.7s .35s cubic-bezier(.65,0,.25,1) forwards;border-radius:0 0 0 40%}
 @keyframes tstL{to{transform:scaleX(.16)}}@keyframes tstR{to{transform:scaleX(.16)}}
 .tstage.static .tst-cur.l,.tstage.static .tst-cur.r{animation:none;transform:scaleX(.16)}
-.tst-screen{position:relative;z-index:2;text-align:center;padding:58px 22% 30px;color:#fff6e4}
-@media (max-width:480px){.tst-screen{padding:56px 17% 28px}}
-.tst-marquee{display:inline-block;padding:10px 16px 6px;border-radius:12px;border:3px dotted #ffd76a;box-shadow:0 0 16px rgba(255,215,106,.55),inset 0 0 12px rgba(255,215,106,.25);animation:tstPop .6s 1.5s both,tstGlow 1.2s 2.1s ease-in-out infinite alternate}
-.tst-k{display:block;font:700 11px/1.2 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#ffd76a}
-.tst-big{display:block;font-family:'Redbell','Cortesia',cursive;font-size:52px;line-height:1;color:#fff;text-shadow:0 0 12px rgba(255,215,106,.8),0 3px 0 #a3162f}
-.tst-lead{margin-top:16px;font:600 13px/1.3 'Hanken Grotesk',system-ui,sans-serif;color:#ffb3bf;animation:tstPop .5s 1.9s both}
-.tst-a{margin-top:6px;font:700 20px/1.3 'Hanken Grotesk',system-ui,sans-serif;color:#fff;animation:tstPop .5s 2.1s both}
-.tstage.static .tst-marquee{animation:tstGlow 1.2s ease-in-out infinite alternate}.tstage.static .tst-lead,.tstage.static .tst-a{animation:none}
+.tst-screen{position:relative;z-index:2;text-align:center;padding:56px 12% 26px;color:#fff6e4}
+button.tstage{display:block;width:100%;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+.tstage.closed .tst-cur.l,.tstage.closed .tst-cur.r{animation:none;transform:none}
+.tst-uhoh{position:absolute;z-index:5;left:0;right:0;top:50%;transform:translateY(-40%);text-align:center;pointer-events:none}
+.tst-uh{display:block;font-family:'Redbell','Cortesia',cursive;font-size:44px;line-height:1.05;color:#ffd76a;text-shadow:0 3px 0 #5a0815,0 0 14px rgba(0,0,0,.6);animation:tstBob 1.6s ease-in-out infinite alternate}
+.tst-tap{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.35);font:700 11px/1 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff6e4}
+@keyframes tstBob{from{transform:rotate(-2deg)}to{transform:rotate(2deg) translateY(-3px)}}
+.tst-marquee{display:inline-block;padding:12px 16px 8px;border-radius:12px;border:3px dotted #ffd76a;box-shadow:0 0 16px rgba(255,215,106,.55),inset 0 0 12px rgba(255,215,106,.25);animation:tstGlow 1.2s 3s ease-in-out infinite alternate}
+.tst-w1,.tst-w2{display:block;font:900 30px/1.02 'Hanken Grotesk',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#fff;text-shadow:0 3px 0 #a3162f,0 0 10px rgba(255,215,106,.6)}
+.tst-w1{animation:tstSlam .45s 1.3s both}.tst-w2{color:#ffd76a;animation:tstSlam .45s 1.75s both}
+@media (max-width:360px){.tst-w1,.tst-w2{font-size:25px}}
+.tst-big{display:block;font-family:'Redbell','Cortesia',cursive;font-size:60px;line-height:1.05;color:#fff;text-shadow:0 0 12px rgba(255,215,106,.8),0 3px 0 #a3162f;clip-path:inset(-20% 100% -20% 0);animation:tstWrite 1.2s 2.2s steps(14,end) forwards}
+@keyframes tstSlam{from{opacity:0;transform:scale(2.2)}70%{opacity:1;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes tstWrite{to{clip-path:inset(-20% -10% -20% 0)}}
+.tst-ans{margin-top:16px;animation:tstDrop .6s 3.4s both}
+.tst-lead{font:600 13px/1.3 'Hanken Grotesk',system-ui,sans-serif;color:#ffb3bf}
+.tst-a{margin-top:6px;font:700 20px/1.3 'Hanken Grotesk',system-ui,sans-serif;color:#fff}
+.tst-desc{margin:14px 2px 0;font-size:15px;line-height:1.5;animation:tstDrop .6s 3.8s both}
+@keyframes tstDrop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.tstage.static .tst-marquee{animation:tstGlow 1.2s ease-in-out infinite alternate}
+.tstage.static .tst-w1,.tstage.static .tst-w2,.tstage.static .tst-ans,.tstage.static~.tst-desc{animation:none}
+.tstage.static .tst-big{animation:none;clip-path:none}
+@media (prefers-reduced-motion:reduce){.tst-w1,.tst-w2,.tst-ans,.tst-desc,.tst-uh{animation:none}.tst-big{animation:none;clip-path:none}}
 @keyframes tstPop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes tstGlow{from{box-shadow:0 0 8px rgba(255,215,106,.35),inset 0 0 8px rgba(255,215,106,.15)}to{box-shadow:0 0 22px rgba(255,215,106,.8),inset 0 0 14px rgba(255,215,106,.35)}}
-@media (prefers-reduced-motion:reduce){.tst-cur.l,.tst-cur.r{animation:none;transform:scaleX(.16)}.tst-marquee,.tst-lead,.tst-a{animation:none}}
+@media (prefers-reduced-motion:reduce){.tst-cur.l,.tst-cur.r{animation:none;transform:scaleX(.16)}.tst-marquee{animation:none}}
 .env-row.n1{grid-template-columns:minmax(0,220px);justify-content:center}
 .env-row.n3{grid-template-columns:1fr 1fr 1fr;gap:8px}
 .env-row.n3 .env-card-a{font-size:13.5px}.env-row.n3 .env-to b,.env-row.n3 .env-no{font-size:9.5px}
@@ -1667,10 +1682,16 @@ function envelopesHTML(pid,ans,pick,doneBtn){const op=envState(pid);const bon=pi
     if(!opened)return `<button class="env" data-act="openEnv" data-i="${k}" data-id="${pid}" aria-label="Open envelope ${k+1}"><span class="env-flap" aria-hidden="true"></span><span class="env-to"><b>The Studio</b></span><span class="env-no">No. ${k+1}</span><span class="env-stamp">Confidential</span><span class="env-seal" aria-hidden="true">MF</span></button>`;
     return `<div class="env-card"><div class="env-card-k">${pooled?'Exaggerated Plot… Twist':`Note ${k+1} of ${n} · from the studio`}</div><div class="env-card-lead">${esc(cap(frameOf(idx)).replace(/:\s*$/,''))}</div><div class="env-card-a">${esc(ans[idx]||'')}</div></div>`;};
   const all=pick&&Array.from({length:n},(_,k)=>op[k]).every(Boolean);
-  if(pooled&&all&&pick.length===1){const idx=pick[0];const st=op.shown?' static':'';if(!op.shown)setTimeout(()=>{op.shown=1;},2600);
-    return `<div class="paper cream env-wrap"><div class="eyebrow">Now showing</div><div class="tstage${st}" role="img" aria-label="Exaggerated Plot Twist"><div class="tst-valance"></div><div class="tst-cur l"></div><div class="tst-cur r"></div>
-     <div class="tst-screen"><div class="tst-marquee"><span class="tst-k">Exaggerated Plot…</span><span class="tst-big">Twist!</span></div><div class="tst-lead">${esc(cap(frameOf(idx)).replace(/:\s*$/,''))}</div><div class="tst-a">${esc(ans[idx]||'')}</div></div></div>
-     <p class="small muted" style="margin:12px 0 0">Blow it out of proportion: mention it at least twice in your summary. The studio wants it everywhere.</p>${doneBtn||''}</div>`;}
+  if(pooled&&(!pick||pick.length===1)){const g=S.game;const opened=!!(pick&&op[0]);
+    const src=g.twists&&g.twists[pid];const giver=src&&src!==pid?S.players[src]:null;
+    const desc=`Surprise! The studio ${giver?`mixed up the comment cards, grabbed one of ${esc(poss(giver.name))} survey answers`:'picked one of your survey answers'} and blew it way out of proportion. It’s now the point you have to make again and again, forcing its way into every conversation like Santa going down a narrow chimney.`;
+    const eb=`<div class="eyebrow">Round 5 of 5 · ${esc(ROUNDS.twist.title)}</div>`;
+    if(!opened)return `<div class="paper cream env-wrap tw-merged">${eb}<button class="tstage closed" data-act="openEnv" data-i="0" data-id="${pid}" aria-label="Open the curtain"><span class="tst-valance"></span><span class="tst-cur l"></span><span class="tst-cur r"></span><span class="tst-uhoh"><span class="tst-uh">Uh oh, it’s an…</span><span class="tst-tap">Tap to open the curtain</span></span></button></div>`;
+    const idx=pick[0];const st=op.shown?' static':'';if(!op.shown)setTimeout(()=>{op.shown=1;},4200);
+    return `<div class="paper cream env-wrap tw-merged">${eb}<div class="tstage${st}"><div class="tst-valance"></div><div class="tst-cur l"></div><div class="tst-cur r"></div>
+     <div class="tst-screen"><div class="tst-marquee" role="heading" aria-level="2" aria-label="Exaggerated Plot Twist!"><span class="tst-w1">Exaggerated</span><span class="tst-w2">Plot…</span><span class="tst-big">Twist!</span></div>
+     <div class="tst-ans"><div class="tst-lead">${esc(cap(frameOf(idx)).replace(/:\s*$/,''))}</div><div class="tst-a">${esc(ans[idx]||'')}</div></div></div></div>
+     <p class="tst-desc">${desc}</p>${doneBtn||''}</div>`;}
   const tw=all?twistText({id:pid,...(S.players[pid]||{})}):'';
   const nw=['One envelope','Two envelopes','Three envelopes'][n-1]||n+' envelopes';
   return `<div class="paper cream env-wrap"><div class="eyebrow">${nw} from the studio</div><h3>${all?'Here’s your twist':n===1?'Open it to see what made the cut':'Open them to see what made the cut'}</h3>
@@ -1680,7 +1701,7 @@ A_LATE.push(()=>{
 A.openEnv=async el=>{const k=+el.dataset.i,pid=el.dataset.id;const g=S.game;
   if(g.solo&&!g.twists){const sl=S.slips[pid];if(!sl||!sl.answers)return;const pk={[pid]:pickTwist(sl.answers,true)};const bo=bonusFor([pid],pk);await S.store.updateGame({twists:{[pid]:pid},twistPick:pk,twistBonus:bo});}
   envState(pid)[k]=true;try{SFX.snap();}catch(e){}
-  const pick=S.game.twistPick&&S.game.twistPick[pid];if(pick&&Array.from({length:pick.length+(twistBonus(pid)?1:0)},(_,j)=>envState(pid)[j]).every(Boolean)){try{setTimeout(()=>SFX.fanfare(),S.game.content&&S.game.content.pooled?1500:250);}catch(e){}}
+  const pick=S.game.twistPick&&S.game.twistPick[pid];if(pick&&Array.from({length:pick.length+(twistBonus(pid)?1:0)},(_,j)=>envState(pid)[j]).every(Boolean)){try{setTimeout(()=>SFX.fanfare(),S.game.content&&S.game.content.pooled?2200:250);}catch(e){}}
   if(S.ui.envModal===pid&&$('#modal').classList.contains('show')){const sh=$('#sheet'),st=sh.scrollTop;sh.innerHTML=envModalHTML(pid);sh.scrollTop=st;return;}
   render();};
 });
@@ -1689,6 +1710,7 @@ function envModalHTML(pid){const g=S.game,p=S.players[pid]||{};const src=g.twist
    ${envelopesHTML(pid,ans,g.twistPick[pid],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="closeModal">Got it</button></div>`)}`;}
 function vSoloTwist(sp,sl){const g=S.game;const pick=g.twistPick&&g.twistPick[sp.id];
   if(g.twists&&pick&&!(S.ui.envOpen&&S.ui.envOpen[sp.id]))Array.from({length:pick.length+(twistBonus(sp.id)?1:0)}).forEach((_,k)=>envState(sp.id)[k]=true);
+  if(C().pooled)return envelopesHTML(sp.id,sl.answers||[],g.twists?pick:null,'');
   return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${C().pooled?'Surprise! The studio picked one of your survey answers and blew it way out of proportion. It’s now your Exaggerated Plot… Twist, and you have to mention it at least twice in your summary!':'Surprise! The studio took your survey answers literally. They’re now major plot points you have to work into your summary!'}</p></div>
    ${envelopesHTML(sp.id,sl.answers||[],g.twists?pick:null,'')}`;}
 function vH2HTwist(){const g=S.game,me=meP();
@@ -1697,6 +1719,7 @@ function vH2HTwist(){const g=S.game,me=meP();
   if(!g.twists||!g.twists[me.id])return head('Collecting the comment cards…')+`<div class="paper center"><span class="spin-ld"></span> The studio is handing out the twists.</div>`;
   const giver=S.players[g.twists[me.id]]||{name:'someone'};const sl=S.slips[g.twists[me.id]]||{};const ans=sl.answers||[];
   if(me.rd==='twist')return head('Your twist is locked in.')+waitCard('Waiting for the others to read their twists','Ready','Still reading');
+  if(C().pooled)return envelopesHTML(me.id,ans,g.twistPick&&g.twistPick[me.id],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="h2hReady">To the writers’ room →</button></div>`);
   return head(`Plot twist: the studio mixed up the comment cards, and it took <b>${esc(poss(giver.name))}</b> notes literally. ${C().pooled?'It picked one and blew it way out of proportion. That’s your Exaggerated Plot… Twist: mention it at least twice in your pitch.':'Surprise! These are now major plot points you have to work into your pitch.'}`)+
    envelopesHTML(me.id,ans,g.twistPick&&g.twistPick[me.id],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="h2hReady">To the writers’ room →</button></div>`);}
 function twistBlurb(){return S.game&&S.game.solo?'Every holiday movie needs drama before the happy ending. Answer these, then work every answer into your pitch.':ROUNDS.twist.blurb;}
