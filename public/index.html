@@ -360,13 +360,13 @@ body[data-wrap="photo"] #flakes{display:block}
 .hbtn.gbox{position:relative;--tilt:0deg;transform:rotate(var(--tilt))}
 .hbtn.gbox:hover{transform:translateY(-2px) rotate(calc(var(--tilt) * -1))}
 .hbtn.gbox:active{transform:translateY(1px) rotate(var(--tilt))}
-.gbow{position:absolute;top:-30px;width:74px;height:53px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));transition:transform .2s}
+.gbow{position:absolute;top:-48px;width:84px;height:80px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));transition:transform .2s}
 .gbow svg{display:block;width:100%;height:100%;overflow:visible}
 .hbtn.gbox:hover .gbow{transform:rotate(-8deg) scale(1.06)}
-.hbtn.gb1{--tilt:-2.2deg}.gb1 .gbow{left:60%;transform:rotate(14deg)}
-.hbtn.gb2{--tilt:1.8deg}.gb2 .gbow{left:12%;transform:rotate(-16deg)}
-.hbtn.gb3{--tilt:-1.5deg}.gb3 .gbow{left:66%;transform:rotate(10deg)}
-.hbtn.gb4{--tilt:2.4deg}.gb4 .gbow{left:16%;transform:rotate(-12deg)}
+.hbtn.gb1{--tilt:-2.2deg}.gb1 .gbow{left:76%;transform:rotate(14deg)}
+.hbtn.gb2{--tilt:1.8deg}.gb2 .gbow{left:3%;transform:rotate(-16deg)}
+.hbtn.gb3{--tilt:-1.5deg}.gb3 .gbow{left:77%;transform:rotate(10deg)}
+.hbtn.gb4{--tilt:2.4deg}.gb4 .gbow{left:4%;transform:rotate(-12deg)}
 .hbtn.gb5{--tilt:-1.6deg}.gb5 .gbow{left:calc(50% - 36px);transform:rotate(8deg)}
 .hp-btn.gbox{margin-top:22px}
 .hb-pink{background:#f2c6cf;border-color:#d8433f}
@@ -3406,25 +3406,23 @@ function bowSVG(fill,stroke){stroke=stroke||'rgba(0,0,0,.12)';return `<svg viewB
 (function(){const s=$('#snow');for(let i=0;i<20;i++){const f=document.createElement('div');f.className='flake bowf';const sz=14+Math.pow(Math.random(),1.6)*58;f.style.width=sz+'px';f.style.height=sz+'px';f.style.left=(Math.random()*100)+'vw';f.style.animationDuration=(12+Math.random()*16)+'s';f.style.animationDelay=(-Math.random()*28)+'s';f.style.opacity=.75+Math.random()*.25;f.innerHTML=starBowSVG();f.firstChild.style.animationDuration=(5+Math.random()*6)+'s';f.firstChild.style.animationDelay=(-Math.random()*6)+'s';s.appendChild(f);}})();
 /* Ribbon bow for the gift-box home buttons, in each button's own color */
 let GB_N=0;
-function giftBow(c,d){const k='gbw'+(GB_N++);const L=shade(c,.38),D=shade(d,-.15);
-  return `<i class="gbow" aria-hidden="true"><svg viewBox="-46 -28 92 66" xmlns="http://www.w3.org/2000/svg"><defs>
-  <linearGradient id="${k}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>
-  <linearGradient id="${k}t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${d}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${D}"/></linearGradient>
-  <radialGradient id="${k}k" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="${L}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs>
-  <path d="M-4 4 C-8 14 -12 22 -20 33 L-13 31 L-10 38 C-4 26 -1 16 2 6Z" fill="url(#${k}t)"/>
-  <path d="M-6 14 C-9 20 -12 25 -15 30" stroke="${D}" stroke-width="1" fill="none" opacity=".5"/>
-  <path d="M3 4 C8 13 13 21 21 31 L14 30 L12 37 C5 26 1 16 -2 6Z" fill="url(#${k}t)"/>
-  <path d="M0 0 C-6 -16 -20 -25 -34 -21 C-44 -17 -44 -2 -36 4 C-26 10 -10 6 0 0Z" fill="url(#${k}l)"/>
-  <path d="M-4 -1 C-10 -10 -20 -15 -29 -13 C-35 -11 -36 -4 -31 -1 C-24 3 -12 2 -4 -1Z" fill="${D}" opacity=".55"/>
-  <path d="M-6 -4 C-12 -9 -19 -11 -26 -10" stroke="${d}" stroke-width="1.6" fill="none" opacity=".6"/>
-  <path d="M-36 -14 C-30 -22 -18 -22 -10 -14" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".45"/>
-  <path d="M0 0 C5 -17 19 -27 33 -23 C44 -19 45 -3 37 3 C27 10 10 6 0 0Z" fill="url(#${k}l)"/>
-  <path d="M4 -1 C10 -11 20 -17 29 -15 C35 -13 36 -5 31 -2 C24 2 12 2 4 -1Z" fill="${D}" opacity=".55"/>
-  <path d="M6 -4 C12 -10 19 -12 26 -11" stroke="${d}" stroke-width="1.6" fill="none" opacity=".6"/>
-  <path d="M12 -18 C20 -24 30 -23 36 -16" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".45"/>
-  <path d="M-8 -6 C-3 -9 3 -9 8 -6 C10 -1 9 5 6 8 C2 10 -2 10 -6 8 C-9 5 -10 -1 -8 -6Z" fill="url(#${k}k)" stroke="${D}" stroke-width=".8"/>
-  <path d="M-4 -5 C-2 -1 -2 4 -3 7 M3 -6 C4 -2 4 3 3 7" stroke="${D}" stroke-width="1" fill="none" opacity=".5"/>
-  <ellipse cx="-3" cy="-3" rx="2.5" ry="1.6" fill="#fff" opacity=".45"/></svg></i>`;}
+/* Metallic pull bow (pom bow): rings of shiny ribbon loops over two wide tails, in each button's color.
+   Loops are drawn in page space so the foil streaks run horizontally across the whole bow, like the real thing. */
+function giftBow(c,d){const k='gbw'+(GB_N++);const L=shade(c,.7),M=shade(c,.3),D=shade(d,-.4);
+  const defs=`<linearGradient id="${k}m" gradientUnits="userSpaceOnUse" x1="0" y1="-3" x2="1.2" y2="4.5" spreadMethod="reflect"><stop offset="0" stop-color="${L}"/><stop offset=".22" stop-color="${M}"/><stop offset=".5" stop-color="${c}"/><stop offset=".8" stop-color="${d}"/><stop offset="1" stop-color="${D}"/></linearGradient>
+   <linearGradient id="${k}t" gradientUnits="userSpaceOnUse" x1="-6" y1="0" x2="6" y2="14" spreadMethod="reflect"><stop offset="0" stop-color="${M}"/><stop offset=".35" stop-color="${L}"/><stop offset=".6" stop-color="${c}"/><stop offset="1" stop-color="${D}"/></linearGradient>
+   <radialGradient id="${k}s" cx="0" cy="0" r="40" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
+  const P=(x,y,a,sy)=>{const r=a*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);return [(x*cs-y*sn).toFixed(1),((x*sn+y*cs)*sy).toFixed(1)];};
+  const loop=(ang,len,w,sy,cy)=>{const p=(x,y)=>{const q=P(x,y,ang,sy);return q[0]+' '+(+q[1]+cy).toFixed(1);};
+    const face=`M${p(-w,0)} C${p(-w,-len*.75)} ${p(-w*1.12,-len)} ${p(0,-len)} C${p(w*1.12,-len)} ${p(w,-len*.75)} ${p(w,0)}Z`;
+    const lip=`M${p(-w*.86,-len*.62)} C${p(-w*.7,-len*.99)} ${p(w*.7,-len*.99)} ${p(w*.86,-len*.62)} C${p(w*.45,-len*.8)} ${p(-w*.45,-len*.8)} ${p(-w*.86,-len*.62)}Z`;
+    const fold=`M${p(-w,-len*.05)} C${p(-w*.3,-len*.2)} ${p(w*.3,-len*.2)} ${p(w,-len*.05)}`;
+    return `<path d="${face}" fill="url(#${k}m)" stroke="${D}" stroke-width="1.1"/><path d="${lip}" fill="url(#${k}t)" opacity=".85"/><path d="${lip}" fill="${D}" opacity=".45"/><path d="${fold}" fill="none" stroke="${D}" stroke-width="1" opacity=".5"/>`;};
+  const ring=(n,len,w,off,sy,cy)=>{const a=Array.from({length:n},(_,i)=>off+i*360/n);a.sort((x,y)=>Math.cos(y*Math.PI/180)-Math.cos(x*Math.PI/180));return a.map(t=>loop(t,len,w,sy,cy)).join('');};
+  const tail=sx=>`<path transform="scale(${sx},1)" d="M-3 2 C-10 12 -17 22 -27 34 L-17 32 L-13 40 C-4 28 6 18 13 6Z" fill="url(#${k}t)" stroke="${D}" stroke-width=".6"/>`;
+  return `<i class="gbow" aria-hidden="true"><svg viewBox="-46 -40 92 92" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>
+   ${tail(1)}${tail(-1)}
+   ${ring(8,31,13,22,.55,4)}${ring(6,27,12.5,0,.72,-2)}${ring(4,22,12,45,.92,-9)}${loop(-24,20,11,1,-13)}${loop(24,20,11,1,-13)}${loop(0,21,11.5,1,-12)}</svg></i>`;}
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=x=>Math.round(amt>=0?x+(255-x)*amt:x*(1+amt));return '#'+[f(r),f(g),f(b)].map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');}
 function homeBowSVG(k){
   if(k%3===0)return starBowSVG({tints:['#f9d3e6','#d6dcfa','#d3f0ec','#ecd6f8','#ffffff','#fbe3d2'],mid:'#f3eefb',edge:'rgba(150,140,175,.35)',hi:'rgba(255,255,255,1)'});
