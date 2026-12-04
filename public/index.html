@@ -354,6 +354,21 @@ body[data-wrap="photo"] #flakes{display:block}
 .hbtn b{display:block;font-weight:400;font-size:34px}
 .hbtn span{display:block;font-size:21px;margin-top:4px}
 .hbtn[disabled]{opacity:.7;cursor:wait}
+
+/* gift-box home buttons: a bow on top of each, each box sitting a little askew */
+.hbtns{gap:30px;margin-top:26px}
+.hbtn.gbox{position:relative;--tilt:0deg;transform:rotate(var(--tilt))}
+.hbtn.gbox:hover{transform:translateY(-2px) rotate(calc(var(--tilt) * -1))}
+.hbtn.gbox:active{transform:translateY(1px) rotate(var(--tilt))}
+.gbow{position:absolute;top:-25px;width:66px;height:44px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));transition:transform .2s}
+.gbow svg{display:block;width:100%;height:100%;overflow:visible}
+.hbtn.gbox:hover .gbow{transform:rotate(-8deg) scale(1.06)}
+.gb1{--tilt:-1.1deg}.gb1 .gbow{left:62%;transform:rotate(6deg)}
+.gb2{--tilt:.9deg}.gb2 .gbow{left:14%;transform:rotate(-7deg)}
+.gb3{--tilt:-.7deg}.gb3 .gbow{left:68%;transform:rotate(4deg)}
+.gb4{--tilt:1.2deg}.gb4 .gbow{left:18%;transform:rotate(-5deg)}
+.gb5{--tilt:-.8deg}.gb5 .gbow{left:calc(50% - 33px)}
+.hp-btn.gbox{margin-top:22px}
 .hb-pink{background:#f2c6cf;border-color:#d8433f}
 .hb-green{background:#d9ecd0;border-color:#2e9a4f}
 .hb-yellow{background:#fdf5db;border-color:#e6c047}
@@ -437,6 +452,7 @@ body[data-wrap="photo"] #flakes{display:block}
 .hcredit div{font-weight:400;font-family:'Cortesia',cursive;font-size:22px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .hcredit img{display:block;width:62%;max-width:260px;height:auto;margin:10px auto 0;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 @media (max-width:380px){.hbtn b{font-size:30px}.hbtn span{font-size:19px}.hbtns{margin:6px 8px 0}}
+@media (max-width:380px){.hbtns{margin-top:26px}}
 
 /* =========== SLATE THEME: the clapperboard look, everywhere =========== */
 :root{--ink:#2b1d16;--muted:#7a6450;--line:#e3d4b4;--paper:#fbf4e2;--cream:#e2ecd9;--cran:#c8322b;--cran2:#d8433f;--gold:#e6c047;--gold2:#f6e7ad;--ok:#2e9a4f;--pine:#1d2b23;
@@ -1362,13 +1378,13 @@ function vHome(){
 </g></svg>
   <p class="hsum">The made-for-TV holiday movie is in a league of its own. Now it's your turn to produce the next big hit. Grab a few friends, let fate hand you a name, a job, a crisis and a hunk, then pitch your masterpiece. The best pitch gets red-and-green-lit!<span class="hsum-tag">This is your chance to turn plot holes into a plot <i>home</i>.</span></p>
   <div class="hbtns">
-    <button class="hbtn hb-pink" data-act="howto"><b>How to play</b></button>
-    <button class="hbtn hb-green" data-act="quickMenu"><b>Quick play</b><span>Pick how many of you and go</span></button>
-    <button class="hbtn hb-yellow" data-act="go" data-to="join"><b>Join a game</b><span>Got a code? Hop in on your phone</span></button>
-    <button class="hbtn hb-blue" data-act="goSetup"><b>Make it your own!</b><span>Swap in your own names, jobs and inside jokes</span></button>
+    <button class="hbtn hb-pink gbox gb1" data-act="howto">${giftBow('#d8433f','#a8231f')}<b>How to play</b></button>
+    <button class="hbtn hb-green gbox gb2" data-act="quickMenu">${giftBow('#2e9a4f','#1d6b35')}<b>Quick play</b><span>Pick how many of you and go</span></button>
+    <button class="hbtn hb-yellow gbox gb3" data-act="go" data-to="join">${giftBow('#e6c047','#b08a1c')}<b>Join a game</b><span>Got a code? Hop in on your phone</span></button>
+    <button class="hbtn hb-blue gbox gb4" data-act="goSetup">${giftBow('#2b6f9e','#1b4c6e')}<b>Make it your own!</b><span>Swap in your own names, jobs and inside jokes</span></button>
   </div>
   <section class="hpeek"><h2 class="hp-h">Previously on Blank for Christmas</h2>
-   <button class="hbtn hb-pink hp-btn" data-act="sample"><b>Show me a sample pitch!</b></button></section>
+   <button class="hbtn hb-pink hp-btn gbox gb5" data-act="sample">${giftBow('#d8433f','#a8231f')}<b>Show me a sample pitch!</b></button></section>
   <section class="hhof"><div class="hhof-bow" aria-hidden="true">${homeBowSVG(0)}</div><div class="hhof-k">Now inducting</div><h2 class="hhof-h">Deck the Hall of Fame</h2>
    <p>The finest holiday movies never made. Pitched at real parties, picked by Marco’s Funhouse. Write a good one and yours could be next.</p>
    ${S.web?`<button class="hbtn hb-green hhof-btn" data-act="hofView"><b>Step into the Hall</b><span>Read the greatest hits</span></button>`:`<a class="hbtn hb-green hhof-btn" href="https://blankforchristmas.com/hall-of-fame" target="_blank" rel="noopener"><b>Step into the Hall</b><span>Opens blankforchristmas.com</span></a>`}</section>
@@ -3388,6 +3404,15 @@ function starBowSVG(c){c=c||{};const L=c.light||'#ffffff',D=c.dark||'#e9ebef',M=
   return `<svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;}
 function bowSVG(fill,stroke){stroke=stroke||'rgba(0,0,0,.12)';return `<svg viewBox="0 0 100 82" xmlns="http://www.w3.org/2000/svg"><path d="M46 42 L28 78 L38 72 L45 81 L50 46Z M54 42 L72 78 L62 72 L55 81 L50 46Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><path d="M50 39 C30 6 2 12 6 34 C10 54 36 52 50 39Z M50 39 C70 6 98 12 94 34 C90 54 64 52 50 39Z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/><path d="M44 36 C32 22 16 22 16 33 M56 36 C68 22 84 22 84 33" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="50" cy="40" rx="9.5" ry="8.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/></svg>`;}
 (function(){const s=$('#snow');for(let i=0;i<20;i++){const f=document.createElement('div');f.className='flake bowf';const sz=14+Math.pow(Math.random(),1.6)*58;f.style.width=sz+'px';f.style.height=sz+'px';f.style.left=(Math.random()*100)+'vw';f.style.animationDuration=(12+Math.random()*16)+'s';f.style.animationDelay=(-Math.random()*28)+'s';f.style.opacity=.75+Math.random()*.25;f.innerHTML=starBowSVG();f.firstChild.style.animationDuration=(5+Math.random()*6)+'s';f.firstChild.style.animationDelay=(-Math.random()*6)+'s';s.appendChild(f);}})();
+/* Ribbon bow for the gift-box home buttons, in each button's own color */
+function giftBow(c,d){return `<i class="gbow" aria-hidden="true"><svg viewBox="-42 -24 84 56" xmlns="http://www.w3.org/2000/svg">
+ <path d="M-3 3 L-16 28 L-9 25 L-5 31 L3 5Z" fill="${d}"/><path d="M3 3 L15 27 L8 25 L5 31 L-3 5Z" fill="${c}"/>
+ <path d="M0 0 C-8 -20 -38 -24 -38 -7 C-38 9 -12 7 0 0Z" fill="${c}" stroke="${d}" stroke-width="2"/>
+ <path d="M0 0 C8 -20 38 -24 38 -7 C38 9 12 7 0 0Z" fill="${c}" stroke="${d}" stroke-width="2"/>
+ <path d="M-4 -1 C-10 -12 -28 -14 -30 -6" fill="none" stroke="${d}" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+ <path d="M4 -1 C10 -12 28 -14 30 -6" fill="none" stroke="${d}" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+ <path d="M-30 -12 C-24 -17 -16 -16 -12 -12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+ <rect x="-7" y="-7" width="14" height="13" rx="4.5" fill="${c}" stroke="${d}" stroke-width="2"/><rect x="-4" y="-5" width="4" height="4" rx="2" fill="#fff" opacity=".5"/></svg></i>`;}
 function homeBowSVG(k){
   if(k%3===0)return starBowSVG({tints:['#f9d3e6','#d6dcfa','#d3f0ec','#ecd6f8','#ffffff','#fbe3d2'],mid:'#f3eefb',edge:'rgba(150,140,175,.35)',hi:'rgba(255,255,255,1)'});
   if(k%3===1)return starBowSVG();
