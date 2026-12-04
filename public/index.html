@@ -1611,14 +1611,17 @@ function poolContent(base){const c=clone(base||MARCO);const mix=(a,b,n)=>{const 
   const sl=shuffle([0,1,2,3]).slice(0,3).sort((a,b)=>a-b);const qs=sl.map(s=>POOLS.survey[s][Math.floor(Math.random()*POOLS.survey[s].length)]);
   c.twistQuestions=qs.map(x=>x.q);c.twistFrames=qs.map(x=>x.f);c.twistSlots=sl;c.pooled=true;return c;}
 /* Pooled games: the studio slips in one ready-made twist of its own at the reveal. */
-function bonusFor(ids){if(!(S.game&&S.game.content&&S.game.content.pooled))return null;const b=shuffle(BANK.generic.slice());const o={};ids.forEach((id,k)=>{o[id]=b[k%b.length];});return o;}
+/* The studio deals 2 envelopes from 4 candidates (3 survey answers + its own twist). Half the time its own twist makes the cut,
+   replacing one of the answers. Mutates pick in place; returns the bonus map. */
+function bonusFor(ids,pick){if(!(S.game&&S.game.content&&S.game.content.pooled))return null;const b=shuffle(BANK.generic.slice());const o={};
+  ids.forEach((id,k)=>{const pk=pick&&pick[id];if(!pk||!pk.length||Math.random()<.5)return;o[id]=b[k%b.length];if(pk.length>1)pk.splice(Math.floor(Math.random()*pk.length),1);});return o;}
 function twistBonus(pid){const g=S.game;return (g&&g.twistBonus&&g.twistBonus[pid])||'';}
 function frameOf(i){const c=C();if(c.twistFrames)return c.twistFrames[i]||'';return c.twistQuestions.length===4?TWIST_FRAMES[i]||'':'';}
 function slotOf(i){const c=C();if(c.twistSlots)return c.twistSlots[i];return MARCO.twistQuestions.indexOf(c.twistQuestions[i]);}
 const TWIST_FRAMES=['at the holiday party, disaster: ','at Christmas dinner, a secret comes out: ','under the tree, the worst gift: ','the family tradition nobody warned her about: '];
 function twistText(p){const sl=slipOf(p);if(!sl||!sl.answers)return '';const c=C();const idx=sl.pick||sl.answers.map((a,i)=>a?i:-1).filter(i=>i>=0);
   const fin=x=>{x=String(x||'').trim();return /[.!?…"'”’)]$/.test(x)?x:x+'.';};
-  const bon=twistBonus(p.id);const tail=bon?' '+(idx.length?'And the studio threw in one more: ':'')+fin(bon):'';
+  const bon=twistBonus(p.id);const tail=bon?' '+(idx.length?'And the studio’s own idea: ':'')+fin(bon):'';
   if(!sl.pick||!(c.twistFrames||c.twistQuestions.length===4))return idx.map(i=>fin(sl.answers[i])).join(' ')+tail;
   const lead=['','Then ','And to top it off, '];
   return idx.map((i,k)=>{const t=lead[k]+frameOf(i)+fin(sl.answers[i]);return t.charAt(0).toUpperCase()+t.slice(1);}).join(' ')+tail;}
@@ -1639,7 +1642,7 @@ function envState(pid){const all=S.ui.envOpen||(S.ui.envOpen={});return all[pid]
 function envelopesHTML(pid,ans,pick,doneBtn){const op=envState(pid);const bon=pick?twistBonus(pid):'';const np=pick&&pick.length?pick.length:2;const n=np+(bon||(!pick&&S.game&&S.game.content&&S.game.content.pooled)?1:0);
   const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
   const one=k=>{const opened=!!op[k]&&pick;const idx=pick?pick[k]:null;
-    if(opened&&k>=np)return `<div class="env-card"><div class="env-card-k">Note ${k+1} of ${n} · from the studio</div><div class="env-card-lead">And the studio threw in one more</div><div class="env-card-a">${esc(bon)}</div></div>`;
+    if(opened&&k>=np)return `<div class="env-card"><div class="env-card-k">Note ${k+1} of ${n} · from the studio</div><div class="env-card-lead">The studio’s own idea</div><div class="env-card-a">${esc(bon)}</div></div>`;
     if(!opened)return `<button class="env" data-act="openEnv" data-i="${k}" data-id="${pid}" aria-label="Open envelope ${k+1}"><span class="env-flap" aria-hidden="true"></span><span class="env-to"><b>The Studio</b></span><span class="env-no">No. ${k+1}</span><span class="env-stamp">Confidential</span><span class="env-seal" aria-hidden="true">MF</span></button>`;
     return `<div class="env-card"><div class="env-card-k">Note ${k+1} of ${n} · from the studio</div><div class="env-card-lead">${esc(cap(frameOf(idx)).replace(/:\s*$/,''))}</div><div class="env-card-a">${esc(ans[idx]||'')}</div></div>`;};
   const all=pick&&Array.from({length:n},(_,k)=>op[k]).every(Boolean);
@@ -1650,7 +1653,7 @@ function envelopesHTML(pid,ans,pick,doneBtn){const op=envState(pid);const bon=pi
    ${all?`<p class="twist-text" style="margin-top:14px">${esc(tw)}</p><p class="small muted" style="margin:6px 0 0">Work every part of it into your pitch.</p>${doneBtn||''}`:`<p class="small muted center" style="margin:10px 0 0">Tap an envelope to open it.</p>`}</div>`;}
 A_LATE.push(()=>{
 A.openEnv=async el=>{const k=+el.dataset.i,pid=el.dataset.id;const g=S.game;
-  if(g.solo&&!g.twists){const sl=S.slips[pid];if(!sl||!sl.answers)return;await S.store.updateGame({twists:{[pid]:pid},twistPick:{[pid]:pickTwist(sl.answers,true)},twistBonus:bonusFor([pid])});}
+  if(g.solo&&!g.twists){const sl=S.slips[pid];if(!sl||!sl.answers)return;const pk={[pid]:pickTwist(sl.answers,true)};const bo=bonusFor([pid],pk);await S.store.updateGame({twists:{[pid]:pid},twistPick:pk,twistBonus:bo});}
   envState(pid)[k]=true;try{SFX.snap();}catch(e){}
   const pick=S.game.twistPick&&S.game.twistPick[pid];if(pick&&Array.from({length:pick.length+(twistBonus(pid)?1:0)},(_,j)=>envState(pid)[j]).every(Boolean)){try{setTimeout(()=>SFX.fanfare(),250);}catch(e){}}
   if(S.ui.envModal===pid&&$('#modal').classList.contains('show')){const sh=$('#sheet'),st=sh.scrollTop;sh.innerHTML=envModalHTML(pid);sh.scrollTop=st;return;}
@@ -1661,7 +1664,7 @@ function envModalHTML(pid){const g=S.game,p=S.players[pid]||{};const src=g.twist
    ${envelopesHTML(pid,ans,g.twistPick[pid],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="closeModal">Got it</button></div>`)}`;}
 function vSoloTwist(sp,sl){const g=S.game;const pick=g.twistPick&&g.twistPick[sp.id];
   if(g.twists&&pick&&!(S.ui.envOpen&&S.ui.envOpen[sp.id]))Array.from({length:pick.length+(twistBonus(sp.id)?1:0)}).forEach((_,k)=>envState(sp.id)[k]=true);
-  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>Surprise! The studio took your survey answers literally${C().pooled?', and added one twist of its own':''}. They’re now major plot points you have to work into your summary!</p></div>
+  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${C().pooled?'Surprise! The studio shuffled your survey answers in with a few ideas of its own and pulled two.':'Surprise! The studio took your survey answers literally.'} They’re now major plot points you have to work into your summary!</p></div>
    ${envelopesHTML(sp.id,sl.answers||[],g.twists?pick:null,'')}`;}
 function vH2HTwist(){const g=S.game,me=meP();
   const head=(sub)=>`<div class="round-head"><div class="eyebrow">Round 5 of 5 · Head to Head</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${sub}</p></div>`;
@@ -1828,7 +1831,7 @@ function movieCard(p,withPoster,bigPitch){
   <dl><dt>Holiday calling</dt><dd>${p.career!=null?esc(c.careers[p.career]):'<span class="unk">TBD</span>'}</dd>
   <dt>Reason for coming home</dt><dd>${m?`<b>${esc(m.title)}</b><br><span class="small">${esc(m.text)}</span>`:'<span class="unk">TBD</span>'}</dd>
   <dt>Love interest</dt><dd>${h?`<b>${esc(h.title)}</b>${h.line||h.redflag?`<br><span class="small">${[h.line?`<i>"${esc(h.line)}"</i>`:'',h.redflag?`Red flag: ${esc(h.redflag)}`:''].filter(Boolean).join(' · ')}</span>`:''}`:'<span class="unk">TBD</span>'}</dd>
-  <dt>The twist</dt><dd>${showTwist?(c.twistQuestions.map((q,i)=>String(slip.answers[i]||'').trim()?`<div class="tw"><i>${esc(q)}</i>${esc(slip.answers[i])}</div>`:'').join('')+(twistBonus(p.id)?`<div class="tw"><i>And the studio threw in one more</i>${esc(twistBonus(p.id))}</div>`:'')||'<span class="unk">No twist answers</span>'):`<span class="unk">${twistMode()==='paperHat'&&g.phase!=='twist'?'On their paper slip':'Still in the hat'}</span>`}</dd></dl>
+  <dt>The twist</dt><dd>${showTwist?(c.twistQuestions.map((q,i)=>String(slip.answers[i]||'').trim()?`<div class="tw"><i>${esc(q)}</i>${esc(slip.answers[i])}</div>`:'').join('')+(twistBonus(p.id)?`<div class="tw"><i>The studio’s own idea</i>${esc(twistBonus(p.id))}</div>`:'')||'<span class="unk">No twist answers</span>'):`<span class="unk">${twistMode()==='paperHat'&&g.phase!=='twist'?'On their paper slip':'Still in the hat'}</span>`}</dd></dl>
   ${withPoster?`<div style="padding:0 16px 16px" class="row">${p.poster?`<button class="btn small gold" data-act="showPoster" data-id="${p.id}">View poster</button>`:''}${S.caps.sample&&canAct(p)?`<button class="btn small ${p.poster?'':'gold'}" data-act="makePoster" data-id="${p.id}" ${S.ui.posterBusy===p.id?'disabled':''}>${S.ui.posterBusy===p.id?'<span class="spin-ld"></span>Designing…':(p.poster?'Remake poster':'Make my movie poster')}</button>`:''}</div>`:''}
   </div>`;
 }
@@ -2324,7 +2327,7 @@ async function h2hTick(){const g=S.game;if(!g||!g.h2h||!isHost()||S.ui.h2hBusy)r
   try{
     if(g.phase==='twist'&&!g.twists){S.ui.h2hBusy=true;
       const n=ps.length,tw={},pick={};ps.forEach((p,k)=>{const giver=ps[(k+1)%n];tw[p.id]=giver.id;const a=((S.slips[giver.id]||{}).answers||[]).map(x=>String(x||'').trim());pick[p.id]=pickTwist(a,true);});
-      await S.store.updateGame({twists:tw,twistPick:pick,twistBonus:bonusFor(ps.map(p=>p.id))});return;}
+      const bo=bonusFor(ps.map(p=>p.id),pick);await S.store.updateGame({twists:tw,twistPick:pick,twistBonus:bo});return;}
     const all=ps.every(p=>p.rd===g.phase);if(!all)return;
     if(H2H_NEXT[g.phase]){S.ui.h2hBusy=true;await S.store.updateGame({phase:H2H_NEXT[g.phase]});return;}
     if(g.phase==='prep'&&!g.h2hRes){S.ui.h2hBusy=true;await S.store.updateGame({h2hRes:h2hJudge(),phase:'results'});}
@@ -2466,13 +2469,13 @@ A.breakDone=async el=>{const i=+el.dataset.i;const t=document.getElementById('br
   if(H2H()){await markReady(S.game.phase);return;}
   await A.advance({dataset:{to:el.dataset.to,brk:'1',sure:'1'}});};
 A.plotTwist=async()=>{const sp=plist()[0];if(!sp)return;const sl=S.slips[sp.id];if(!sl||!sl.answers)return;
-  await S.store.updateGame({twists:{[sp.id]:sp.id},twistPick:{[sp.id]:pickTwist(sl.answers,true)},twistBonus:bonusFor([sp.id])});
+  const pk={[sp.id]:pickTwist(sl.answers,true)};const bo=bonusFor([sp.id],pk);await S.store.updateGame({twists:{[sp.id]:sp.id},twistPick:pk,twistBonus:bo});
   if(typeof SFX!=='undefined'&&SFX.fanfare)try{SFX.fanfare();}catch(e){}
   setTimeout(()=>A.showTwist({dataset:{id:sp.id}}),250);};
 A.submitSlip=async el=>{const id=el.dataset.id;const solo=!!(S.game&&S.game.solo);const a=(S.ui.slipDraft&&S.ui.slipDraft[id])||[];
   if(a.filter(x=>x&&x.trim()).length<C().twistQuestions.length){toast('Answer every question. Drama requires commitment.');return;}
   await S.store.setSlip(id,{answers:a.map(x=>x.trim()),at:Date.now()});S.ui.slipFor=null;delete S.ui.slipDraft[id];
-  if(solo){await S.store.updateGame({twists:{[id]:id},twistPick:{[id]:pickTwist(a.map(x=>x.trim()),true)},twistBonus:bonusFor([id])});setTimeout(()=>A.showTwist({dataset:{id}}),250);}else toast('Into the hat it goes');render();};
+  if(solo){const pk={[id]:pickTwist(a.map(x=>x.trim()),true)};const bo=bonusFor([id],pk);await S.store.updateGame({twists:{[id]:id},twistPick:pk,twistBonus:bo});setTimeout(()=>A.showTwist({dataset:{id}}),250);}else toast('Into the hat it goes');render();};
 A.drawHat=async()=>{
   const ids=plist().map(p=>p.id);const slipIds=Object.keys(S.slips).filter(id=>S.players[id]);
   if(!slipIds.length)return;
