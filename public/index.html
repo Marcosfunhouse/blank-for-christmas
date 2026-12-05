@@ -1102,7 +1102,8 @@ button.tstage{display:block;width:100%;border:0;padding:0;cursor:pointer;font:in
 .tvh-screen{position:absolute;z-index:1;left:7.6%;top:25.9%;width:64%;height:58.4%;border-radius:16.5%/19%;overflow:hidden;container-type:inline-size;background:radial-gradient(ellipse at 50% 40%,#3a1418 0%,#1c0a0d 60%,#0d0506 100%)}
 .tvh-static{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;transition:opacity .35s}
 .tvh-show{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 6%;text-shadow:0 2px 3px rgba(0,0,0,.9)}
-.tvh-pre{font:700 4.6cqw/1.2 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#ffd76a}
+.tvh-logo{display:block;width:38cqw;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8))}
+.tvh-pre{margin-top:.6cqw;font:700 4.2cqw/1.2 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#ffd76a}
 .tvh-blank{margin-top:2cqw;font-family:'Redbell','Cortesia',cursive;font-size:15cqw;line-height:1;color:#f3efe6;transition:opacity .3s,transform .3s;max-width:100%;white-space:nowrap}
 .tvh-blank.out{opacity:0;transform:translateY(-6px)}
 .tvh-xmas{font-family:'Redbell','Cortesia',cursive;font-size:14.5cqw;line-height:1.05;white-space:nowrap;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 18px rgba(201,48,42,.9)}
@@ -1411,7 +1412,7 @@ function redTV(screen,cls,label,id){
 function vHome(){
   const saved=ls('hmh_session');const kb=S.ui.kitBusy&&S.ui.kitFrom==='home';
   return `<div class="home"><h1 class="sr">Blank for Christmas: make your own holiday movie</h1>
-  ${redTV(`<canvas class="tvh-static" id="tvStatic" width="160" height="120"></canvas><div class="tvh-show"><div class="tvh-pre">Marco’s Funhouse presents</div><div class="tvh-blank" id="tvBlank">${esc(BLANK_WORDS[BLANK_I%BLANK_WORDS.length])}</div><div class="tvh-xmas">for Christmas</div><div class="tvh-sub">A made-for-TV movie made by you</div></div>`,'tvhome','A vintage TV wrapped in Christmas lights, showing: Marco’s Funhouse presents Blank for Christmas, a made-for-TV movie made by you.','tvHome')}
+  ${redTV(`<canvas class="tvh-static" id="tvStatic" width="160" height="120"></canvas><div class="tvh-show"><img class="tvh-logo" src="${FUNHOUSE_LOGO_WHITE}" alt="Marco’s Funhouse" width="640" height="290"><div class="tvh-pre">presents</div><div class="tvh-blank" id="tvBlank">${esc(BLANK_WORDS[BLANK_I%BLANK_WORDS.length])}</div><div class="tvh-xmas">for Christmas</div><div class="tvh-sub">A made-for-TV movie made by you</div></div>`,'tvhome','A vintage TV wrapped in Christmas lights, showing: Marco’s Funhouse presents Blank for Christmas, a made-for-TV movie made by you.','tvHome')}
   <p class="hsum">The made-for-TV holiday movie is in a league of its own. Now it's your turn to produce the next big hit. Grab a few friends, let fate hand you a name, a job, a crisis and a hunk, then pitch your masterpiece. The best pitch gets red-and-green-lit!<span class="hsum-tag">This is your chance to turn plot holes into a plot <i>home</i>.</span></p>
   <div class="hbtns">
     <button class="hbtn hb-pink gbox gb1" data-act="howto">${giftBow('#d8433f','#a8231f')}<b>How to play</b></button>
