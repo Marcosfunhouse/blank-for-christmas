@@ -1185,6 +1185,7 @@ body.tvi.tvi-on .tvh-show{opacity:1;animation:crtOn .55s cubic-bezier(.2,.8,.2,1
 .hof-plot p{margin:0 0 10px}
 .hof-end{text-align:right;font-weight:700;margin-top:8px}
 .hofpitch.script .hof-like-row{font-family:'Hanken Grotesk',system-ui,sans-serif}
+.svy-item{margin:0 0 14px}.svy-item .svy-a{margin-top:6px}.svy-sug{justify-content:flex-start;margin-top:4px}
 </style>
 </head>
 <body>
@@ -1549,7 +1550,7 @@ function hostBar(){
   const dis=(g.phase==='lobby'&&ps.length<1)||(g.phase==='twist'&&!g.twists&&twistMode()!=='paperHat')?'disabled':'';
   if(S.ui.judging)return `<div class="footer-bar"><div class="in"><span class="small">Take ${g.take||1}</span><span class="spacer"></span><button class="btn primary small" disabled><span class="spin-ld"></span>The studio is reading your pitch…</button></div></div>`;
   if(g.solo&&g.phase==='prep'&&!S.ui.judging)return '';
-  if(g.solo&&ROUND_KEYS.includes(g.phase)){const p0=plist()[0];const bi=ROUND_KEYS.indexOf(g.phase);if(p0&&isDone(p0,g.phase)&&bi<C().twistQuestions.length&&!breakAnswer(bi))return '';}
+  if(g.solo&&ROUND_KEYS.includes(g.phase)){const p0=plist()[0];const bi=ROUND_KEYS.indexOf(g.phase);if(p0&&isDone(p0,g.phase)&&needSurvey(bi))return '';}
   if(g.solo&&(g.phase==='pitch'||g.phase==='prep'))status='Take '+(g.take||1);
   return `<div class="footer-bar"><div class="in"><span class="small">${status}</span><span class="spacer"></span><button class="btn primary small" data-act="advance" data-to="${nxt[1]}" ${dis}>${nxt[0]} →</button></div></div>`;
 }
@@ -1655,12 +1656,11 @@ function vH2HRound(key){const g=S.game,r=ROUNDS[key],me=meP();const bi=ROUND_KEY
   if(!me)return head+`<div class="paper center">You’re watching this one. The players are on their own phones.</div>`;
   if(!isDone(me,key))return head+vPicker(key,me);
   const got=`<div class="paper center solo-done"><div class="eyebrow">You got</div><div class="reveal-title" style="margin:6px 0 10px">${esc(resultLabel(key,me))}</div><button class="btn small" data-act="showReveal" data-key="${key}" data-id="${me.id}">See it again</button></div>`;
-  const ans=bi<C().twistQuestions.length?breakAnswer(bi):'x';
-  if(!ans)return `<div class="paper svy-only">${breakInner(bi,'')}</div>`;
-  /* no survey card this round (3-question games): the pick alone makes you ready */
-  if(bi>=C().twistQuestions.length&&me.rd!==g.phase)setTimeout(()=>markReady(g.phase),0);
+  if(needSurvey(bi))return `<div class="paper svy-only">${breakInner(bi,'')}</div>`;
+  /* the survey happens once, after round 1: other rounds, the pick alone makes you ready */
+  if(bi!==0&&me.rd!==g.phase)setTimeout(()=>markReady(g.phase),0);
   return head+got+waitCard('Waiting for the others','Ready','Still rolling');}
-function soloSurvey(key){const bi=ROUND_KEYS.indexOf(key);if(bi<0||bi>=C().twistQuestions.length||breakAnswer(bi))return '';return `<div class="paper">${breakInner(bi,H2H_NEXT[key])}</div>`;}
+function soloSurvey(key){const bi=ROUND_KEYS.indexOf(key);if(bi<0||!needSurvey(bi))return '';return `<div class="paper">${breakInner(bi,H2H_NEXT[key])}</div>`;}
 function resultLabel(key,p){
   const c=C();
   if(key==='name')return fullName(p)||'';
@@ -2563,7 +2563,7 @@ A.advance=async el=>{
   const to=el.dataset.to;const g=S.game;const ps=plist();
   if(g.solo&&to==='results')return soloSubmit();
   if(ROUND_KEYS.includes(g.phase)){const left=ps.filter(p=>!isDone(p,g.phase)).length;if(left&&!el.dataset.sure){el.dataset.sure='1';el.textContent=`${left} haven't gone. Skip anyway?`;return;}}
-  if(g.solo&&ROUND_KEYS.includes(g.phase)&&!el.dataset.brk){const bi=ROUND_KEYS.indexOf(g.phase);if(bi<C().twistQuestions.length&&!breakAnswer(bi)){const b=document.getElementById('brk');if(b){b.scrollIntoView({block:'center',behavior:'smooth'});}toast('Fill out the studio’s survey card first.');return;}}
+  if(g.solo&&ROUND_KEYS.includes(g.phase)&&!el.dataset.brk){const bi=ROUND_KEYS.indexOf(g.phase);if(needSurvey(bi)){const b=document.querySelector('.svy-a');if(b){b.scrollIntoView({block:'center',behavior:'smooth'});}toast('Fill out the studio’s survey card first.');return;}}
   if(g.phase==='vote'){const left=ps.filter(p=>!S.votes[p.id]).length;if(left&&!el.dataset.sure){el.dataset.sure='1';el.textContent=`${left} haven't voted. Reveal anyway?`;return;}}
   const patch={phase:to};
   if(to==='prep')patch.prep={endsAt:null,left:g.settings.prepMin*60000};
@@ -2609,28 +2609,31 @@ A.roll=async el=>{
 A.openSlip=el=>{S.ui.slipFor=el.dataset.id;render();toPanel('[data-act="closeSlip"]');};
 A.closeSlip=()=>{S.ui.slipFor=null;render();};
 /* Solo: a "test screening survey" card after rounds 1-4 asks one twist question. The answers come back as the round 5 twist. */
+function surveyDone(){const n=C().twistQuestions.length;for(let k=0;k<n;k++)if(!breakAnswer(k))return false;return true;}
+function needSurvey(bi){return bi===0&&C().twistQuestions.length>0&&!surveyDone();}
 function breakAnswer(i){const sp=meP();const sl=sp&&S.slips[sp.id];return sl&&sl.answers&&sl.answers[i]&&String(sl.answers[i]).trim();}
-function showBreak(i,to){modal(breakInner(i,to));setTimeout(()=>{const t=document.getElementById('brk');if(t)t.focus();},80);}
-function breakInner(i,to){const q=C().twistQuestions[i];const n=C().twistQuestions.length;const inl=soloish();
-  const box=k=>`<span class="svy-box ${k<i?'done':k===i?'now':''}">${k<i?'&#10003;':k+1}</span>`;
+function showBreak(i,to){modal(breakInner(i,to));setTimeout(()=>{const t=document.getElementById('brk0');if(t)t.focus();},80);}
+function breakInner(i,to){const qs=C().twistQuestions;const n=qs.length;const inl=soloish();
+  const val=k=>{const prev=breakAnswer(k)||'';return inl?(S.ui['brk'+k]!=null?S.ui['brk'+k]:prev):((S.ui.brkDraft&&S.ui.brkDraft[k])||prev);};
+  const item=k=>`<div class="svy-item"><label class="svy-q" for="brk${k}"><span class="svy-n">Q${k+1}.</span> ${esc(qs[k])}</label>
+   <textarea class="svy-a" rows="2" id="brk${k}" ${inl?`data-k="brk${k}" data-bind="ui.brk${k}"`:''} placeholder="Be honest. The studio can take it.">${esc(val(k))}</textarea>
+   <div class="row svy-sug"><button type="button" class="sugbtn" data-act="breakSug" data-i="${k}">Stuck? Suggest one</button></div></div>`;
   return `<div class="svy" role="region" aria-label="Audience test screening survey">
    <div class="svy-hd"><div class="svy-studio">Marco’s Funhouse Studios · Audience Research</div><div class="svy-ttl">Test Screening Survey</div>
-    <div class="svy-meta"><span>Comment card</span><span class="svy-prog" aria-label="Question ${i+1} of ${n}">${Array.from({length:n},(_,k)=>box(k)).join('')}</span></div></div>
-   <p class="svy-intro">${i===0?'The studio is test-screening its next holiday movie and wants your honest opinion. Quick answers only.':i===n-1?'Last one. The studio thanks you for your service.':'One more for the studio.'}</p>
-   <label class="svy-q" for="brk"><span class="svy-n">Q${i+1}.</span> ${esc(q)}</label>
-   <textarea class="svy-a" rows="3" id="brk" ${inl?'data-k="brk" data-bind="ui.brkTxt"':''} placeholder="Be honest. The studio can take it.">${esc(inl?(S.ui.brkTxt||''):((S.ui.brkDraft&&S.ui.brkDraft[i])||''))}</textarea>
-   <div class="row svy-foot"><button type="button" class="sugbtn" data-act="breakSug" data-i="${i}">Stuck? Suggest one</button><span class="spacer"></span><button class="btn primary" data-act="breakDone" data-i="${i}" data-to="${esc(to)}">Submit card →</button></div>
+    <div class="svy-meta"><span>Comment card</span><span>${n} quick questions</span></div></div>
+   <p class="svy-intro">The studio is test-screening its next holiday movie and wants your honest opinion. Quick answers only.</p>
+   ${Array.from({length:n},(_,k)=>item(k)).join('')}
+   <div class="row svy-foot"><span class="spacer"></span><button class="btn primary" data-act="breakDone" data-to="${esc(to)}">Submit card →</button></div>
   </div>`;
 }
-A.breakSug=el=>{const i=+el.dataset.i;const t=document.getElementById('brk');if(!t)return;if(soloish())setTimeout(()=>{S.ui.brkTxt=t.value;},0);const idx=slotOf(i);
-  t.value=pickFrom(idx>=0?BANK['twist'+idx]:BANK.generic,[t.value]);};
-A.breakDone=async el=>{const i=+el.dataset.i;const t=document.getElementById('brk');const v=(t&&t.value||'').trim();
-  if(!v){toast('The studio needs an answer. Anything at all.');return;}
-  const sp=meP();if(!sp)return;const n=C().twistQuestions.length;const prev=(S.slips[sp.id]&&S.slips[sp.id].answers)||[];
-  const a=Array.from({length:n},(_,k)=>k===i?v:(prev[k]||''));
-  if(S.ui.brkDraft)delete S.ui.brkDraft[i];
-  await S.store.setSlip(sp.id,{answers:a,at:Date.now()});closeModal();
-  S.ui.brkTxt='';
+A.breakSug=el=>{const i=+el.dataset.i;const t=document.getElementById('brk'+i);if(!t)return;const idx=slotOf(i);
+  t.value=pickFrom(idx>=0?BANK['twist'+idx]:BANK.generic,[t.value]);if(soloish())S.ui['brk'+i]=t.value;};
+A.breakDone=async el=>{const n=C().twistQuestions.length;const a=[];
+  for(let k=0;k<n;k++){const t=document.getElementById('brk'+k);const v=(t&&t.value||'').trim();
+    if(!v){toast('The studio needs an answer to every question. Anything at all.');if(t){t.focus();t.scrollIntoView({block:'center',behavior:'smooth'});}return;}a.push(v);}
+  const sp=meP();if(!sp)return;
+  S.ui.brkDraft={};await S.store.setSlip(sp.id,{answers:a,at:Date.now()});closeModal();
+  for(let k=0;k<n;k++)delete S.ui['brk'+k];
   if(H2H()){await markReady(S.game.phase);return;}
   await A.advance({dataset:{to:el.dataset.to,brk:'1',sure:'1'}});};
 A.plotTwist=async()=>{const sp=plist()[0];if(!sp)return;const sl=S.slips[sp.id];if(!sl||!sl.answers)return;
