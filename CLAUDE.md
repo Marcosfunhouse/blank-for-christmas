@@ -11,6 +11,7 @@
   or on the web) and `AI_ENABLED="false"` in wrangler.toml. Don't add AI-powered features back unless he asks.
 - Hall of Fame: `HallOfFame` Durable Object (SQLite, one instance). /api/hof (public, approved only), /api/hof/submit,
   /api/hof/admin (x-admin-password header vs ADMIN_PASSWORD secret). Client views `hof` (/hall-of-fame) and `admin` (/admin), web only.
+  Likes: POST /api/hof/like {id,un} -> subs.likes (approved only; per-IP-day cap, IP hashed, not stored). Client remembers likes in localStorage hof_likes; /hall-of-fame sorts Newest (featured first) or Most liked.
   Suggestions: POST /api/notes -> `notes` table in the same DO; read on /admin under the Notes tab.
   Stats: POST /api/track {e,m} (allowlisted events/modes, daily totals only, no cookies or IPs stored) -> `stats` table; /admin Stats tab.
 - Pushing to `main` deploys automatically via Cloudflare Workers Builds. Don't push big changes

@@ -1166,6 +1166,17 @@ body.tvi.tvi-on .tvh-show{opacity:1;animation:crtOn .55s cubic-bezier(.2,.8,.2,1
 @keyframes airCrawl{to{transform:translateX(calc(-100% - 120cqw))}}
 @keyframes airIn{from{opacity:0;transform:scale(.9);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.air-crawl span{animation:none;left:2cqw}.air .tvh-show,.air-bug i{animation:none}}
+.hof-like-row{display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.15)}
+.hof-like{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:99px;border:2px solid #c9302a;background:#fff;color:#a3162f;font:700 15px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .2s}
+.hof-like svg{width:20px;height:20px;fill:none;stroke:#c9302a;stroke-width:2.2}
+.hof-like b{min-width:1.2em;padding:2px 8px;border-radius:99px;background:rgba(201,48,42,.12);font-size:13px}
+.hof-like.on{background:#c9302a;color:#fff}.hof-like.on svg{fill:#fff;stroke:#fff}.hof-like.on b{background:rgba(255,255,255,.25)}
+.hof-like:active{transform:scale(.94)}.hof-like.on svg{animation:likePop .35s ease}
+@keyframes likePop{40%{transform:scale(1.35)}}
+.hof-sort{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 14px;font:600 14px 'Hanken Grotesk',system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hof-sort button{min-height:40px;padding:8px 16px;border-radius:99px;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);color:#fff;font:700 14px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer}
+.hof-sort button.on{background:#f3cf6e;border-color:#f3cf6e;color:#3a2410;text-shadow:none}
+@media (prefers-reduced-motion:reduce){.hof-like.on svg{animation:none}}
 </style>
 </head>
 <body>
@@ -3312,7 +3323,18 @@ function hofPitchHTML(x,admin){
   <div class="hof-by">Pitched by ${esc(x.credit||'Anonymous')}${x.city?`, ${esc(x.city)}`:''}</div>
   ${(x.who||x.career||x.motive||x.hunk)?`<div class="ingredients"><dl>${row('Starring',esc(x.who))}${row('Holiday calling',esc(x.career))}${row('Coming home because',esc(x.motive))}${row('Falling for',x.hunk?esc(x.hunk)+(x.flag?` <span class="ing-flag">(red flag: ${esc(x.flag)})</span>`:''):'')}</dl>
   ${tw.length?`<div class="ing-tw"><div class="ing-h">The twist</div><ul>${tw.map(t=>`<li><span class="ing-q">${esc(t.q)}</span> ${esc(t.a)}</li>`).join('')}</ul></div>`:''}</div>`:''}
-  <div class="pb-plot sample-plot">${nl2p(x.plot)}</div>${admin||''}</article>`;}
+  <div class="pb-plot sample-plot">${nl2p(x.plot)}</div>${admin?`<div class="small muted" style="margin-top:6px">${x.likes||0} like${x.likes===1?'':'s'}</div>`+admin:hofLikeBtn(x)}</article>`;}
+/* Likes: one per pitch per browser (remembered locally); the server only keeps the count. */
+function hofLiked(){try{return JSON.parse(localStorage.getItem('hof_likes')||'{}');}catch(e){return S.ui.hofLiked||(S.ui.hofLiked={});}}
+function hofLikeBtn(x){const on=!!hofLiked()[x.id];const n=x.likes||0;
+  return `<div class="hof-like-row"><button class="hof-like ${on?'on':''}" data-act="hofLike" data-id="${esc(x.id)}" aria-pressed="${on}" aria-label="${on?'Unlike':'Like'} ${esc(x.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.6h2c.7-1.4 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span>${on?'Loved it':'Love it'}</span><b>${n}</b></button></div>`;}
+A.hofLike=async el=>{const id=el.dataset.id;const st=S.ui.hof;if(!st||!st.list)return;const x=st.list.find(p=>p.id===id);if(!x)return;
+  const liked=hofLiked();const un=!!liked[id];
+  if(un)delete liked[id];else liked[id]=1;try{localStorage.setItem('hof_likes',JSON.stringify(liked));}catch(e){S.ui.hofLiked=liked;}
+  x.likes=Math.max(0,(x.likes||0)+(un?-1:1));render();if(!un){try{SFX.snap();}catch(e){}}
+  try{const r=await fetch('/api/hof/like',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,un})});if(r.ok){const j=await r.json();if(typeof j.likes==='number'){x.likes=j.likes;render();}}}catch(e){}};
+A.hofSort=el=>{S.ui.hofSort=el.dataset.s;render();};
+function hofSorted(list){const l=list.slice();if((S.ui.hofSort||'new')==='top')l.sort((a,b)=>(b.likes||0)-(a.likes||0)||b.created-a.created);else l.sort((a,b)=>(b.featured?1:0)-(a.featured?1:0)||b.created-a.created);return l;}
 function loadHof(){if(S.ui.hofLoading)return;S.ui.hofLoading=true;
   fetch('/api/hof',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{S.ui.hof={list:j.list||[]};}).catch(()=>{S.ui.hof={error:true,list:[]};}).finally(()=>{S.ui.hofLoading=false;if(S.view==='hof')render();});}
 A.hofView=()=>{closeModal();S.view='hof';S.ui.hof=null;render();window.scrollTo(0,0);};
@@ -3347,10 +3369,11 @@ function vHof(){
   const body=!st?`<div class="paper center"><span class="spin-ld"></span> Rolling the film…</div>`
    :st.error?`<div class="paper center"><p>The projector jammed. Try again in a minute.</p><button class="btn" data-act="hofView">Try again</button></div>`
    :!st.list.length?`<div class="paper center"><h3>No inductees yet</h3><p>Be the first. Play a game, write a pitch, and send it in from the results screen.</p><button class="btn primary" data-act="quickMenu">Play now</button></div>`
-   :st.list.map(x=>hofPitchHTML(x)).join('');
+   :hofSorted(st.list).map(x=>hofPitchHTML(x)).join('');
+  const sorter=st&&st.list&&st.list.length>1?`<div class="hof-sort" role="group" aria-label="Sort pitches"><span>Sort by</span>${[['new','Newest'],['top','Most liked']].map(([k,l])=>`<button class="${(S.ui.hofSort||'new')===k?'on':''}" data-act="hofSort" data-s="${k}" aria-pressed="${(S.ui.hofSort||'new')===k}">${l}</button>`).join('')}</div>`:'';
   return `<div class="on-dark" style="padding-top:10px">${backBtn('home')}</div>
   <div class="round-head"><div class="eyebrow">Marco's Funhouse presents</div><h2>Deck the Hall of Fame</h2><p>The finest holiday movies never made. Pitched at real parties, approved by the studio.</p></div>
-  ${body}${st&&st.list.length?`<div class="row tctl" style="justify-content:center;margin:18px 0"><button class="btn gold" data-act="quickMenu">Make your own</button></div>`:''}`;}
+  ${sorter}${body}${st&&st.list.length?`<div class="row tctl" style="justify-content:center;margin:18px 0"><button class="btn gold" data-act="quickMenu">Make your own</button></div>`:''}`;}
 
 /* admin: review queue. Password lives only in this browser tab. */
 function adminPw(){try{return sessionStorage.getItem('hof_pw')||'';}catch(e){return S.ui.adminPw||'';}}

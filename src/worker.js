@@ -5,6 +5,7 @@
 //   /api/config           GET: is AI switched on?
 //   /api/hof              GET: approved Hall of Fame pitches (public)
 //   /api/hof/submit       POST: send a pitch in for review
+//   /api/hof/like         POST {id, un}: like (or unlike) an approved pitch
 //   /api/hof/admin        GET/POST: review queue (needs ADMIN_PASSWORD)
 //   /api/notes            POST: a suggestion for the studio (read on the admin page)
 //   /api/track            POST: anonymous activity counter (visits, games started/finished). No cookies, no IPs stored.
@@ -104,6 +105,14 @@ async function adminOk(req, env) {
 async function hof(req, env, ctx, p) {
   if (!env.HOF) return json({ error: 'off' }, 503);
   if (p === '/api/hof' && req.method === 'GET') return hofStub(env).fetch('https://do/public');
+
+  if (p === '/api/hof/like' && req.method === 'POST') {
+    let b; try { b = await req.json(); } catch { return json({ error: 'bad_request' }, 400); }
+    const id = clip(b.id, 20); if (!id) return json({ error: 'bad_request' }, 400);
+    const ip = req.headers.get('cf-connecting-ip') || 'local';
+    if (!(await counter(env, 'hoflike:' + (await sha(ip + ':' + today())), 200))) return json({ error: 'limit' }, 429);
+    return hofStub(env).fetch('https://do/like', { method: 'POST', body: JSON.stringify({ id, un: !!b.un }) });
+  }
 
   if (p === '/api/hof/submit' && req.method === 'POST') {
     let b; try { b = await req.json(); } catch { return json({ error: 'bad_request' }, 400); }
@@ -214,14 +223,21 @@ export class HallOfFame {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS notes(id TEXT PRIMARY KEY, created INTEGER, text TEXT, email TEXT, mode TEXT)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS stats(day TEXT, ev TEXT, n INTEGER, PRIMARY KEY(day, ev))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS subs(id TEXT PRIMARY KEY, created INTEGER, status TEXT, featured INTEGER DEFAULT 0, data TEXT, email TEXT, newsletter INTEGER DEFAULT 0)`);
+    try { this.sql.exec(`ALTER TABLE subs ADD COLUMN likes INTEGER DEFAULT 0`); } catch (e) { /* already there */ }
   }
   rows(q, ...a) { return [...this.sql.exec(q, ...a)]; }
-  pub(r) { return { id: r.id, created: r.created, featured: !!r.featured, ...JSON.parse(r.data) }; }
+  pub(r) { return { id: r.id, created: r.created, featured: !!r.featured, likes: r.likes || 0, ...JSON.parse(r.data) }; }
   async fetch(req) {
     const url = new URL(req.url);
     if (url.pathname === '/public') {
       const list = this.rows(`SELECT * FROM subs WHERE status='approved' ORDER BY featured DESC, created DESC LIMIT 300`).map(r => this.pub(r));
       return json({ list });
+    }
+    if (url.pathname === '/like' && req.method === 'POST') {
+      const b = await req.json();
+      this.sql.exec(b.un ? `UPDATE subs SET likes=MAX(0,COALESCE(likes,0)-1) WHERE id=? AND status='approved'` : `UPDATE subs SET likes=COALESCE(likes,0)+1 WHERE id=? AND status='approved'`, b.id);
+      const r = this.rows(`SELECT likes FROM subs WHERE id=? AND status='approved'`, b.id)[0];
+      return r ? json({ likes: r.likes || 0 }) : json({ error: 'not_found' }, 404);
     }
     if (url.pathname === '/submit') {
       const pending = this.rows(`SELECT COUNT(*) AS n FROM subs WHERE status='pending'`)[0].n;
