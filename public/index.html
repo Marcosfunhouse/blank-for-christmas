@@ -1177,6 +1177,7 @@ body.tvi.tvi-on .tvh-show{opacity:1;animation:crtOn .55s cubic-bezier(.2,.8,.2,1
 .hof-sort button{min-height:40px;padding:8px 16px;border-radius:99px;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);color:#fff;font:700 14px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer}
 .hof-sort button.on{background:#f3cf6e;border-color:#f3cf6e;color:#3a2410;text-shadow:none}
 @media (prefers-reduced-motion:reduce){.hof-like.on svg{animation:none}}
+.hofhead{margin-bottom:14px}.hofhead .tvh-xmas{font-size:9.5cqw}.hofhead .tvh-blank{font-size:12.5cqw;margin-top:0}
 </style>
 </head>
 <body>
@@ -3372,7 +3373,7 @@ function vHof(){
    :hofSorted(st.list).map(x=>hofPitchHTML(x)).join('');
   const sorter=st&&st.list&&st.list.length>1?`<div class="hof-sort" role="group" aria-label="Sort pitches"><span>Sort by</span>${[['new','Newest'],['top','Most liked']].map(([k,l])=>`<button class="${(S.ui.hofSort||'new')===k?'on':''}" data-act="hofSort" data-s="${k}" aria-pressed="${(S.ui.hofSort||'new')===k}">${l}</button>`).join('')}</div>`:'';
   return `<div class="on-dark" style="padding-top:10px">${backBtn('home')}</div>
-  <div class="round-head"><div class="eyebrow">Marco's Funhouse presents</div><h2>Deck the Hall of Fame</h2><p>The finest holiday movies never made. Pitched at real parties, approved by the studio.</p></div>
+  ${redTV(`<div class="tvh-show"><img class="tvh-logo" src="${FUNHOUSE_LOGO_WHITE}" alt="Marco’s Funhouse" width="640" height="290"><div class="tvh-pre">presents</div><div class="tvh-xmas">Deck the</div><div class="tvh-blank">Hall of Fame</div><div class="tvh-sub">The finest holiday movies never made</div></div>`,'hofhead','Marco’s Funhouse presents Deck the Hall of Fame: the finest holiday movies never made.')}
   ${sorter}${body}${st&&st.list.length?`<div class="row tctl" style="justify-content:center;margin:18px 0"><button class="btn gold" data-act="quickMenu">Make your own</button></div>`:''}`;}
 
 /* admin: review queue. Password lives only in this browser tab. */
