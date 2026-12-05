@@ -1178,6 +1178,13 @@ body.tvi.tvi-on .tvh-show{opacity:1;animation:crtOn .55s cubic-bezier(.2,.8,.2,1
 .hof-sort button.on{background:#f3cf6e;border-color:#f3cf6e;color:#3a2410;text-shadow:none}
 @media (prefers-reduced-motion:reduce){.hof-like.on svg{animation:none}}
 .hofhead{margin-bottom:14px}.hofhead .tvh-xmas{font-size:9.5cqw}.hofhead .tvh-blank{font-size:12.5cqw;margin-top:0}
+.hofpitch.script{margin-top:18px}
+.hofpitch.script .sc-ttl{text-transform:uppercase}
+.hof-tag{text-align:center;font-style:italic;margin:6px 0 0}.hofpitch .sc-by{margin-top:14px}
+.hofpitch.script .ingredients{font-family:'Courier Prime','Courier New',monospace;background:transparent;border:1px dashed #cfc5b2;margin:14px 0}
+.hof-plot p{margin:0 0 10px}
+.hof-end{text-align:right;font-weight:700;margin-top:8px}
+.hofpitch.script .hof-like-row{font-family:'Hanken Grotesk',system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -3319,12 +3326,12 @@ A.hofSend=async el=>{const pid=el.dataset.id,p=S.players[pid];if(!p||el.disabled
 function hofPitchHTML(x,admin){
   const row=(k,v)=>v?`<div class="ing-row"><dt>${k}</dt><dd>${v}</dd></div>`:'';
   const tw=(x.twist||[]).filter(t=>t.a);
-  return `<article class="paper hofpitch ${x.featured?'feat':''}">${x.featured?`<div class="hof-ribbon">Marco's pick</div>`:''}
-  <div class="pitchblock big" style="padding:0 0 8px;border:0;background:none"><div class="pb-title">${esc(x.title)}</div>${x.tagline?`<div class="pb-tag">${esc(x.tagline)}</div>`:''}</div>
-  <div class="hof-by">Pitched by ${esc(x.credit||'Anonymous')}${x.city?`, ${esc(x.city)}`:''}</div>
+  return `<article class="paper script hofpitch ${x.featured?'feat':''}"><span class="sc-brad t" aria-hidden="true"></span><span class="sc-brad b" aria-hidden="true"></span>${x.featured?`<div class="hof-ribbon">Marco's pick</div>`:''}
+  <div class="sc-ttl">${esc(x.title)}</div>${x.tagline?`<div class="hof-tag">${esc(x.tagline)}</div>`:''}
+  <div class="sc-by">written by<br>${esc(x.credit||'Anonymous')}${x.city?`<br>${esc(x.city)}`:''}</div>
   ${(x.who||x.career||x.motive||x.hunk)?`<div class="ingredients"><dl>${row('Starring',esc(x.who))}${row('Holiday calling',esc(x.career))}${row('Coming home because',esc(x.motive))}${row('Falling for',x.hunk?esc(x.hunk)+(x.flag?` <span class="ing-flag">(red flag: ${esc(x.flag)})</span>`:''):'')}</dl>
   ${tw.length?`<div class="ing-tw"><div class="ing-h">The twist</div><ul>${tw.map(t=>`<li><span class="ing-q">${esc(t.q)}</span> ${esc(t.a)}</li>`).join('')}</ul></div>`:''}</div>`:''}
-  <div class="pb-plot sample-plot">${nl2p(x.plot)}</div>${admin?`<div class="small muted" style="margin-top:6px">${x.likes||0} like${x.likes===1?'':'s'}</div>`+admin:hofLikeBtn(x)}</article>`;}
+  <div class="sc-fade">FADE IN:</div><div class="hof-plot">${nl2p(x.plot)}</div><div class="hof-end">FADE OUT.</div>${admin?`<div class="small muted" style="margin-top:6px">${x.likes||0} like${x.likes===1?'':'s'}</div>`+admin:hofLikeBtn(x)}</article>`;}
 /* Likes: one per pitch per browser (remembered locally); the server only keeps the count. */
 function hofLiked(){try{return JSON.parse(localStorage.getItem('hof_likes')||'{}');}catch(e){return S.ui.hofLiked||(S.ui.hofLiked={});}}
 function hofLikeBtn(x){const on=!!hofLiked()[x.id];const n=x.likes||0;
