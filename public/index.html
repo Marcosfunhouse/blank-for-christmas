@@ -1186,6 +1186,7 @@ body.tvi.tvi-on .tvh-show{opacity:1;animation:crtOn .55s cubic-bezier(.2,.8,.2,1
 .hof-end{text-align:right;font-weight:700;margin-top:8px}
 .hofpitch.script .hof-like-row{font-family:'Hanken Grotesk',system-ui,sans-serif}
 .svy-item{margin:0 0 14px}.svy-item .svy-a{margin-top:6px}.svy-sug{justify-content:flex-start;margin-top:4px}
+.cr-mc{display:block;font-size:.62em;opacity:.85;margin:-2px 0 4px}
 </style>
 </head>
 <body>
@@ -1580,20 +1581,18 @@ const CREDITS=[
  {k:'Her name?',t:'Sounds like a scented candle.'},
  {k:'Her life?',t:'In shambles.'},
  {k:'The answer?',t:'A chaotic trip home.'},
- {t:'Oh, and a man bursting at the seams in flannel.'},
+ {t:'A man bursting at the seams in flannel.'},
  {t:'And red and green decorations.'},
  {h:'<span class="cr-big">ONLY</span><span class="glow-r">red</span> and <span class="glow-g">green</span> decorations.'},
- {k:'She has ninety minutes',s:'(minus commercials)',t:'to save Christmas.'},
- {t:'And she needs. Your. Help.'},
- {k:'Tonight',t:'you get to save Christmas!'},
- {t:'Fate hands you plot holes.'},
- {h:'You turn them into a plot <i class="cr-home">home</i>.'},
- {t:'Tell her story.',s:'Make her fall in love.'},
- {h:'And repeat the same useless details over and over again to get <span class="glow-g">green-lit</span>.'},
- {t:'And create your own made-for-TV, made-by-you story!'},
+ {k:'Ninety minutes',h:'<span class="cr-mc">(minus commercials)</span>to save Christmas.',s:'And she needs. Your. Help.'},
+ {k:'Tonight',t:'you write her story.'},
+ {t:'Fate deals a name, a job, a crisis and a hunk.'},
+ {h:'And you turn plot holes into a plot <i class="cr-home">home</i>.'},
+ {h:'Pitch it, and pray it gets <span class="glow-g">green-lit</span>.'},
  {prod:true},
  {title:true}
 ];
+const CREDIT_PHOTO=[0,1,2,3,4,5,6,11,9,10,12];
 const CREDIT_SHOTS=[['270%','12% 55%'],['300%','72% 16%'],['125%','50% 78%'],['250%','8% 94%'],['280%','62% 86%'],['230%','42% 34%'],['230%','42% 100%'],['330%','90% 27%'],['270%','86% 74%'],['260%','30% 60%'],['240%','70% 50%'],['280%','20% 20%'],['250%','55% 65%'],['220%','80% 40%'],['170%','58% 48%'],['115%','50% 42%']];
 function creditFrame(i){const f=CREDITS[i];
   if(f.prod)return `<div class="cr cr-prod"><div class="cr-k">A</div><img src="${FUNHOUSE_LOGO_WHITE}" alt="Marco's Funhouse" width="640" height="290"><div class="cr-k">Production</div></div>`;
@@ -1603,7 +1602,7 @@ function tvHTML(){const i=Math.min(S.ui.tvFrame||0,CREDITS.length-1),last=i===CR
   return `<div class="tvset" role="region" aria-label="Opening credits">
    <div class="tv-ant" aria-hidden="true"><i></i><i></i></div>
    <div class="tv-cab"><div class="tv-bezel"><button class="tv-screen" data-act="tvTap" aria-label="${last?"Let's meet our leading lady":'Next credit'}">
-     <div class="tv-bg" style="${i<13?`background-image:var(--cr${i});background-size:cover;background-position:center`:`background-size:${CREDIT_SHOTS[i][0]};background-position:${CREDIT_SHOTS[i][1]}`}"></div><div class="tv-shade ${CREDITS[i].prod?'deep':''}"></div><div class="tv-frame" id="tvFrame">${creditFrame(i)}</div><div class="tv-static" aria-hidden="true"></div><div class="tv-lines" aria-hidden="true"></div><div class="tv-glare" aria-hidden="true"></div>
+     <div class="tv-bg" style="${i<CREDIT_PHOTO.length?`background-image:var(--cr${CREDIT_PHOTO[i]});background-size:cover;background-position:center`:`background-size:${CREDIT_SHOTS[i][0]};background-position:${CREDIT_SHOTS[i][1]}`}"></div><div class="tv-shade ${CREDITS[i].prod?'deep':''}"></div><div class="tv-frame" id="tvFrame">${creditFrame(i)}</div><div class="tv-static" aria-hidden="true"></div><div class="tv-lines" aria-hidden="true"></div><div class="tv-glare" aria-hidden="true"></div>
    </button></div>
    <div class="tv-panel"><span class="tv-brand" aria-hidden="true">FUNHOUSE</span><button class="tv-fwd ${i===0?'hint':''}" data-act="tvTap" aria-label="${last?"Forward: meet our leading lady":'Forward to the next credit'}"><span class="tv-fwd-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 6-7 6zM12 6l7 6-7 6z" fill="currentColor"/></svg></span><span class="tv-lbl">FWD</span></button><button class="tv-back" data-act="tvBack" ${i===0?'disabled':''} aria-label="Previous credit"><span class="tv-push"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tv-lbl">BACK</span></button><span class="tv-ch" aria-hidden="true">CH 3</span></div></div>
    <div class="tv-foot"><div class="tv-dots">${CREDITS.map((_,k)=>`<i class="${k===i?'on':k<i?'seen':''}"></i>`).join('')}</div>
