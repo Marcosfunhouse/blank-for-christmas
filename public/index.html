@@ -426,6 +426,12 @@ body[data-wrap="photo"] #flakes{display:block}
 .cr-t{font-family:'Hanken Grotesk',system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;font-size:clamp(18px,5vw,25px);line-height:1.2;text-wrap:balance}
 .cr-s{font:500 clamp(14px,3.9vw,17px)/1.4 'Hanken Grotesk',system-ui,sans-serif;margin-top:10px;color:#fff;text-wrap:balance}
 .cr-k+.cr-s{margin:-4px 0 10px}
+.cr-big{display:block;font-size:1.9em;letter-spacing:.08em;line-height:1.05;margin-bottom:4px;color:#fff;text-shadow:-3px 0 12px rgba(255,60,50,.95),3px 0 12px rgba(40,230,120,.95),0 2px 2px #000}
+.glow-r{color:#ff6b62;text-shadow:0 0 8px rgba(255,60,50,.95),0 0 22px rgba(255,40,30,.8),0 1px 2px #000;animation:crGlow 1.6s ease-in-out infinite alternate}
+.glow-g{color:#5ff29a;text-shadow:0 0 8px rgba(40,230,120,.95),0 0 22px rgba(30,210,100,.8),0 1px 2px #000;animation:crGlow 1.6s .8s ease-in-out infinite alternate}
+@keyframes crGlow{from{filter:brightness(.85)}to{filter:brightness(1.35)}}
+.cr-home{font-family:'Redbell','Cortesia',cursive;font-style:normal;font-size:1.35em;color:#ffd76a}
+@media (prefers-reduced-motion:reduce){.glow-r,.glow-g{animation:none}}
 .cr-prod img{display:block;width:62%;max-width:240px;height:auto;margin:4px auto 10px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.8))}
 .cr-prod .cr-k:last-child{margin:0}
 .cr-title .cr-blank{font-family:'Redbell','Cortesia',cursive;font-size:clamp(26px,8vw,40px);color:#f3efe6;line-height:1}
@@ -1534,23 +1540,28 @@ function vLobby(){
 
 /* ------------------------------------------------------------------ solo opening credits (TV) */
 const CREDITS=[
- {k:'Every December',t:'the same woman steps off the same train into the same snow-globe town.'},
- {t:'She is a big shot in the city.',s:'She has forgotten what Christmas means.'},
- {k:'Within ninety minutes',s:'(minus commercials)',t:'she will fall in love with a man in flannel.'},
- {t:'She arrives with a name that sounds like a scented candle,',s:'and a job that makes no sense in a town of 400.'},
- {k:'Something drags her home',t:'A will. A failing family bakery. A fiancé who does not technically exist.'},
- {t:'She collides with a handsome stranger,',s:'usually while carrying too much gingerbread.'},
- {k:'And just as the snow begins to fall',t:'a twist threatens to ruin everything.'},
- {k:'Tonight',t:'you tell her story.',s:'Fate hands you the pieces, one cheesy chapter at a time. Then you pitch it to the network.'},
- {t:'The cocoa is hot. The snow is fake.',s:"Let's make a terrible movie."},
+ {k:'Her name?',t:'A scented candle.'},
+ {k:'Her life?',t:'Unraveling at the seams.'},
+ {k:'The answer?',t:'A chaotic trip home.'},
+ {t:'Oh, and a man bursting at the seams in flannel.'},
+ {t:'And red and green decorations.'},
+ {h:'<span class="cr-big">ONLY</span><span class="glow-r">red</span> and <span class="glow-g">green</span> decorations.'},
+ {k:'She has ninety minutes',s:'(minus commercials)',t:'to save Christmas.'},
+ {t:'And she needs. Your. Help.'},
+ {k:'Tonight',t:'you get to save Christmas!'},
+ {t:'Fate hands you plot holes.'},
+ {h:'You turn them into a plot <i class="cr-home">home</i>.'},
+ {t:'Tell her story.',s:'Make her fall in love.'},
+ {h:'And repeat the same useless details over and over again to get <span class="glow-g">green-lit</span>.'},
+ {t:'And create your own made-for-TV, made-by-you story!'},
  {prod:true},
  {title:true}
 ];
-const CREDIT_SHOTS=[['125%','50% 78%'],['270%','12% 55%'],['300%','72% 16%'],['250%','8% 94%'],['280%','62% 86%'],['230%','42% 100%'],['230%','42% 34%'],['330%','90% 27%'],['270%','86% 74%'],['170%','58% 48%'],['115%','50% 42%']];
+const CREDIT_SHOTS=[['270%','12% 55%'],['300%','72% 16%'],['125%','50% 78%'],['250%','8% 94%'],['280%','62% 86%'],['230%','42% 34%'],['230%','42% 100%'],['330%','90% 27%'],['270%','86% 74%'],['260%','30% 60%'],['240%','70% 50%'],['280%','20% 20%'],['250%','55% 65%'],['220%','80% 40%'],['170%','58% 48%'],['115%','50% 42%']];
 function creditFrame(i){const f=CREDITS[i];
   if(f.prod)return `<div class="cr cr-prod"><div class="cr-k">A</div><img src="${FUNHOUSE_LOGO_WHITE}" alt="Marco's Funhouse" width="640" height="290"><div class="cr-k">Production</div></div>`;
   if(f.title)return `<div class="cr cr-title"><div class="cr-blank">Blank</div><div class="cr-xmas">for Christmas</div></div>`;
-  return `<div class="cr">${f.k?`<div class="cr-k">${esc(f.k)}</div>`:''}${f.t?`<div class="cr-t">${esc(f.t)}</div>`:''}${f.s?`<div class="cr-s">${esc(f.s)}</div>`:''}</div>`;}
+  return `<div class="cr">${f.k?`<div class="cr-k">${esc(f.k)}</div>`:''}${f.t?`<div class="cr-t">${esc(f.t)}</div>`:''}${f.h?`<div class="cr-t">${f.h}</div>`:''}${f.s?`<div class="cr-s">${esc(f.s)}</div>`:''}</div>`;}
 function tvHTML(){const i=Math.min(S.ui.tvFrame||0,CREDITS.length-1),last=i===CREDITS.length-1;
   return `<div class="tvset" role="region" aria-label="Opening credits">
    <div class="tv-ant" aria-hidden="true"><i></i><i></i></div>
