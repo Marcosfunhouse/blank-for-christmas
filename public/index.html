@@ -3329,7 +3329,7 @@ function hofPitchHTML(x,admin){
   return `<article class="paper script hofpitch ${x.featured?'feat':''}"><span class="sc-brad t" aria-hidden="true"></span><span class="sc-brad b" aria-hidden="true"></span>${x.featured?`<div class="hof-ribbon">Marco's pick</div>`:''}
   <div class="sc-ttl">${esc(x.title)}</div>${x.tagline?`<div class="hof-tag">${esc(x.tagline)}</div>`:''}
   <div class="sc-by">written by<br>${esc(x.credit||'Anonymous')}${x.city?`<br>${esc(x.city)}`:''}</div>
-  ${(x.who||x.career||x.motive||x.hunk)?`<div class="ingredients"><dl>${row('Starring',esc(x.who))}${row('Holiday calling',esc(x.career))}${row('Coming home because',esc(x.motive))}${row('Falling for',x.hunk?esc(x.hunk)+(x.flag?` <span class="ing-flag">(red flag: ${esc(x.flag)})</span>`:''):'')}</dl>
+  ${admin&&(x.who||x.career||x.motive||x.hunk)?`<div class="ingredients"><dl>${row('Starring',esc(x.who))}${row('Holiday calling',esc(x.career))}${row('Coming home because',esc(x.motive))}${row('Falling for',x.hunk?esc(x.hunk)+(x.flag?` <span class="ing-flag">(red flag: ${esc(x.flag)})</span>`:''):'')}</dl>
   ${tw.length?`<div class="ing-tw"><div class="ing-h">The twist</div><ul>${tw.map(t=>`<li><span class="ing-q">${esc(t.q)}</span> ${esc(t.a)}</li>`).join('')}</ul></div>`:''}</div>`:''}
   <div class="sc-fade">FADE IN:</div><div class="hof-plot">${nl2p(x.plot)}</div><div class="hof-end">FADE OUT.</div>${admin?`<div class="small muted" style="margin-top:6px">${x.likes||0} like${x.likes===1?'':'s'}</div>`+admin:hofLikeBtn(x)}</article>`;}
 /* Likes: one per pitch per browser (remembered locally); the server only keeps the count. */
