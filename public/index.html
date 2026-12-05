@@ -1379,9 +1379,9 @@ function vHome(){
   <p class="hsum">The made-for-TV holiday movie is in a league of its own. Now it's your turn to produce the next big hit. Grab a few friends, let fate hand you a name, a job, a crisis and a hunk, then pitch your masterpiece. The best pitch gets red-and-green-lit!<span class="hsum-tag">This is your chance to turn plot holes into a plot <i>home</i>.</span></p>
   <div class="hbtns">
     <button class="hbtn hb-pink gbox gb1" data-act="howto">${giftBow('#d8433f','#a8231f')}<b>How to play</b></button>
-    <button class="hbtn hb-green gbox gb2" data-act="quickMenu">${giftBow('#2e9a4f','#1d6b35')}<b>Quick play</b><span>Pick how many of you and go</span></button>
-    <button class="hbtn hb-yellow gbox gb3" data-act="go" data-to="join">${giftBow('#e6c047','#b08a1c')}<b>Join a game</b><span>Got a code? Hop in on your phone</span></button>
-    <button class="hbtn hb-blue gbox gb4" data-act="goSetup">${giftBow('#2b6f9e','#1b4c6e')}<b>Make it your own!</b><span>Swap in your own names, jobs and inside jokes</span></button>
+    <button class="hbtn hb-green gbox gb2" data-act="quickMenu">${giftBow('#2e9a4f','#1d6b35')}<b>Start a story</b><span>Pick how many of you and go</span></button>
+    <button class="hbtn hb-yellow gbox gb3" data-act="go" data-to="join">${giftBow('#e6c047','#b08a1c')}<b>Join a story</b><span>Got a code? Hop in on your phone</span></button>
+    <button class="hbtn hb-blue gbox gb4" data-act="goSetup">${giftBow('#2b6f9e','#1b4c6e')}<b>Make it your own</b><span>Swap in your own names, jobs and inside jokes</span></button>
   </div>
   <section class="hpeek"><h2 class="hp-h">Previously on Blank for Christmas</h2>
    <button class="hbtn hb-pink hp-btn gbox gb5" data-act="sample">${giftBow('#d8433f','#a8231f')}<b>Show me a sample pitch!</b></button></section>
@@ -1487,7 +1487,7 @@ function vLobby(){
    <table class="cs-tab"><thead><tr><th>#</th><th>CAST</th><th>ROLE</th><th>STATUS</th><th></th></tr></thead><tbody>${rows}${(host||!me)&&!(h2h&&ps.length>=3)?open:''}</tbody></table>
    ${(h2h?needMe:(host||!me))?`<div class="cs-add"><input class="t" data-k="addname" data-bind="ui.addName" placeholder="${host&&!h2h?'Type a player’s name':'Your name'}" value="${esc(S.ui.addName||'')}" aria-label="${host&&!h2h?'Player name':'Your name'}"><button class="btn primary small" data-act="addPlayer">Add</button></div>`:''}
    ${!host&&me?`<p class="cs-wait">You're on the call sheet. Waiting for the director to start.</p>`:''}
-   ${S.store.online?`<div class="cs-code"><div>JOIN CODE<small>${S.web?`${esc(location.host)} &rarr; Join a game`:'This page &rarr; Join a game'}</small></div><span>${esc(g.code)}</span></div>
+   ${S.store.online?`<div class="cs-code"><div>JOIN CODE<small>${S.web?`${esc(location.host)} &rarr; Join a story`:'This page &rarr; Join a story'}</small></div><span>${esc(g.code)}</span></div>
    <p class="cs-note">${h2h?'Head to Head needs everyone on their own phone, so the twists stay secret. Two or three players.':S.web?'No accounts needed. No phone? Add them above and they play on this device.':'Friends need to be signed in to Claude and invited to this page as Editors. Anyone else: add them above.'}</p>`:''}
   </div>
   ${host&&S.caps.downloads&&g.playMode==='host'?`<p class="fine"><button class="link" data-act="downloadKit">Download the printable kit</button></p>`:''}
@@ -1982,7 +1982,7 @@ function quickMenuHTML(){const online=!!S.caps.db;const kb=S.ui.kitBusy;
     <input class="t" id="soloName" data-k="soloName" placeholder="Your name" maxlength="30" autocomplete="given-name" style="margin-top:6px">
     <div class="row" style="margin-top:14px"><button class="link" data-act="qmBack">Back</button><span class="spacer"></span><button class="btn primary" data-act="startSolo">Action!</button></div>`;
   const opt=(act,tag,title,sub,dis)=>`<button class="choice qm" data-act="${act}" ${dis?'disabled':''}><span class="qm-tag">${tag}</span><b>${title}</b><span class="small">${sub}</span></button>`;
-  return `<button class="qm-back" data-act="closeModal" aria-label="Back to the home screen">← Back</button><div class="eyebrow">Quick play</div><h2>How are you playing?</h2><p class="small muted">Everything’s ready to go. Just pick how you’re playing.</p>
+  return `<button class="qm-back" data-act="closeModal" aria-label="Back to the home screen">← Back</button><div class="eyebrow">Start a story</div><h2>How are you playing?</h2><p class="small muted">Everything’s ready to go. Just pick how you’re playing.</p>
   <div class="qm-sec">On your phones <span>digital</span></div>
   <div class="qm-list">
    ${opt('qmSolo','Digital · 1 player','Solo mode','Just you. Roll your own heroine, fill out the studio’s test screening survey, then pitch your movie. Great for a test run or a cocoa-for-one night.')}
@@ -3104,11 +3104,11 @@ function howtoSection(t){
     <p class="hpen">Fate will help you build all the details of your made-for-TV movie, but you hold the pen that makes it made-by-you! Let your creativity run as wild as a middle-aged woman during a holiday decorating montage!</p>
     <details class="hsample"><summary>Read a sample story</summary><div class="sample">${sampleBody()}</div></details>
     <h4>Pick a version</h4>
-    ${row(ic('gift'),"Marco's version",'The original game, ready to go. Classic cheesy names, jobs, crises and hunks. Start it from Quick play.')}
+    ${row(ic('gift'),"Marco's version",'The original game, ready to go. Classic cheesy names, jobs, crises and hunks. Tap “Start a story” to play it.')}
     ${row(ic('pencil'),'Make your own','Rewrite every list with your group\'s inside jokes and pick how each round is played. Save it and reuse it next year.')}
     <h4>Pick how you play</h4>
-    ${row(ic('clapper'),'Solo','Just you. Roll a heroine, fill out the studio’s test screening survey, then pitch your movie to a very picky network. In Quick play.')}
-    ${row(ic('people'),'Head to Head','Two or three players, each on their own phone, side by side. The studio picks a winner. In Quick play.')}
+    ${row(ic('clapper'),'Solo','Just you. Roll a heroine, fill out the studio’s test screening survey, then pitch your movie to a very picky network. Under “Start a story.”')}
+    ${row(ic('people'),'Head to Head','Two or three players, each on their own phone, side by side. The studio picks a winner. Under “Start a story.”')}
     ${row(ic('phone'),'Multiplayer','Three to eight players. Friends join'+(S.web?' with a 4-letter code. No accounts needed.':' this page (they need to be signed in to Claude and invited as Editors).')+' Secret twists stay secret, and anyone without a phone can play on the host’s device.')}
     ${row(ic('mic'),'Print it, no screens','Download the host kit: script, charts, cut-out cards, slips, name tags and ballots. Bring real dice and props, and players just need a pen.')}
     <p class="small muted">Mix and match: plenty of hosts print the kit <i>and</i> keep the app on a TV for timers and reveals.</p>`;}
@@ -3125,15 +3125,15 @@ function howtoSection(t){
     <h4 style="margin-top:0">Must-haves</h4>
     <ul class="hcheck"><li>One phone, tablet or laptop running this page, <b>OR</b> the printed host kit</li><li>Pens for everyone</li><li>Something festive to drink… it’s a holiday movie, after all</li></ul>
     <h4>Props</h4>
-    <p class="small" style="margin-top:0">Only if your setup uses them. Quick play needs none. If you pick real dice, cards or cups when you customize, the game lists exactly what to grab before you start.</p>
+    <p class="small" style="margin-top:0">Only if your setup uses them. Marco’s version needs none. If you pick real dice, cards or cups when you customize, the game lists exactly what to grab before you start.</p>
     <h4>Nice to have</h4>
     <ul class="hcheck"><li>A TV or laptop for the big-screen view (the TV button in the game)</li><li>A prize: a tiara, a "Golden Ornament" award, a gas-station snow globe</li></ul>
-    <p class="small muted">Printing? The host kit is built from your choices. Get it from Quick play (Marco's version) or at the end of Make it your own.</p>`;}
+    <p class="small muted">Printing? The host kit is built from your choices. Get Marco’s version under “Start a story” or at the end of Make it your own.</p>`;}
   if(t==='players'){b=`
     <div class="hsweet"><div class="big">5–8</div><div><b>players is the sweet spot.</b><div class="small">Pitches stay snappy, the vote is actually competitive, and nobody waits too long for their turn.</div></div></div>
     <table class="htable"><tr><th>Players</th><th>How to play it</th><th>Time</th></tr>
-    <tr><td>1</td><td>Play Solo from Quick play: you pitch, the studio decides.</td><td>~15 min</td></tr>
-    <tr><td>2–3</td><td>Play Head to Head from Quick play. Everyone plays on their own phone at the same time, there’s a surprise we won’t spoil, and the studio picks the winner.</td><td>~20 min</td></tr>
+    <tr><td>1</td><td>Tap “Start a story,” then Solo: you pitch, the studio decides.</td><td>~15 min</td></tr>
+    <tr><td>2–3</td><td>Tap “Start a story,” then Head to Head. Everyone plays on their own phone at the same time, there’s a surprise we won’t spoil, and the studio picks the winner.</td><td>~20 min</td></tr>
     <tr><td>3–4</td><td>Works great, just faster. Give everyone 3 minutes to pitch so the drama can breathe.</td><td>45–60 min</td></tr>
     <tr><td><b>5–8</b></td><td><b>Ideal.</b> Play as written.</td><td><b>60–90 min</b></td></tr>
     <tr><td>9–12</td><td>Pair up into writing teams: two people, one movie. Or add more names, jobs and hunks when you customize.</td><td>75–100 min</td></tr>
