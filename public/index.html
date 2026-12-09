@@ -1187,6 +1187,9 @@ body.tvi.tvi-on .tvh-show{opacity:1;animation:crtOn .55s cubic-bezier(.2,.8,.2,1
 .hofpitch.script .hof-like-row{font-family:'Hanken Grotesk',system-ui,sans-serif}
 .svy-item{margin:0 0 14px}.svy-item .svy-a{margin-top:6px}.svy-sug{justify-content:flex-start;margin-top:4px}
 .cr-mc{display:block;font-size:.62em;opacity:.85;margin:-2px 0 4px}
+.backbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:999px;font:700 15px/1 'Hanken Grotesk',system-ui,sans-serif;color:#fff;background:rgba(20,12,10,.72);border:2px solid rgba(255,255,255,.7);box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap}
+.backbtn.light{color:#1f5f3a;background:#fff;border-color:#1f5f3a;box-shadow:none}
+.backbtn:hover{filter:brightness(1.1)}.backbtn:focus-visible{outline:3px solid #f3cf6e;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1416,7 +1419,7 @@ function render(){
       case 'roll':h=vRoll();break;
       default:h=vHome();
     }
-  }catch(e){console.error(e);h=`<div class="paper"><h3>Something went sideways</h3><p class="small muted">${esc(e.message)}</p><button class="btn" data-act="home">Back to start</button></div>`;}
+  }catch(e){console.error(e);h=`<div class="paper"><h3>Something went sideways</h3><p class="small muted">${esc(e.message)}</p><button class="backbtn light" data-act="home">← Back to home</button></div>`;}
   app.innerHTML=h;
   if(S.ui.pop&&$('#modal').classList.contains('show')){const sh=$('#sheet'),st=sh.scrollTop;sh.innerHTML=popHTML();sh.scrollTop=st;}
   if(keep){const el=document.querySelector(`[data-k="${CSS.escape(keep.k)}"]`);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.e);}catch(e){}}}
@@ -1434,7 +1437,8 @@ function render(){
   tick();document.body.dataset.wrap=wrapFor();document.body.dataset.scene=S.view==='game'?((S.game&&S.game.phase)||'lobby'):S.view;
 }
 function wrapFor(){return S.view==='home'?'photo':'scene';const p=S.game&&S.game.phase;return ({lobby:'plaid',intro:'stars',name:'candy',career:'gold',motive:'plaid',hunk:'dots',twist:'stars',prep:'kraft',pitch:'gold',vote:'candy',results:'dots'})[p]||'dots';}
-function backBtn(to,label='Back'){return `<button class="link" data-act="go" data-to="${to}">← ${label}</button>`;}
+/* One back button everywhere: a pill that says where it goes. Home = "Back to home". */
+function backBtn(to,label){label=label||(to==='home'?'Back to home':'Back');return `<button class="backbtn" data-act="go" data-to="${to}">← ${label}</button>`;}
 
 /* ------------------------------------------------------------------ views: setup */
 const MF={insta:'https://www.instagram.com/marcosfunhouse/',tiktok:'https://www.tiktok.com/@marcosfunhouse',youtube:'https://www.youtube.com/@Marcosfunhouse',facebook:'https://www.facebook.com/Eyespyantiques',goose:'https://gooseletter.marcosfunhouse.com/',email:'gooseletter@marcosfunhouse.com'};
@@ -1500,7 +1504,7 @@ function vJoin(){
   const f=S.ui.join||(S.ui.join={code:'',name:''});
   const cw=S.caps.canWrite;
   return `<div class="on-dark" style="padding-top:10px">${backBtn('home')}</div>
-  <div class="paper"><h2>Join a game</h2><p class="muted small">Get the 4-letter code from the host's screen.</p>
+  <div class="paper"><h2>Join a story</h2><p class="muted small">Get the 4-letter code from the host's screen.</p>
   ${cw===false?`<p class="small" style="color:var(--cran)">Heads up: your account can view this page but can't save to it. Ask the host to invite you as an Editor, or to add you as a player on their device.</p>`:''}
   <label class="f">Game code</label><input class="t" data-k="jc" data-bind="ui.join.code" maxlength="4" style="text-transform:uppercase;letter-spacing:.3em;font-size:28px;text-align:center" value="${esc(f.code)}" autocomplete="off">
   <label class="f">Your real name</label><input class="t" data-k="jn" data-bind="ui.join.name" value="${esc(f.name)}" placeholder="So the others know who you are">
@@ -1915,7 +1919,7 @@ function vH2HResults(){const g=S.game,R=g.h2hRes;const me=meP();
   const notes=v?`<div class="paper"><div class="eyebrow">Notes on your pitch</div>${v.liked?`<h4 class="vh">What worked</h4><p class="vp">${esc(v.liked)}</p>`:''}${v.missed?`<h4 class="vh">What could have gone better</h4><p class="vp">${esc(v.missed)}</p>`:''}${v.note?`<blockquote class="exec">${esc(v.note)}</blockquote><div class="exec-by">The network executive</div>`:''}</div>`:'';
   const cards=`<div class="paper"><div class="eyebrow">Every pitch</div><h3>Read them all</h3></div><div class="mcards">${ord.map(p=>movieCard(p,p.id===R.winner)).join('')}</div>`;
   return head+win+mine+awards+notes+cards+recapCard()+(iWon?hofCard():'')+endCard()+notesCard()+
-   `<div class="row tctl" style="justify-content:center;margin-top:18px">${isHost()?`<button class="btn gold" data-act="playAgain">Rematch</button>`:''}<button class="btn" data-act="leave">Back to start</button></div>`;}
+   `<div class="row tctl" style="justify-content:center;margin-top:18px">${isHost()?`<button class="btn gold" data-act="playAgain">Rematch</button>`:''}<button class="btn" data-act="leave">Back to home</button></div>`;}
 function vSoloResults(){
   const g=S.game,p=plist()[0];if(!p)return '';const v=g.verdict||{pass:true,liked:soloNote(),missed:'',note:'',reviews:[],checks:null};const take=v.take||g.take||1;
   const title=esc((p.pitch&&p.pitch.title)||fullName(p)||p.name);
@@ -1930,7 +1934,7 @@ function vSoloResults(){
   const reviews=v.pass&&v.reviews&&v.reviews.length?`<div class="paper"><div class="eyebrow">What audiences are saying</div>${v.reviews.map(r=>`<figure class="aud"><blockquote>“${esc(r.q)}”</blockquote><figcaption>${esc(r.w)}</figcaption></figure>`).join('')}</div>`:'';
   if(!v.pass)return slate+banner+notes+`<div class="mcards">${movieCard(p,false,true)}</div>`;
   return airingTV(p)+banner+reviews+notes+recapCard()+hofCard()+endCard()+notesCard()+`<div class="mcards">${movieCard(p,true)}</div>
-    <div class="row tctl" style="justify-content:center;margin-top:18px"><button class="btn gold" data-act="playAgain">Play again</button><button class="btn" data-act="leave">Back to start</button></div>`;
+    <div class="row tctl" style="justify-content:center;margin-top:18px"><button class="btn gold" data-act="playAgain">Play again</button><button class="btn" data-act="leave">Back to home</button></div>`;
 }
 function vResults(){
   if(S.game.h2h)return vH2HResults();
@@ -2076,9 +2080,9 @@ A.quickPlay=()=>{if(S.busy)return;closeModal();S.draft=newDraft('marco');S.draft
 function quickMenuHTML(){const online=!!S.caps.db;const kb=S.ui.kitBusy;
   if(S.ui.qmSolo)return `<div class="eyebrow">Solo mode</div><h2>Who's the star?</h2><p class="small muted">Your name goes on the slate. Your heroine gets a name of her own in Round 1.</p>
     <input class="t" id="soloName" data-k="soloName" placeholder="Your name" maxlength="30" autocomplete="given-name" style="margin-top:6px">
-    <div class="row" style="margin-top:14px"><button class="link" data-act="qmBack">Back</button><span class="spacer"></span><button class="btn primary" data-act="startSolo">Action!</button></div>`;
+    <div class="row" style="margin-top:14px"><button class="backbtn light" data-act="qmBack">← Back</button><span class="spacer"></span><button class="btn primary" data-act="startSolo">Action!</button></div>`;
   const opt=(act,tag,title,sub,dis)=>`<button class="choice qm" data-act="${act}" ${dis?'disabled':''}><span class="qm-tag">${tag}</span><b>${title}</b><span class="small">${sub}</span></button>`;
-  return `<button class="qm-back" data-act="closeModal" aria-label="Back to the home screen">← Back</button><div class="eyebrow">Start a story</div><h2>How are you playing?</h2><p class="small muted">Everything’s ready to go. Just pick how you’re playing.</p>
+  return `<button class="backbtn light" data-act="closeModal" style="margin-bottom:10px">← Back to home</button><div class="eyebrow">Start a story</div><h2>How are you playing?</h2><p class="small muted">Everything’s ready to go. Just pick how you’re playing.</p>
   <div class="qm-sec">On your phones <span>digital</span></div>
   <div class="qm-list">
    ${opt('qmSolo','Digital · 1 player','Solo mode','Just you. Roll your own heroine, fill out the studio’s test screening survey, then pitch your movie. Great for a test run or a cocoa-for-one night.')}
@@ -2089,7 +2093,7 @@ function quickMenuHTML(){const online=!!S.caps.db;const kb=S.ui.kitBusy;
   <div class="qm-list">
    ${opt('qmPrint','Printed · 3 to 8 players',kb?'Printing your kit…':"Print Marco's version",'Downloads a printable PDF host kit: the host script, name tags, secret slips and ballots. Play with real dice and props, no screens needed.',kb)}
   </div>
-  <div class="row" style="margin-top:14px"><button class="btn" data-act="closeModal">← Back</button></div>`;}
+  <div class="row" style="margin-top:14px"><button class="backbtn light" data-act="closeModal">← Back to home</button></div>`;}
 A.quickMenu=()=>{S.ui.qmSolo=false;S.ui.soloCustom=false;modal(quickMenuHTML());};
 A.qmBack=()=>{S.ui.qmSolo=false;if(S.ui.soloCustom){S.ui.soloCustom=false;closeModal();return;}$('#sheet').innerHTML=quickMenuHTML();};
 A.qmSolo=()=>{S.ui.qmSolo=true;$('#sheet').innerHTML=quickMenuHTML();setTimeout(()=>{const i=$('#soloName');if(i)i.focus();},50);};
@@ -3257,7 +3261,7 @@ function howtoSection(t){
 }
 function howtoHTML(){
   const secs=HOWTO_TABS.map(([k,l])=>`<section class="hsec" id="hs-${k}"><h3 class="hsec-h">${l}</h3>${howtoSection(k)}</section>`).join('');
-  return `<div class="howto"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div><div class="eyebrow">Here's how it works</div><h2 class="reveal-title" style="margin:2px 0 10px">Blank for Christmas</h2></div><span class="spacer"></span><button class="link" data-act="closeModal" aria-label="Close" style="text-decoration:none">${ic('x')}</button></div>
+  return `<div class="howto"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div><div class="eyebrow">Here's how it works</div><h2 class="reveal-title" style="margin:2px 0 10px">Blank for Christmas</h2></div><span class="spacer"></span><button class="backbtn light" data-act="closeModal" style="flex:0 0 auto">← Back to home</button></div>
   <div class="hjump"><button class="hjump-btn" data-act="hjumpToggle" aria-expanded="false" aria-controls="hjumpList"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>Jump to a section</button>
    <div class="hjump-list" id="hjumpList" hidden>${HOWTO_TABS.map(([k,l])=>`<button data-act="hjump" data-t="${k}">${l}</button>`).join('')}</div></div>
   <div class="hbody">${secs}</div>
@@ -3385,7 +3389,7 @@ function vHof(){
   const sorter=st&&st.list&&st.list.length>1?`<div class="hof-sort" role="group" aria-label="Sort pitches"><span>Sort by</span>${[['new','Newest'],['top','Most liked']].map(([k,l])=>`<button class="${(S.ui.hofSort||'new')===k?'on':''}" data-act="hofSort" data-s="${k}" aria-pressed="${(S.ui.hofSort||'new')===k}">${l}</button>`).join('')}</div>`:'';
   return `<div class="on-dark" style="padding-top:10px">${backBtn('home')}</div>
   ${redTV(`<div class="tvh-show"><img class="tvh-logo" src="${FUNHOUSE_LOGO_WHITE}" alt="Marco’s Funhouse" width="640" height="290"><div class="tvh-pre">presents</div><div class="tvh-xmas">Deck the</div><div class="tvh-blank">Hall of Fame</div><div class="tvh-sub">The finest holiday movies never made</div></div>`,'hofhead','Marco’s Funhouse presents Deck the Hall of Fame: the finest holiday movies never made.')}
-  ${sorter}${body}<div class="row tctl" style="justify-content:center;gap:10px;margin:18px 0 28px"><button class="btn" data-act="go" data-to="home">← Back</button>${st&&st.list.length?`<button class="btn gold" data-act="quickMenu">Make your own</button>`:''}</div>`;}
+  ${sorter}${body}<div class="row tctl" style="justify-content:center;gap:10px;margin:18px 0 28px">${backBtn('home')}${st&&st.list.length?`<button class="btn gold" data-act="quickMenu">Make your own</button>`:''}</div>`;}
 
 /* admin: review queue. Password lives only in this browser tab. */
 function adminPw(){try{return sessionStorage.getItem('hof_pw')||'';}catch(e){return S.ui.adminPw||'';}}
