@@ -1190,6 +1190,22 @@ body.tvi.tvi-on .tvh-show{opacity:1;animation:crtOn .55s cubic-bezier(.2,.8,.2,1
 .backbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:999px;font:700 15px/1 'Hanken Grotesk',system-ui,sans-serif;color:#fff;background:rgba(20,12,10,.72);border:2px solid rgba(255,255,255,.7);box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap}
 .backbtn.light{color:#1f5f3a;background:#fff;border-color:#1f5f3a;box-shadow:none}
 .backbtn:hover{filter:brightness(1.1)}.backbtn:focus-visible{outline:3px solid #f3cf6e;outline-offset:2px}
+.h2h-winbanner{position:relative;text-align:center;margin:10px 0 14px;padding:18px 14px 16px;border-radius:18px;background:linear-gradient(160deg,#a3162f,#6e0c1f);border:3px solid #f3cf6e;box-shadow:0 0 0 4px rgba(243,207,110,.25),0 10px 24px rgba(0,0,0,.35);color:#fff;animation:hwbIn .6s cubic-bezier(.2,.9,.3,1.3) both}
+.hwb-k{font:400 clamp(16px,4.6vw,20px)/1.1 'Festive Ornament','Hanken Grotesk',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f3cf6e}
+.hwb-name{margin-top:6px;font:400 clamp(40px,13vw,64px)/1 'Festive Ornament','Redbell',cursive;text-transform:uppercase;color:#f3cf6e;-webkit-text-stroke:.03em #f3cf6e;text-shadow:0 3px 0 #4a0612,0 0 18px rgba(243,207,110,.5);word-break:break-word}
+.hwb-wins{margin-top:2px;font:400 clamp(26px,8vw,38px)/1 'Festive Ornament',cursive;text-transform:uppercase;letter-spacing:.06em}
+.hwb-t{margin-top:8px;font:400 clamp(15px,4.2vw,19px)/1.3 'Festive','Hanken Grotesk',sans-serif;color:#ffe9c2}
+@keyframes hwbIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.h2h-winbanner{animation:none}}
+.sc-howto{margin:14px 0 10px;padding:12px 14px;border:1.5px dashed #c9b89a;border-radius:10px;background:rgba(255,250,238,.7);font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:14px;line-height:1.45;color:#4a3a30}
+.sc-howto-h{font:700 11px 'Hanken Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a3162f;margin-bottom:6px}
+.sc-howto ul{margin:0;padding-left:18px}.sc-howto li{margin-bottom:6px}.sc-howto b{color:#2a1a14}
+.sc-howto-end{margin-top:8px;font:400 19px/1.2 'Festive Ornament','Redbell',cursive;text-transform:uppercase;letter-spacing:.04em;color:#1f5f3a;text-align:center}
+.pitchsheet input.t::placeholder,.pitchsheet textarea.t::placeholder{color:#a8998a;font-style:italic;opacity:1}
+.tv-skip-row{display:flex;justify-content:center;margin-top:12px}.tv-skip{min-width:180px}
+.read-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.read-dots{display:flex;gap:6px}.read-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35)}.read-dots i.on{background:#f3cf6e}.read-dots i.seen{background:rgba(255,255,255,.7)}
+.readcard .sc-top{display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
@@ -1245,7 +1261,7 @@ const PRESETS={
   adventMatch:{label:'Meet your match',icon:'gift',kind:'random',style:'advent',prop:null,instr:'An advent calendar full of hunks. Open two doors at a time. Find two of the same man and he\'s yours.'},
   digitalDeal:{label:'Deal a digital card',icon:'cards',kind:'random',style:'cards',prop:null,instr:'Tap to be dealt a card. Your rank is your calling.'},
   realVillage:{label:'Pick a real house',icon:'house',kind:'choose',style:'houses',prop:'A Christmas village or decorations',instr:"Label the houses in your Christmas village (or any decorations around the room) with these names or numbers. Walk up, choose the one that calls to your soul, then tap it. Will this be where you meet the man of your dreams?"},
-  mysteryHouses:{label:'Mystery town on screen',icon:'house',kind:'choose',style:'houses',prop:null,instr:'Pick a spot in town. Its secret is your reason for coming home. The studio reshuffles which secret hides where every game.'},
+  mysteryHouses:{label:'Mystery town on screen',icon:'house',kind:'choose',style:'houses',prop:null,instr:'Pick a spot in town. Its secret is your reason for coming home.'},
   beerPong:{label:'Ping pong cup toss',icon:'cup',kind:'choose',style:'cups',prop:'Solo cups + ping pong balls',instr:'Set the cups up in a triangle and number them. Take your shot! Whatever cup you sink is your destined love interest. Tap it. Once he\'s chosen, he\'s off the market.'},
   digitalScratch:{label:'Discover your destiny',icon:'ticket',kind:'random',style:'scratch',prop:null,instr:'A scratch-off ticket. Scratch the 8 spots. Match three of the same job and that\'s your calling.'},
   digitalToss:{label:'Digital cup toss',icon:'cup',kind:'random',style:'cups',prop:null,instr:'Tap to toss the ball. Wherever it lands is your destiny.'},
@@ -1273,7 +1289,7 @@ const ROUNDS={
   hunk:{n:4,title:'Meet Your Match',blurb:"Time to find the flannel-wearing, kind-hearted man who'll make you believe in the magic of Christmas again. Once he's chosen, he's off the market."},
   twist:{n:5,title:'A Christmas Twist',blurb:"Every holiday movie needs drama before the happy ending. Answer the twist questions in secret. They all go in the hat, and you'll draw someone else's slip."}
 };
-const PHASES=['lobby','intro','name','career','motive','hunk','twist','prep','pitch','vote','results'];
+const PHASES=['lobby','intro','name','career','motive','hunk','twist','prep','read','pitch','vote','results'];
 const ROUND_KEYS=['name','career','motive','hunk'];
 
 const BANK={"twist0": ["Your Spanx gave out mid-limbo.", "You toasted the boss and called him 'Dad.'", "You fell into the gingerbread village. All of it.", "Your Secret Santa gift was a framed photo of yourself.", "You got stuck in the coat closet with the CFO for 40 minutes.", "You sang 'O Holy Night' at karaoke and hit zero of the notes.", "You were caught eating shrimp off the ice sculpture.", "You won the ugly sweater contest. You weren't in it."], "twist1": ["Grandma has been buying the pies from Costco for 30 years.", "The family dog was never 'sent to a farm.' He lives in Florida with Dad's other family.", "Mom has been secretly running a competing Christmas tree lot.", "The family recipe is printed on the back of the can.", "Uncle Ray is not, technically, anyone's uncle.", "The heirloom ornament came from a gas station in 2009.", "Your brother is the town Grinch who keeps stealing the wreaths.", "Dad lost the house in a gingerbread-baking bet."], "twist2": ["A framed photo of the person who gave it.", "A gym membership. With a note.", "The socks you gave them last year, re-wrapped.", "A fruitcake older than you are.", "A self-help book called 'Fixing You.'", "An empty box 'for the experience.'", "Last year's calendar.", "A lump of coal, but artisanal."], "twist3": ["Everyone wears matching onesies, including the dog and the mailman.", "A pickle hidden in the tree, and whoever finds it has to eat it.", "A 6 a.m. polar plunge in the neighbor's pool.", "Reenacting the nativity with the family cats.", "Opening one present per hour. For eleven hours.", "A blindfolded fruitcake taste test with real stakes.", "Caroling at the ex's house. Every year.", "The family portrait, taken in front of the same dumpster."], "generic": ["Something involving a reindeer and a lawsuit.", "A secret twin who works at the mall.", "Grandma's will has a very specific clause about you.", "It was the fruitcake all along.", "A snowstorm, a misunderstanding and one stolen sleigh.", "The Mayor knows. The Mayor has always known.", "An ugly sweater with a hidden message.", "A mix-up at the airport involving matching red suitcases.", "A love letter that was delivered 20 years late.", "Someone faked their own death to avoid a Christmas party."], "cue": ["Dim the lights and play a sappy piano version of Jingle Bells.", "Everyone does slow-motion snowfall with their hands.", "Narrate in a movie-trailer voice: 'In a world... where the cocoa is always hot...'", "Ring a bell every time someone says 'Christmas.'", "Everyone puts on a scarf (or pretends to).", "Toast with whatever's in your hand: 'To small towns!'", "The whole room gasps dramatically at every reveal.", "Hum 'Silent Night' while each player takes their turn.", "Toss paper snow over each player after their reveal.", "Whoever is newest to the group goes first.", "Each player must react to their reveal in a whisper.", "Play the most dramatic Christmas ballad you own, quietly, underneath everything."], "challenge": ["Find a numbered ornament hidden somewhere in the room. Tap the number you found.", "Unwrap a small gift wearing oven mitts. The number inside is yours.", "Roll one die twice and add them up. Tap that number.", "Toss a candy cane at numbered sticky notes on the floor. Tap where it lands.", "Pull a numbered slip from a stocking without looking.", "Spin around three times and point at a numbered sticky note on the wall.", "Stack cookies until the tower falls. The number you stacked is your number.", "Hum a carol; whoever guesses it first picks your number for you."], "tq": ["What would be an unbearable thing a relative could do at Christmas?", "What would be the most awkward thing to say during grace?", "What would be the most suspicious thing to find under the tree?", "What would be the worst way to get snowed in?", "What would be the most dramatic way to ruin the town tree lighting?", "What's the most embarrassing thing you've done at a holiday party?", "What's a secret you'd only reveal in a snowstorm?", "Who would you call to bail you out of a small-town jail?", "What's the worst thing that could be hiding in the attic?", "What would make you leave town forever?", "What's your most irrational holiday fear?", "What did you do at an office party that HR still talks about?", "Who is your secret holiday nemesis, and why?", "What's the pettiest thing you've ever done to a relative?"], "firstNames": ["Ivy", "Garland", "Starla", "Juniper", "Comet", "Sugar", "Merry", "Blitzen", "Cocoa", "Evergreen", "Dasher", "Twinkle", "Nutmeg", "Clementine", "Faith", "Hope", "Nick", "Rudy", "Kris", "Dash"], "lastNames": ["Wreath", "Sleighbell", "McFrosty", "Gingersnap", "Hollyhock", "Candlewick", "Peppermint", "Yuletide", "Fruitcake", "Spruce", "Snowdrift", "Eggnog", "Tannenbaum", "Marshmallow", "Jingleheimer"], "careers": ["Professional Gingerbread Architect", "Ice Sculptor With a Dark Past", "Disgraced Weather Anchor", "Hotel Chain Heiress", "Elf Union Lawyer", "Influencer Who Only Reviews Cocoa", "Big-City Divorce Attorney", "Small-Town Zamboni Driver", "Struggling Jingle Writer", "Toy Safety Inspector", "Christmas Light Installation Tycoon", "Mall Santa Talent Agent", "Competitive Wreath Judge"], "motives": [{"place": "The Ice Rink", "title": "Love on Thin Ice", "text": "Your old figure-skating partner calls: the town rink closes unless someone wins the Christmas Eve Skate-Off. You haven't laced up since the Incident of '09. Also, the judge is your ex."}, {"place": "The Tree Lot", "title": "A Very Spruce Inheritance", "text": "Grandpa left you half the family tree lot. The other half went to a handsome stranger who claims he's 'family.' Neither of you knows how to sell a tree."}, {"place": "The Diner", "title": "Pie Another Day", "text": "The diner where you had your first job is hosting one last Christmas pie contest before it becomes a vape shop. Your mom entered you without asking. Your pies are, legally, a hazard."}, {"place": "The Radio Station", "title": "Silent Night, Dead Air", "text": "The station's beloved Christmas DJ lost his voice, and you're the only one who knows the 30-year-old holiday playlist by heart. One problem: you're terrified of microphones."}, {"place": "The Lighthouse", "title": "The Keeper of Christmas Past", "text": "A letter arrives in your own handwriting, dated 15 years from now. It says: 'Go home. Check the lighthouse. Don't trust the Mayor.'"}, {"place": "The Toy Shop", "title": "Some Assembly Required", "text": "Your family's 100-year-old toy shop just got a cease-and-desist from a giant toy company. The corporate lawyer they sent? Your high-school prom date."}, {"place": "The Bed & Breakfast", "title": "No Room at the Inn", "text": "You booked your sister's surprise wedding at the B&B the same week the Christmas festival triple-booked it. Someone is getting married in the barn."}, {"place": "The Post Office", "title": "Return to Sender", "text": "A stack of unsent letters from your late dad turns up at the post office, all addressed to someone named Carol. Your mom's name is not Carol."}], "hunks": [{"title": "The Brooding Hockey Coach", "backstory": "Former NHL hopeful who blew out his knee and now coaches the town peewee team.", "vibe": "Gruff, whistle around his neck, secretly cries at The Nutcracker.", "line": "Keep your stick on the ice... and your heart open.", "redflag": "Refers to his truck as 'her.'", "verdict": "Wholesome rage and great shoulders."}, {"title": "The Hotshot Lawyer From the City", "backstory": "Sent to shut down your family's business. Starting to like your mom's cookies.", "vibe": "Briefcase, cashmere, slowly loses the tie.", "line": "Maybe the case I needed to win... was you.", "redflag": "Bills hours for flirting.", "verdict": "He will literally sue for your love."}, {"title": "The Mysterious Mall Santa", "backstory": "Nobody knows his real name. The kids swear he's the real deal.", "vibe": "Twinkly eyes, suspiciously real beard, smells like cinnamon.", "line": "You've been on my nice list for years.", "redflag": "Knows when you are sleeping.", "verdict": "Possibly immortal. Definitely magical."}, {"title": "The Widowed Veterinarian", "backstory": "Moved to town to give his daughter a fresh start. Saves one reindeer per episode.", "vibe": "Flannel, stethoscope, gentle with frightened animals.", "line": "She likes you. And she never likes anyone.", "redflag": "His late wife's portrait is in every room. Every. Room.", "verdict": "Emotionally available after one healing montage."}, {"title": "The Rival Choir Director", "backstory": "Leads the choir from the next town over. Has never lost a carol-off.", "vibe": "Turtleneck, perfect pitch, dramatic hand gestures.", "line": "Let's take this... from the top.", "redflag": "Hits a high C when he's angry.", "verdict": "Enemies to lovers in four-part harmony."}, {"title": "The Prince of a Tiny European Country", "backstory": "Traveling incognito to experience a 'real American Christmas.'", "vibe": "Cable-knit sweater, accent of unclear origin.", "line": "In my country, we have no word for this feeling.", "redflag": "Has a fiancée back home he 'forgot' to mention.", "verdict": "Royal, rich and terrible at ice skating."}]};
@@ -1524,10 +1540,10 @@ function vGame(){
   const g=S.game;
   if(!g){return `<div class="paper center"><span class="spin-ld"></span> Finding your game…<p class="small muted">If this takes long, the code may be wrong.</p><button class="btn" data-act="leave">Back</button></div>`;}
   if(S.tv)return vTV();
-  const idx=PHASES.indexOf(g.phase);
+  const GP=gamePhases(),idx=GP.indexOf(g.phase);
   const rot=/^blank for christmas$/i.test((g.content.title||'').trim());
   const top=`<div class="topbar"><button class="ttl-home" data-act="goHome" aria-label="Back to the home screen" title="Home">${rot?`<span class="ttl rot"><span id="ttlWord">${esc(BLANK_WORDS[BLANK_I])}</span> for Christmas</span>`:`<span class="ttl">${esc(g.content.title)}</span>`}</button><span class="spacer"></span>${S.store.online?`<span class="code-pill">${esc(g.code)}</span>`:''}${sfxBtn()}<button class="btn small ghost" data-act="tv" title="Big-screen view" aria-label="Big-screen view">${ic('tv')}</button><button class="btn small ghost" data-act="menu" aria-label="Menu">${ic('menu')}</button></div>
-    <div class="steps">${PHASES.slice(1).map((p,i)=>`<i class="${i+1<idx?'on':i+1===idx?'now':''}"></i>`).join('')}</div>`;
+    <div class="steps">${GP.slice(1).map((p,i)=>`<i class="${i+1<idx?'on':i+1===idx?'now':''}"></i>`).join('')}</div>`;
   let body='';
   switch(g.phase){
     case 'lobby':body=vLobby();break;
@@ -1535,6 +1551,7 @@ function vGame(){
     case 'name':case 'career':case 'motive':case 'hunk':body=vRound(g.phase);break;
     case 'twist':body=vTwist();break;
     case 'prep':body=vPrep();break;
+    case 'read':body=vH2HRead();break;
     case 'pitch':body=vPitch();break;
     case 'vote':body=vVote();break;
     case 'results':body=vResults();break;
@@ -1582,21 +1599,12 @@ function vLobby(){
 
 /* ------------------------------------------------------------------ solo opening credits (TV) */
 const CREDITS=[
- {k:'Her name?',t:'Sounds like a scented candle.'},
- {k:'Her life?',t:'In shambles.'},
- {k:'The answer?',t:'A chaotic trip home.'},
- {t:'A man bursting at the seams in flannel.'},
- {t:'And red and green decorations.'},
- {h:'<span class="cr-big">ONLY</span><span class="glow-r">red</span> and <span class="glow-g">green</span> decorations.'},
- {k:'Ninety minutes',h:'<span class="cr-mc">(minus commercials)</span>to save Christmas.',s:'And she needs. Your. Help.'},
- {k:'Tonight',t:'you write her story.'},
- {t:'Fate deals a name, a job, a crisis and a hunk.'},
- {h:'And you turn plot holes into a plot <i class="cr-home">home</i>.'},
- {h:'Pitch it, and pray it gets <span class="glow-g">green-lit</span>.'},
- {prod:true},
+ {k:'Marco’s Funhouse Studios',t:'needs a holiday hit. Fast.'},
+ {t:'Fate deals you a heroine, a hometown crisis and a hunk.'},
+ {h:'You write the pitch. The studio decides what gets <span class="glow-g">green-lit</span>.'},
  {title:true}
 ];
-const CREDIT_PHOTO=[0,1,2,3,4,5,6,11,9,10,12];
+const CREDIT_PHOTO=[0,9,12];
 const CREDIT_SHOTS=[['270%','12% 55%'],['300%','72% 16%'],['125%','50% 78%'],['250%','8% 94%'],['280%','62% 86%'],['230%','42% 34%'],['230%','42% 100%'],['330%','90% 27%'],['270%','86% 74%'],['260%','30% 60%'],['240%','70% 50%'],['280%','20% 20%'],['250%','55% 65%'],['220%','80% 40%'],['170%','58% 48%'],['115%','50% 42%']];
 function creditFrame(i){const f=CREDITS[i];
   if(f.prod)return `<div class="cr cr-prod"><div class="cr-k">A</div><img src="${FUNHOUSE_LOGO_WHITE}" alt="Marco's Funhouse" width="640" height="290"><div class="cr-k">Production</div></div>`;
@@ -1609,7 +1617,7 @@ function tvHTML(){const i=Math.min(S.ui.tvFrame||0,CREDITS.length-1),last=i===CR
      <div class="tv-bg" style="${i<CREDIT_PHOTO.length?`background-image:var(--cr${CREDIT_PHOTO[i]});background-size:cover;background-position:center`:`background-size:${CREDIT_SHOTS[i][0]};background-position:${CREDIT_SHOTS[i][1]}`}"></div><div class="tv-shade ${CREDITS[i].prod?'deep':''}"></div><div class="tv-frame" id="tvFrame">${creditFrame(i)}</div><div class="tv-static" aria-hidden="true"></div><div class="tv-lines" aria-hidden="true"></div><div class="tv-glare" aria-hidden="true"></div>
    </button></div>
    <div class="tv-panel"><span class="tv-brand" aria-hidden="true">FUNHOUSE</span><button class="tv-fwd ${i===0?'hint':''}" data-act="tvTap" aria-label="${last?"Forward: meet our leading lady":'Forward to the next credit'}"><span class="tv-fwd-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 6-7 6zM12 6l7 6-7 6z" fill="currentColor"/></svg></span><span class="tv-lbl">FWD</span></button><button class="tv-back" data-act="tvBack" ${i===0?'disabled':''} aria-label="Previous credit"><span class="tv-push"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tv-lbl">BACK</span></button><span class="tv-ch" aria-hidden="true">CH 3</span></div></div>
-   <div class="tv-foot"><div class="tv-dots">${CREDITS.map((_,k)=>`<i class="${k===i?'on':k<i?'seen':''}"></i>`).join('')}</div>
+   <div class="tv-foot"><div class="tv-dots">${CREDITS.map((_,k)=>`<i class="${k===i?'on':k<i?'seen':''}"></i>`).join('')}</div>${last?'':`<div class="tv-skip-row"><button class="btn tv-skip" data-act="tvSkip">Skip intro →</button></div>`}
    </div></div>`;}
 
 /* "Now airing": the greenlit movie lands on the same TV as the opening credits */
@@ -1630,7 +1638,7 @@ function vIntro(){
   const tv=g.version==='marco';
   return `<div class="round-head"><div class="eyebrow">Now presenting</div><h2>${tv?'Opening credits':esc(c.title)}</h2>${slrow('Director: you &amp; your friends','—',1)}</div>
   ${c.openingCue?`<div class="cue"><span class="cue-l">Host cue</span>${esc(c.openingCue)}</div>`:''}
-  ${tv?tvHTML()+`<p class="small center" style="color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);margin:8px 0 14px">${isHost()?'Tap FWD through the credits. On a TV? Read them out loud for the room.':'Tap FWD to watch along. The director starts Round 1.'}</p>`:`<div class="paper cream" style="font-size:17px;line-height:1.55">${nl2p(c.intro)}</div>`}
+  ${tv?tvHTML()+`<p class="small center" style="color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);margin:8px 0 14px">${isHost()?'The credits roll on their own. Skip ahead anytime.':'The credits roll on their own. The director starts Round 1.'}</p>`:`<div class="paper cream" style="font-size:17px;line-height:1.55">${nl2p(c.intro)}</div>`}
   ${false?`<div class="paper"><div class="eyebrow">The formula</div><h3>Her story, every single time</h3>
    <ol class="beats">${[['Her name','Round 1','Something festive. Possibly a spice.'],['Her job','Round 2','Impressive in the city. Baffling in a town of 400.'],['Why she came home','Round 3','A will, a bakery, a fiancé who does not exist.'],['The man in flannel','Round 4','A meet-cute, ideally involving a collision.'],['The twist','Round 5','Everything is ruined. Briefly.'],['The pitch','Finale','Snow. Kiss. Credits.']].map(([a,b,d])=>`<li><b>${a}</b><span class="tag">${b}</span><div class="small muted">${d}</div></li>`).join('')}</ol>
    <p class="small" style="margin:10px 0 0"><b>Everyone plays her, no matter who you are.</b> That's the joke.</p></div>`:''}
@@ -1765,6 +1773,7 @@ function poolContent(base){const c=clone(base||MARCO);const mix=(a,b,n)=>{const 
 function bonusFor(ids,pick){return null;/* retired: the twist is now one of the player's own answers */const b=shuffle(BANK.generic.slice());const o={};
   ids.forEach((id,k)=>{const pk=pick&&pick[id];if(!pk||!pk.length||Math.random()<.5)return;o[id]=b[k%b.length];if(pk.length>1)pk.splice(Math.floor(Math.random()*pk.length),1);});return o;}
 function twistBonus(pid){const g=S.game;return (g&&g.twistBonus&&g.twistBonus[pid])||'';}
+function twLabel(){return C().pooled?'Exaggerated Plot Point':'The twist';}
 function frameOf(i){const c=C();if(c.twistFrames)return c.twistFrames[i]||'';return c.twistQuestions.length===4?TWIST_FRAMES[i]||'':'';}
 function slotOf(i){const c=C();if(c.twistSlots)return c.twistSlots[i];return MARCO.twistQuestions.indexOf(c.twistQuestions[i]);}
 const TWIST_FRAMES=['at the holiday party, disaster: ','at Christmas dinner, a secret comes out: ','under the tree, the worst gift: ','the family tradition nobody warned her about: '];
@@ -1824,7 +1833,7 @@ function envModalHTML(pid){const g=S.game,p=S.players[pid]||{};const src=g.twist
 function vSoloTwist(sp,sl){const g=S.game;const pick=g.twistPick&&g.twistPick[sp.id];
   if(g.twists&&pick&&!(S.ui.envOpen&&S.ui.envOpen[sp.id]))Array.from({length:pick.length+(twistBonus(sp.id)?1:0)}).forEach((_,k)=>envState(sp.id)[k]=true);
   if(C().pooled)return envelopesHTML(sp.id,sl.answers||[],g.twists?pick:null,'');
-  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${C().pooled?'Surprise! The studio picked one of your survey answers and blew it way out of proportion. It’s now your Exaggerated Plot… Twist, and you have to mention it at least twice in your summary!':'Surprise! The studio took your survey answers literally. They’re now major plot points you have to work into your summary!'}</p></div>
+  return `<div class="round-head"><div class="eyebrow">Round 5 of 5 · Chapter 5 of her story</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${C().pooled?'Surprise! The studio picked one of your survey answers and blew it way out of proportion. It’s now your Exaggerated Plot Point, and you have to mention it at least twice in your summary!':'Surprise! The studio took your survey answers literally. They’re now major plot points you have to work into your summary!'}</p></div>
    ${envelopesHTML(sp.id,sl.answers||[],g.twists?pick:null,'')}`;}
 function vH2HTwist(){const g=S.game,me=meP();
   const head=(sub)=>`<div class="round-head"><div class="eyebrow">Round 5 of 5 · Head to Head</div><h2>${esc(ROUNDS.twist.title)}</h2><p>${sub}</p></div>`;
@@ -1833,7 +1842,7 @@ function vH2HTwist(){const g=S.game,me=meP();
   const giver=S.players[g.twists[me.id]]||{name:'someone'};const sl=S.slips[g.twists[me.id]]||{};const ans=sl.answers||[];
   if(me.rd==='twist')return head('Your twist is locked in.')+waitCard('Waiting for the others to read their twists','Ready','Still reading');
   if(C().pooled)return envelopesHTML(me.id,ans,g.twistPick&&g.twistPick[me.id],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="h2hReady">To the writers’ room →</button></div>`);
-  return head(`Plot twist: the studio mixed up the comment cards, and it took <b>${esc(poss(giver.name))}</b> notes literally. ${C().pooled?'It picked one and blew it way out of proportion. That’s your Exaggerated Plot… Twist: mention it at least twice in your pitch.':'Surprise! These are now major plot points you have to work into your pitch.'}`)+
+  return head(`Plot twist: the studio mixed up the comment cards, and it took <b>${esc(poss(giver.name))}</b> notes literally. ${C().pooled?'It picked one and blew it way out of proportion. That’s your Exaggerated Plot Point: mention it at least twice in your pitch.':'Surprise! These are now major plot points you have to work into your pitch.'}`)+
    envelopesHTML(me.id,ans,g.twistPick&&g.twistPick[me.id],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="h2hReady">To the writers’ room →</button></div>`);}
 function twistBlurb(){return S.game&&S.game.solo?'Every holiday movie needs drama before the happy ending. Answer these, then work every answer into your pitch.':ROUNDS.twist.blurb;}
 function vTwist(){
@@ -1874,13 +1883,13 @@ function timerCtl(name){
 function vPrep(){
   if(S.game.h2h)return vH2HPrep();
   const ps=plist();const mine=S.store.online&&!isHost()?ps.filter(p=>p.controller===S.myUid):ps;
-  return `<div class="round-head"><div class="eyebrow">The writers' room</div><h2>Write your pitch</h2><p>Combine all your elements (your name, your job, your crisis, your hunk and your twist) into a blockbuster Christmas movie pitch. Use every detail from your slip, then add as much extra drama as you like.</p>${slrow('The writers\' room',6,1)}</div>
+  return `<div class="round-head"><div class="eyebrow">The writers' room</div><h2>Write your pitch</h2><p>${C().pooled?'Stitch every plot point into one holiday movie. Her job, her reason for going home and her hunk should all collide, and your Exaggerated Plot Point should keep crashing the party.':'Stitch every plot point into one holiday movie. Her job, her reason for going home, her hunk and the twist should all collide. Use every detail, then add as much drama as you like.'}</p>${slrow('The writers\' room',6,1)}</div>
   <div class="timer" data-timer="prep">${fmt(timerOf(S.game.prep))}</div>${timerCtl('prep')}
   ${(()=>{const open=S.ui.pitchFor&&S.players[S.ui.pitchFor]?S.ui.pitchFor:(S.store.online&&!isHost()&&mine.length===1?mine[0].id:null);
     return (open?pitchForm({id:open,...S.players[open]}):'')+`<div class="mcards" style="margin-top:16px">${mine.filter(p=>p.id!==open).map(p=>movieCard(p)+(canAct(p)?`<div class="tctl row" style="justify-content:center;margin:-6px 0 6px"><button class="btn ${S.game.solo?'primary':'small gold'}" data-act="openPitch" data-id="${p.id}">${S.game.solo?(p.pitch&&p.pitch.title?'Keep writing your pitch!':'Write your pitch!'):`${p.pitch&&p.pitch.title?'Edit':'Write'} ${poss(p.name)} pitch`}</button></div>`:'')).join('')}</div>`;})()}`;
 }
 function vH2HPrep(){const me=meP();
-  const head=`<div class="round-head"><div class="eyebrow">The writers’ room · Head to Head</div><h2>Write your pitch</h2><p>Same rules as always: use what fate handed you, especially the twist you didn’t write. The studio reads every pitch and picks one winner.</p>${slrow('The writers\' room',6,1)}</div>`;
+  const head=`<div class="round-head"><div class="eyebrow">The writers’ room · Head to Head</div><h2>Write your pitch</h2><p>Stitch every plot point into one holiday movie, especially the Exaggerated Plot Point you didn’t write. The studio reads every pitch and picks one winner.</p>${slrow('The writers\' room',6,1)}</div>`;
   if(!me)return head+waitCard('The writers are writing','Sent','Writing');
   if(me.rd==='prep')return head+waitCard('Your pitch is with the studio','Sent it in','Still writing')+`<p class="center"><button class="link" data-act="h2hUnsend">Wait, I want to change something</button></p>`;
   return head+pitchForm({id:me.id,...me})+`<div class="paper center"><p class="small muted" style="margin:0 0 10px">When you send it, it’s locked in. The verdict comes once everyone’s pitch is in.</p><button class="btn primary" data-act="h2hSubmit">Send it to the studio →</button></div>`;}
@@ -1904,12 +1913,29 @@ function vVote(){
   <div class="paper"><h3>Ballots</h3><ul class="plist">${ps.map(p=>`<li><span class="dot" style="background:${p.color}"></span><span class="pname">${esc(p.name)}</span><span class="spacer"></span>${S.votes[p.id]?'<span class="done-badge">✓ Voted</span>':canAct(p)?`<button class="btn small" data-act="openVote" data-id="${p.id}">Vote</button>`:'<span class="small muted">Deciding…</span>'}</li>`).join('')}</ul></div>`;
 }
 function tally(){const t={};Object.entries(S.votes).forEach(([vid,v])=>{if(S.players[vid]&&v&&S.players[v.target])t[v.target]=(t[v.target]||0)+1;});return t;}
+/* Head to Head table read: everyone reads every pitch, one at a time, before any verdict */
+function readCard(p,k,n){const pp=p.pitch||{};
+  return `<article class="paper script hofpitch readcard"><span class="sc-brad t" aria-hidden="true"></span><span class="sc-brad b" aria-hidden="true"></span>
+   <div class="sc-top"><span class="small muted">Pitch ${k+1} of ${n}</span><span class="sc-pg">${k+1}.</span></div>
+   <div class="sc-ttl">${esc(pp.title||'Untitled Holiday Movie')}</div>${pp.tagline?`<div class="hof-tag">${esc(pp.tagline)}</div>`:''}
+   <div class="sc-by">written by<br>${esc(p.name)}${p.controller===S.myUid?' (you)':''}</div>
+   <div class="sc-fade">FADE IN:</div><div class="hof-plot">${nl2p(pp.plot||'(The writer is still thinking about it.)')}</div><div class="hof-end">FADE OUT.</div></article>`;}
+function vH2HRead(){const g=S.game,me=meP();const ps=plist();
+  const ord=ps.filter(p=>!me||p.id!==me.id).concat(me?[ps.find(p=>p.id===me.id)].filter(Boolean):[]);
+  const key=(g.code||'')+(g.createdAt||'');if(S.ui.readKey!==key){S.ui.readKey=key;S.ui.readIdx=0;}
+  const n=ord.length,i=Math.max(0,Math.min(S.ui.readIdx||0,n-1));const done=me&&me.rd==='read';
+  const head=`<div class="round-head"><div class="eyebrow">Head to Head · the table read</div><h2>Read every pitch</h2><p>Before the studio weighs in, enjoy each other’s movies. No scores yet. When you’ve read them all, tell the studio you’re ready.</p>${slrow('The table read',7,1)}</div>`;
+  const nav=`<div class="read-nav"><button class="btn" data-act="readNav" data-d="-1" ${i===0?'disabled':''}>← Previous</button><div class="read-dots">${ord.map((_,k)=>`<i class="${k===i?'on':k<i?'seen':''}"></i>`).join('')}</div><button class="btn ${i<n-1?'gold':''}" data-act="readNav" data-d="1" ${i>=n-1?'disabled':''}>Next →</button></div>`;
+  const foot=!me?waitCard('Everyone is reading','Ready','Reading'):done?waitCard('You’re ready for the verdict','Ready','Still reading'):`<div class="paper center"><p class="small muted" style="margin:0 0 10px">${i>=n-1?'That’s every pitch.':'Take your time. The verdict waits for everyone.'}</p><button class="btn ${i>=n-1?'primary':''}" data-act="readReady">I’m ready for the verdict →</button></div>`;
+  return head+nav+(ord[i]?readCard(ord[i],i,n):'')+nav+foot;}
+A_LATE.push(()=>{A.readNav=el=>{S.ui.readIdx=(S.ui.readIdx||0)+(+el.dataset.d);render();const c=document.querySelector('.readcard');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});};
+A.readReady=async()=>{await markReady('read');window.scrollTo(0,0);};});
 function vH2HResults(){const g=S.game,R=g.h2hRes;const me=meP();
   if(!R)return `<div class="paper center"><span class="spin-ld"></span> The studio is reading every pitch…</div>`;
   const W=S.players[R.winner]||{name:'?'};const wt=(W.pitch&&W.pitch.title)||'Untitled';
   const memo=(cls,from,big,sub)=>`<div class="ko-note ${cls}" role="note"><span class="ko-tape" aria-hidden="true"></span><div class="ko-from">${from}</div><div class="ko-big">${big}</div><div class="ko-sub">${sub}</div><div class="ko-sig">— The Network</div></div>`;
   const iWon=me&&me.id===R.winner;
-  const head=`<div class="round-head"><div class="eyebrow">Head to Head · the studio’s verdict</div><h2>And the greenlight goes to…</h2>${slrow('That\'s a wrap',9,1)}</div>`;
+  const head=`<div class="h2h-winbanner" role="status"><div class="hwb-k">And the greenlight goes to…</div><div class="hwb-name">${esc(W.name)}</div><div class="hwb-wins">${iWon?'You win!':'Wins!'}</div><div class="hwb-t">for “${esc(wt)}”</div></div>`;
   const tvw=S.players[R.winner]?airingTV(W):'';
   const win=tvw+memo('','Memo from the studio',esc(W.name)+'!',`for “${esc(wt)}”. ${iWon?'That’s you. Production starts Monday.':'The studio has spoken.'}`);
   const mine=me&&!iWon?memo('pink','Pink slip · '+esc((me.pitch&&me.pitch.title)||'your movie'),'Not this year','Don’t take it personally. Your movie is still a classic in our hearts.'):'';
@@ -1995,7 +2021,7 @@ function movieCard(p,withPoster,bigPitch){
   <dl><dt>Holiday calling</dt><dd>${p.career!=null?esc(c.careers[p.career]):'<span class="unk">TBD</span>'}</dd>
   <dt>Reason for coming home</dt><dd>${m?`<b>${esc(m.title)}</b><br><span class="small">${esc(m.text)}</span>`:'<span class="unk">TBD</span>'}</dd>
   <dt>Love interest</dt><dd>${h?`<b>${esc(h.title)}</b>${h.line||h.redflag?`<br><span class="small">${[h.line?`<i>"${esc(h.line)}"</i>`:'',h.redflag?`Red flag: ${esc(h.redflag)}`:''].filter(Boolean).join(' · ')}</span>`:''}`:'<span class="unk">TBD</span>'}</dd>
-  <dt>The twist</dt><dd>${showTwist?(c.twistQuestions.map((q,i)=>String(slip.answers[i]||'').trim()?`<div class="tw"><i>${esc(q)}</i>${esc(slip.answers[i])}</div>`:'').join('')+(twistBonus(p.id)?`<div class="tw"><i>The studio’s own idea</i>${esc(twistBonus(p.id))}</div>`:'')||'<span class="unk">No twist answers</span>'):`<span class="unk">${twistMode()==='paperHat'&&g.phase!=='twist'?'On their paper slip':'Still in the hat'}</span>`}</dd></dl>
+  <dt>${twLabel()}</dt><dd>${showTwist?(c.twistQuestions.map((q,i)=>String(slip.answers[i]||'').trim()?`<div class="tw"><i>${esc(q)}</i>${esc(slip.answers[i])}</div>`:'').join('')+(twistBonus(p.id)?`<div class="tw"><i>The studio’s own idea</i>${esc(twistBonus(p.id))}</div>`:'')||'<span class="unk">No twist answers</span>'):`<span class="unk">${twistMode()==='paperHat'&&g.phase!=='twist'?'On their paper slip':'Still in the hat'}</span>`}</dd></dl>
   ${withPoster?`<div style="padding:0 16px 16px" class="row">${p.poster?`<button class="btn small gold" data-act="showPoster" data-id="${p.id}">View poster</button>`:''}${S.caps.sample&&canAct(p)?`<button class="btn small ${p.poster?'':'gold'}" data-act="makePoster" data-id="${p.id}" ${S.ui.posterBusy===p.id?'disabled':''}>${S.ui.posterBusy===p.id?'<span class="spin-ld"></span>Designing…':(p.poster?'Remake poster':'Make my movie poster')}</button>`:''}</div>`:''}
   </div>`;
 }
@@ -2033,6 +2059,9 @@ document.addEventListener('focusin',e=>{if(isField(e.target))document.body.class
 document.addEventListener('focusout',e=>{if(isField(e.target))setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('typing');},80);});
 function closeModal(){$('#modal').classList.remove('show');document.documentElement.classList.remove('modal-open');lockScroll(false);setTimeout(svyNudge,50);$('#sheet').classList.remove('wide');if(S.ui.pop){S.ui.pop=null;render();}}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+/* Name reveal: one of these, fixed per player so it doesn't change on re-render */
+const STAR_LINES=['Deck the halls, here’s your star: {N}!','Hark! The herald angels sing… {N}!','Santa checked his list twice. It says {N}.','Unwrap your leading lady: {N}!','Fresh out of the snow globe, it’s {N}!','Ring the sleigh bells for {N}!','The star on top of this tree? {N}.','Mistletoe, meet {N}.','Somewhere, a scented candle was just named {N}.','Starring, in her own holiday miracle… {N}!'];
+function starLine(p,nm){let h=0;const s=String(p.id||nm);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return STAR_LINES[h%STAR_LINES.length].replace('{N}',nm);}
 function revealHTML(key,p){
   const c=C();
   if(key==='name'){const nm=fullName(p)||'';return `<div class="eyebrow">Introducing</div>
@@ -2040,9 +2069,9 @@ function revealHTML(key,p){
    <span class="cb-post l"></span><span class="cb-post r"></span>
    <div class="cb-canvas"><span class="cb-star" aria-hidden="true">&#9733;</span><span class="cb-name" id="cbName">${esc(nm)}</span></div>
    <span class="cb-rail"></span></div>
-  <p class="cb-line">A star (of Bethlehem) is born!</p>`;}
+  <p class="cb-line">${esc(starLine(p,nm))}</p>`;}
   if(key==='career'){const i=p.career;return `<div class="eyebrow">${poss(p.name)} holiday calling</div><div class="row" style="margin:12px 0">${mechOf('career').style==='cards'?`<div class="pcard ${i%2===0?'red':''}" style="width:90px;cursor:default"><span class="rk">${RANKS[i]||i+1}${SUITS[i%4]}</span></div>`:`<div class="job-tile">${jobIcon(jobIconKey(c.careers[i],i))}</div>`}<div class="reveal-title" style="flex:1">${esc(c.careers[i])}</div></div><p class="muted">Is it your true calling, or the very career you left the big city to escape?</p>`;}
-  if(key==='motive'){const m=c.motives[p.motive];return `<div class="eyebrow">${poss(p.name)} Christmas motive</div><div class="reveal-place">${esc(m.place)}</div><div class="reveal-title">${esc(m.title)}</div><p>${esc(m.text)}</p>`;}
+  if(key==='motive'){const m=c.motives[p.motive];return `<div class="eyebrow">${poss(p.name)} Christmas motive</div><div class="reveal-title">${esc(m.title)}</div><p>${esc(m.text)}</p>`;}
   if(key==='hunk'){const h=c.hunks[p.hunk];return `<div class="eyebrow">${poss(p.name)} holiday hunk</div>${hunkPhoto(p.hunk)?`<figure class="headshot"><img src="${hunkPhoto(p.hunk)}" alt="${esc(h.title)}" width="480" height="600"><figcaption>Headshot on file</figcaption></figure>`:`<img class="pix hunk-portrait" src="${hunkPix(p.hunk)}" alt="" width="120" height="120">`}<div class="reveal-title">${esc(h.title)}</div>${h.line?`<div class="quote">"${esc(h.line)}"</div>`:''}${h.backstory?`<div class="kv"><b>Backstory</b>${esc(h.backstory)}</div>`:''}${h.vibe?`<div class="kv"><b>Vibe</b>${esc(h.vibe)}</div>`:''}${h.redflag?`<div class="kv"><b>Red flag</b>${esc(h.redflag)}</div>`:''}${h.verdict?`<div class="kv"><b>The verdict</b>${esc(h.verdict)}</div>`:''}`;}
   return '';
 }
@@ -2099,8 +2128,8 @@ A.qmBack=()=>{S.ui.qmSolo=false;if(S.ui.soloCustom){S.ui.soloCustom=false;closeM
 A.qmSolo=()=>{S.ui.qmSolo=true;$('#sheet').innerHTML=quickMenuHTML();setTimeout(()=>{const i=$('#soloName');if(i)i.focus();},50);};
 A.qmPrint=async()=>{closeModal();await A.printPlay();};
 A.quickOnline=()=>{if(S.busy)return;if(!S.caps.db){toast('Online games need this page opened from the website or Claude.');return;}closeModal();S.draft=newDraft('marco');S.draft.quick=true;S.draft.mechanics={...DIGITAL_MECH};S.draft.playMode='online';A.createGame();};
-A.quickH2H=()=>{if(S.busy)return;if(!S.caps.db){toast('Head to Head needs this page opened from the website or Claude.');return;}closeModal();S.draft=newDraft('marco');S.draft.quick=true;S.draft.h2h=true;S.draft.mechanics={...DIGITAL_MECH};S.draft.playMode='online';S.ui.tvFrame=0;A.createGame();};
-A.startSolo=async()=>{if(S.busy)return;S.ui.tvFrame=0;const name=(($('#soloName')||{}).value||'').trim()||'You';closeModal();S.ui.qmSolo=false;
+A.quickH2H=()=>{if(S.busy)return;if(!S.caps.db){toast('Head to Head needs this page opened from the website or Claude.');return;}closeModal();S.draft=newDraft('marco');S.draft.quick=true;S.draft.h2h=true;S.draft.mechanics={...DIGITAL_MECH};S.draft.playMode='online';S.ui.tvFrame=0;S.ui.tvManual=false;A.createGame();};
+A.startSolo=async()=>{if(S.busy)return;S.ui.tvFrame=0;S.ui.tvManual=false;const name=(($('#soloName')||{}).value||'').trim()||'You';closeModal();S.ui.qmSolo=false;
   if(S.ui.soloCustom&&S.draft){S.ui.soloCustom=false;S.draft.solo=true;S.draft.quick=false;}else{S.draft=newDraft('marco');S.draft.quick=true;S.draft.solo=true;}S.draft.mechanics={...DIGITAL_MECH};S.draft.playMode='local';
   await A.createGame();if(!S.store||!S.game)return;
   await S.store.setPlayer('p'+rid(8),{name,controller:S.myUid,joinedAt:Date.now(),color:COLORS[0]});
@@ -2140,7 +2169,7 @@ function heuristicVerdict(p){
   if(!checks.name)B.push('We never really got to know her. Let her be the star.');else if(!checks.career)B.push('Her job kind of disappears. Make it cause her problems.');
   if(checks.motive)W.push('The reason she goes home gives the whole thing a heartbeat.');else B.push('We’re fuzzy on why she went home. Give the trip some stakes.');
   if(checks.hunk)W.push('The love interest earns his screen time.');else B.push('The love interest needs more screen time. Make us swoon.');
-  if(twOnce)B.unshift('Your Exaggerated Plot… Twist only came up once. Blow it out of proportion: the studio wants it everywhere.');
+  if(twOnce)B.unshift('Your Exaggerated Plot Point only came up once. Blow it out of proportion: the studio wants it everywhere.');
   else if(twOk)W.push('The twist landed. We gasped, then we laughed.');else if(twAny)B.push('Only part of the twist made it in. Lean into the rest of it; it’s the best part.');else if(twK.length)B.push('The twist got lost in the snow. That’s the best part. Use it.');
   const knockout=effort&&used===total&&plot.length>=500||effort&&plot.length>=900&&used>=total-1;
   const liked=W.length?shuffle(W).slice(0,3).join(' '):'You showed up, and in this business that counts for something.';
@@ -2492,7 +2521,7 @@ async function myUid(){
 function markReady(ph){const me=meP();if(me&&me.rd!==ph)return S.store.updatePlayer(me.id,{rd:ph});}
 function waitCard(lead,doneLbl,waitLbl){const ps=plist();const g=S.game;
   return `<div class="paper center h2h-wait"><div class="eyebrow">Head to Head</div><h3>${esc(lead)}</h3><ul class="h2h-list">${ps.map(p=>{const ok=p.rd===g.phase;return `<li class="${ok?'ok':''}"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.controller===S.myUid?' (you)':''}<span class="spacer"></span><span class="small">${ok?esc(doneLbl):esc(waitLbl)}</span></li>`;}).join('')}</ul><p class="small muted" style="margin:10px 0 0">The next scene starts on its own when everyone’s ready.</p></div>`;}
-const H2H_NEXT={intro:'name',name:'career',career:'motive',motive:'hunk',hunk:'twist',twist:'prep'};
+const H2H_NEXT={intro:'name',name:'career',career:'motive',motive:'hunk',hunk:'twist',twist:'prep',prep:'read'};
 async function h2hTick(){const g=S.game;if(!g||!g.h2h||!isHost()||S.ui.h2hBusy)return;const ps=plist();if(ps.length<2)return;
   try{
     if(g.phase==='twist'&&!g.twists){S.ui.h2hBusy=true;
@@ -2500,7 +2529,7 @@ async function h2hTick(){const g=S.game;if(!g||!g.h2h||!isHost()||S.ui.h2hBusy)r
       const bo=bonusFor(ps.map(p=>p.id),pick);await S.store.updateGame({twists:tw,twistPick:pick,twistBonus:bo});return;}
     const all=ps.every(p=>p.rd===g.phase);if(!all)return;
     if(H2H_NEXT[g.phase]){S.ui.h2hBusy=true;await S.store.updateGame({phase:H2H_NEXT[g.phase]});return;}
-    if(g.phase==='prep'&&!g.h2hRes){S.ui.h2hBusy=true;await S.store.updateGame({h2hRes:h2hJudge(),phase:'results'});}
+    if(g.phase==='read'&&!g.h2hRes){S.ui.h2hBusy=true;await S.store.updateGame({h2hRes:h2hJudge(),phase:'results'});}
   }catch(e){console.warn(e);}finally{S.ui.h2hBusy=false;}}
 function h2hScore(v,p){const pp=p.pitch||{};const ch=v.checks||{};const tot=Object.keys(ch).length||1,used=Object.values(ch).filter(Boolean).length;const plot=(pp.plot||'').trim();
   return Math.round(used/tot*50+Math.min(plot.length,1500)/1500*30+((pp.title||'').trim()&&(pp.tagline||'').trim()?10:0)+(v.pass?5:0)+(v.knockout?10:0));}
@@ -2688,8 +2717,8 @@ A.menu=()=>{
    <button class="btn primary" data-act="closeModal">Close</button></div>`);
 };
 /* Solo has no casting call, pitches or voting: prep goes straight to the studio's verdict. */
-function gamePhases(){return S.game&&S.game.solo?PHASES.filter(p=>!['lobby','pitch','vote'].includes(p)):S.game&&S.game.h2h?PHASES.filter(p=>!['pitch','vote'].includes(p)):PHASES;}
-function phaseName(p){const solo=S.game&&S.game.solo;if(solo&&p==='prep')return 'The writers’ room';if(solo&&p==='results')return 'The studio’s verdict';if(solo&&p==='intro')return 'Opening credits';return ({lobby:'Casting call',intro:'Opening',prep:'Pitch prep',pitch:'Pitches',vote:'Voting',results:'Results'})[p]||(ROUNDS[p]?`Round ${ROUNDS[p].n}`:p);}
+function gamePhases(){return S.game&&S.game.solo?PHASES.filter(p=>!['lobby','pitch','vote','read'].includes(p)):S.game&&S.game.h2h?PHASES.filter(p=>!['pitch','vote'].includes(p)):PHASES.filter(p=>p!=='read');}
+function phaseName(p){const solo=S.game&&S.game.solo;if(solo&&p==='prep')return 'The writers’ room';if(solo&&p==='results')return 'The studio’s verdict';if(solo&&p==='intro')return 'Opening credits';return ({lobby:'Casting call',intro:'Opening',prep:'Pitch prep',read:'The table read',pitch:'Pitches',vote:'Voting',results:'Results'})[p]||(ROUNDS[p]?`Round ${ROUNDS[p].n}`:p);}
 A.jump=async el=>{closeModal();const to=el.dataset.to;const patch={phase:to};const g=S.game;
   if(g.solo&&to==='results')return soloSubmit();
   if(g.solo&&g.phase==='results'&&to==='prep')return A.soloRewrite();
@@ -3011,6 +3040,9 @@ function dictStart(pid){if(!SR)return;if(DICT)dictStop();
     return r;};
   d.rec=mk();DICT=d;try{d.rec.start();}catch(e){DICT=null;toast("Couldn't start the microphone.",4000);return;}
   dictRefreshBtn();}
+/* Gray example first line, built from this player's own plot points */
+function plotHint(b,p){const nm=b.full||p.name||'Our heroine';const job=String(b.career||'big-city hotshot').replace(/^(the|a|an)\s+/i,'').toLowerCase();const art=/^[aeiou]/i.test(job)?'an':'a';
+  return `e.g. ${nm} is ${art} ${job} who swore she'd never go home for Christmas. Then ${b.m?'“'+b.m.title+'” happens':'disaster strikes'}, and the only person who can help is ${b.h?b.h.title.replace(/^The /,'the '):'the last man she wants to see'}…\n\nTip: keep going for 4 to 6 sentences, and end with a kiss in the snow.`;}
 function pitchForm(p){
   const d=pitchDraft(p.id);const b=pitchBits(p);const c=C(),sl=slipOf(p);const U=x=>esc(String(x||'').toUpperCase());
   const tw=sl&&sl.answers?esc(twistText({id:p.id,...p})):'';
@@ -3018,20 +3050,24 @@ function pitchForm(p){
   const po=S.ui.ptOpen||(S.ui.ptOpen={});
   const pt=(k,lbl,head,body,dflt)=>{const open=k in po?po[k]:!!dflt;return body?`<details class="sc-pt" data-pt="${k}" ${open?'open':''}><summary><span class="sc-slug">${lbl}</span><span class="sc-head">${head}</span><span class="sc-more" aria-hidden="true"></span></summary><div class="sc-act">${body}</div></details>`:`<div class="sc-pt"><div class="sc-slug">${lbl}</div><div class="sc-act">${head}</div></div>`;};
   const her=pt('her','Our leading lady',`${U(b.full||p.name)}${p.career!=null?`, ${esc(b.career)}`:''}.`,'');
-  const why=b.m?pt('why','Why she goes home',`${esc(b.m.place)}: ${esc(b.m.title)}`,esc(b.m.text)):'';
+  const why=b.m?pt('why','Why she goes home',esc(b.m.title),esc(b.m.text)):'';
   const match=b.h?pt('match','Her match',esc(b.h.title),`${esc(capS(b.h.backstory))}${b.h.vibe?` ${esc(capS(b.h.vibe))}`:''}${b.h.line?`<br>Signature line: “${esc(String(b.h.line).replace(/^["“]|["”]$/g,''))}”`:''}${b.h.redflag?`<br>Red flag: ${esc(capS(b.h.redflag))}`:''}`):'';
-  const twist=pt('twist','The twist',tw||esc(twistMode()==='paperHat'?'(Check the paper slip you drew from the hat.)':'(Your twist shows up here once it’s drawn.)'),'');
+  const twist=pt('twist',twLabel(),tw||esc(twistMode()==='paperHat'?'(Check the paper slip you drew from the hat.)':'(Your twist shows up here once it’s drawn.)'),'');
   return `<div class="paper pitchsheet script"><span class="sc-brad t" aria-hidden="true"></span><span class="sc-brad b" aria-hidden="true"></span>
   <div class="sc-top"><button class="link small" data-act="closePitch">Close</button><span class="sc-pg">1.</span></div>
   <div class="sc-ttl">${poss(p.name)} Pitch Draft</div><div class="sc-by">written by<br>${esc(p.name)}</div>
   <div class="sc-fade">FADE IN:</div><div class="sc-pts-h">Your plot points</div>${her}${why}${match}${twist}
-  <p class="sc-note">Tap a plot point for the full story. Steal as much of it as you can. The twist is where the fun is.</p>
+  <div class="sc-howto"><div class="sc-howto-h">Notes from the studio</div><ul>
+   <li><b>Tie it together.</b> Every plot point needs a job. Make her career cause trouble back home, put the hunk in the middle of her crisis${C().pooled?', and bring the Exaggerated Plot Point back at least twice':', and work the twist in'}. Tap any plot point above for ideas to steal.</li>
+   <li><b>Keep it short.</b> A title, a one-line tagline and a plot of 4 to 6 sentences. About a minute out loud.</li>
+   <li><b>How the studio judges.</b> Did you use every plot point? Is there a real story, with a beginning, a middle and a kiss in the snow? Do the title and tagline sell it?${C().pooled?' Did the Exaggerated Plot Point show up more than once?':''} Use everything for a knockout.</li></ul>
+   <div class="sc-howto-end">Now go make mistletoe from the madness.</div></div>
   <div class="sc-field"><label for="pt_${p.id}">TITLE:</label>${sugBtn(`data-kind="pitchTitle" data-pid="${p.id}"`)}</div>
-  <input class="t ptitle-in" id="pt_${p.id}" data-k="pt_${p.id}" data-pitch="${p.id}" data-f="title" maxlength="80" placeholder="${esc(b.career)} for Christmas" value="${esc(d.title)}">
+  <input class="t ptitle-in" id="pt_${p.id}" data-k="pt_${p.id}" data-pitch="${p.id}" data-f="title" maxlength="80" placeholder="e.g. Mistletoe &amp; Mortgages" value="${esc(d.title)}">
   <div class="sc-field"><label for="pg_${p.id}">TAGLINE:</label>${sugBtn(`data-kind="pitchTagline" data-pid="${p.id}"`)}</div>
-  <input class="t" id="pg_${p.id}" data-k="pg_${p.id}" data-pitch="${p.id}" data-f="tagline" maxlength="140" placeholder="The one-liner on the poster" value="${esc(d.tagline)}">
+  <input class="t" id="pg_${p.id}" data-k="pg_${p.id}" data-pitch="${p.id}" data-f="tagline" maxlength="140" placeholder="e.g. She came to foreclose. She stayed for the fruitcake." value="${esc(d.tagline)}">
   <div class="sc-field"><label for="pp_${p.id}">PLOT:</label>${sugBtn(`data-kind="pitchPlot" data-pid="${p.id}"`,'Start me off')}</div>
-  <textarea class="t sc-plot" id="pp_${p.id}" rows="8" data-k="pp_${p.id}" data-pitch="${p.id}" data-f="plot" placeholder="Act 1: arrives in town. Act 2: chaos. Act 3: a kiss in the snow, obviously.">${esc(d.plot)}</textarea>${dictateHTML(p.id)}
+  <textarea class="t sc-plot" id="pp_${p.id}" rows="8" data-k="pp_${p.id}" data-pitch="${p.id}" data-f="plot" placeholder="${esc(plotHint(b,p))}">${esc(d.plot)}</textarea>${dictateHTML(p.id)}
   <p class="sc-note">"Start me off" drafts a fill-in-the-blanks plot from your pieces. Replace anything in [brackets].</p>
   <div class="sc-fade r">CUT TO:</div>
   <div class="row" style="margin-top:6px">${S.game&&S.game.solo?`<button class="btn primary" data-act="soloSend" data-id="${p.id}">Send it to the studio →</button><span class="spacer"></span><button class="link small" data-act="savePitch" data-id="${p.id}">Save for later</button>`:`<button class="btn primary" data-act="savePitch" data-id="${p.id}">Save my pitch</button><span class="small muted">${p.pitch&&p.pitch.title?'Saved':'Not saved yet'}</span>`}</div></div>`;
@@ -3338,7 +3374,7 @@ function hofPitchHTML(x,admin){
   <div class="sc-ttl">${esc(x.title)}</div>${x.tagline?`<div class="hof-tag">${esc(x.tagline)}</div>`:''}
   <div class="sc-by">written by<br>${esc(x.credit||'Anonymous')}${x.city?`<br>${esc(x.city)}`:''}</div>
   ${admin&&(x.who||x.career||x.motive||x.hunk)?`<div class="ingredients"><dl>${row('Starring',esc(x.who))}${row('Holiday calling',esc(x.career))}${row('Coming home because',esc(x.motive))}${row('Falling for',x.hunk?esc(x.hunk)+(x.flag?` <span class="ing-flag">(red flag: ${esc(x.flag)})</span>`:''):'')}</dl>
-  ${tw.length?`<div class="ing-tw"><div class="ing-h">The twist</div><ul>${tw.map(t=>`<li><span class="ing-q">${esc(t.q)}</span> ${esc(t.a)}</li>`).join('')}</ul></div>`:''}</div>`:''}
+  ${tw.length?`<div class="ing-tw"><div class="ing-h">Exaggerated Plot Point</div><ul>${tw.map(t=>`<li><span class="ing-q">${esc(t.q)}</span> ${esc(t.a)}</li>`).join('')}</ul></div>`:''}</div>`:''}
   <div class="sc-fade">FADE IN:</div><div class="hof-plot">${nl2p(x.plot)}</div><div class="hof-end">FADE OUT.</div>${admin?`<div class="small muted" style="margin-top:6px">${x.likes||0} like${x.likes===1?'':'s'}</div>`+admin:hofLikeBtn(x)}</article>`;}
 /* Likes: one per pitch per browser (remembered locally); the server only keeps the count. */
 function hofLiked(){try{return JSON.parse(localStorage.getItem('hof_likes')||'{}');}catch(e){return S.ui.hofLiked||(S.ui.hofLiked={});}}
@@ -3457,7 +3493,11 @@ function tvShow(i){S.ui.tvFrame=i;
   scr.classList.remove('flick');void scr.offsetWidth;scr.classList.add('flick');
   setTimeout(()=>{const host=document.querySelector('.tvset');if(host)host.outerHTML=tvHTML();const nw=document.querySelector('.tvset');if(nw){nw.classList.add('enter');}},140);}
 A.tvTap=()=>{const i=S.ui.tvFrame||0;if(i>=CREDITS.length-1)return A.tvGo();tvShow(i+1);};
-A.tvBack=()=>{const i=S.ui.tvFrame||0;if(i>0)tvShow(i-1);};
+A.tvBack=()=>{S.ui.tvManual=true;const i=S.ui.tvFrame||0;if(i>0)tvShow(i-1);};
+A.tvSkip=()=>{const last=CREDITS.length-1;if(S.game&&(S.game.solo||H2H()||isHost()))return A.tvGo();tvShow(last);};
+/* credits roll on their own, ~3 seconds a scene, and stop on the title card */
+setInterval(()=>{if(!S.game||S.game.phase!=='intro'||S.ui.tvManual||document.hidden)return;if(!document.querySelector('.tvset'))return;if(document.documentElement.classList.contains('modal-open'))return;
+  const i=S.ui.tvFrame||0;if(i<CREDITS.length-1)tvShow(i+1);},3200);
 A.tvGo=()=>{if(!S.game||S.game.phase!=='intro')return;if(H2H()){markReady('intro');return;}if(!S.game.solo&&!isHost()){toast('That’s the credits. The director will start Round 1.');return;}A.advance({dataset:{to:'name'}});};
 
 /* notes for the studio (suggestions) */
