@@ -1562,10 +1562,10 @@ function hostBar(){
   const g=S.game;if(!isHost())return '';
   if(g.h2h){if(g.phase!=='lobby')return '';const n=plist().length;
     return `<div class="footer-bar"><div class="in"><span class="small">${n} of 3 in the cast${n<2?' · need 2':''}</span><span class="spacer"></span><button class="btn primary small" data-act="advance" data-to="intro" ${n<2||n>3?'disabled':''}>Roll the opening credits →</button></div></div>`;}
-  const nxt={lobby:['Roll the opening credits','intro'],intro:[g.solo?"Let's meet our leading lady":'Start Round 1','name'],name:['On to Round 2','career'],career:['On to Round 3','motive'],motive:['On to Round 4','hunk'],hunk:['On to the twist','twist'],twist:['Start pitch prep','prep'],prep:g.solo?['Send it to the studio','results']:['Start the pitches','pitch'],pitch:g.solo?['Send it to the studio','results']:['Open voting','vote'],vote:['Reveal the winner','results']}[g.phase];
+  const nxt={lobby:['Roll the opening credits','intro'],intro:[g.solo?"Let's meet our leading lady (Round 1)":'Start Round 1','name'],name:['On to Round 2','career'],career:['On to Round 3','motive'],motive:['On to Round 4','hunk'],hunk:['On to the twist','twist'],twist:['Write your pitch','prep'],prep:g.solo?['Send it to the studio','results']:['Start the pitches','pitch'],pitch:g.solo?['Send it to the studio','results']:['Open voting','vote'],vote:['Reveal the winner','results']}[g.phase];
   if(!nxt)return '';
   let status='';const ps=plist();
-  if(ROUND_KEYS.includes(g.phase)){const n=ps.filter(p=>isDone(p,g.phase)).length;status=`${n}/${ps.length} done`;}
+  if(ROUND_KEYS.includes(g.phase)){const n=ps.filter(p=>isDone(p,g.phase)).length;status=g.solo?(n?'Done ✓':'Not picked yet'):`${n} of ${ps.length} player${ps.length===1?'':'s'} done`;}
   if(g.phase==='twist'&&g.solo){status=g.twists?'Twist drawn':'';}else if(g.phase==='twist'){status=twistMode()==='paperHat'?`Paper slips · ${ps.filter(p=>p.drawnSlip).length}/${ps.length} typed in`:g.twists?'Twists drawn':`${Object.keys(S.slips).filter(id=>S.players[id]).length}/${ps.length} slips in`;}
   if(g.phase==='vote'){status=`${Object.keys(S.votes).filter(id=>S.players[id]).length}/${ps.length} voted`;}
   if(g.phase==='lobby')status=`${ps.length} in the cast`;
@@ -1654,19 +1654,19 @@ function vRound(key){
   if(!acting&&!isHost()&&mine.length===1&&!isDone(mine[0],key))acting=mine[0].id;
   if(g.h2h)return vH2HRound(key);
   const ap=acting?ps.find(p=>p.id===acting):null;
-  return `<div class="round-head"><div class="eyebrow">Round ${r.n} of 5 · Chapter ${r.n} of her story</div><h2>${esc(r.title)}</h2><p>${esc(r.blurb)}</p>${slrow('Director: you &amp; your friends',r.n,1)}</div>
+  return `<div class="round-head"><div class="eyebrow">Round ${r.n} of 5 · Chapter ${r.n} of her story</div><h2>${esc(rTitle(key))}</h2><p>${esc(rBlurb(key))}</p>${slrow('Director: you &amp; your friends',r.n,1)}</div>
   ${g.cues&&g.cues[key]?`<div class="cue"><span class="cue-l">Host cue</span>${esc(g.cues[key])}</div>`:''}
   ${g.solo?'':`<div class="paper cream"><div class="mech"><div class="ico">${ic(m.icon)}</div><div><b>${esc(m.label)}</b>${m.prop&&g.mechanics[key]!=='custom'?` <span class="tag">${esc(m.prop)}</span>`:''}<p class="small" style="margin:4px 0 0">${esc(instr)}</p></div></div></div>`}
-  ${g.solo&&ps[0]?(isDone(ps[0],key)?`<div class="paper center solo-done"><div class="eyebrow">You got</div><div class="reveal-title" style="margin:6px 0 10px">${esc(resultLabel(key,ps[0]))}</div><button class="btn small" data-act="showReveal" data-key="${key}" data-id="${ps[0].id}">See it again</button></div>`+soloSurvey(key):vPicker(key,ps[0])):`${ap?vPicker(key,ap):''}
+  ${g.solo&&ps[0]?(isDone(ps[0],key)?`<div class="paper center solo-done"><div class="eyebrow">You got</div><div class="reveal-title" style="margin:6px 0 10px">${esc(resultLabel(key,ps[0]))}</div><button class="btn small" data-act="showReveal" data-key="${key}" data-id="${ps[0].id}">${key==='motive'||key==='hunk'?'Read the full story':'See it again'}</button></div>`+soloSurvey(key):vPicker(key,ps[0])):`${ap?vPicker(key,ap):''}
   <div class="paper"><h3>${ap?'Everyone else':'Whose turn?'}</h3><ul class="plist">${ps.map(p=>{const done=isDone(p,key);const res=resultLabel(key,p);
     return `<li><span class="dot" style="background:${p.color}"></span><div><div class="pname">${esc(p.name)}</div>${done?`<div class="pres">${esc(res)}</div>`:''}</div><span class="spacer"></span>
     ${done?`<button class="link small" data-act="showReveal" data-key="${key}" data-id="${p.id}">See</button>${isHost()?`<button class="link small" data-act="redo" data-key="${key}" data-id="${p.id}">Redo</button>`:''}`:canAct(p)?`<button class="btn small ${p.id===acting?'gold':''}" data-act="takeTurn" data-id="${p.id}">${p.id===acting?'Up now':'Take turn'}</button>`:'<span class="small muted">Waiting…</span>'}</li>`;}).join('')}</ul></div>`}`;
 }
 function vH2HRound(key){const g=S.game,r=ROUNDS[key],me=meP();const bi=ROUND_KEYS.indexOf(key);
-  const head=`<div class="round-head"><div class="eyebrow">Round ${r.n} of 5 · Head to Head</div><h2>${esc(r.title)}</h2><p>${esc(r.blurb)}</p>${slrow('Director: you &amp; your rivals',r.n,1)}</div>`;
+  const head=`<div class="round-head"><div class="eyebrow">Round ${r.n} of 5 · Head to Head</div><h2>${esc(rTitle(key))}</h2><p>${esc(rBlurb(key))}</p>${slrow('Director: you &amp; your rivals',r.n,1)}</div>`;
   if(!me)return head+`<div class="paper center">You’re watching this one. The players are on their own phones.</div>`;
   if(!isDone(me,key))return head+vPicker(key,me);
-  const got=`<div class="paper center solo-done"><div class="eyebrow">You got</div><div class="reveal-title" style="margin:6px 0 10px">${esc(resultLabel(key,me))}</div><button class="btn small" data-act="showReveal" data-key="${key}" data-id="${me.id}">See it again</button></div>`;
+  const got=`<div class="paper center solo-done"><div class="eyebrow">You got</div><div class="reveal-title" style="margin:6px 0 10px">${esc(resultLabel(key,me))}</div><button class="btn small" data-act="showReveal" data-key="${key}" data-id="${me.id}">${key==='motive'||key==='hunk'?'Read the full story':'See it again'}</button></div>`;
   if(needSurvey(bi))return `<div class="paper svy-only">${breakInner(bi,'')}</div>`;
   /* the survey happens once, after round 1: other rounds, the pick alone makes you ready */
   if(bi!==0&&me.rd!==g.phase)setTimeout(()=>markReady(g.phase),0);
@@ -1844,6 +1844,12 @@ function vH2HTwist(){const g=S.game,me=meP();
   if(C().pooled)return envelopesHTML(me.id,ans,g.twistPick&&g.twistPick[me.id],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="h2hReady">To the writers’ room →</button></div>`);
   return head(`Plot twist: the studio mixed up the comment cards, and it took <b>${esc(poss(giver.name))}</b> notes literally. ${C().pooled?'It picked one and blew it way out of proportion. That’s your Exaggerated Plot Point: mention it at least twice in your pitch.':'Surprise! These are now major plot points you have to work into your pitch.'}`)+
    envelopesHTML(me.id,ans,g.twistPick&&g.twistPick[me.id],`<div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="h2hReady">To the writers’ room →</button></div>`);}
+/* On screen, Round 1 is clearly the heroine's name, and the hunk line only appears where it matters */
+function rTitle(k){return k==='name'?'Your Heroine’s Name':ROUNDS[k].title;}
+function rBlurb(k){const solo=S.game&&S.game.solo;
+  if(k==='name')return 'You can’t star in a holiday movie without the perfect festive name. Fate picks her first name and her last. (This is your character, not you.)';
+  if(k==='hunk')return 'Time to find the flannel-wearing, kind-hearted man who’ll make her believe in the magic of Christmas again.'+(solo?'':' Once he’s chosen, he’s off the market. (No two players can land the same hunk.)');
+  return ROUNDS[k].blurb;}
 function twistBlurb(){return S.game&&S.game.solo?'Every holiday movie needs drama before the happy ending. Answer these, then work every answer into your pitch.':ROUNDS.twist.blurb;}
 function vTwist(){
   if(S.game.h2h)return vH2HTwist();
@@ -2107,14 +2113,14 @@ A.closeModal=closeModal;
 function newDraft(version){return {version,content:clone(MARCO),mechanics:{...PROPS_MECH},custom:{},cues:{},settings:{prepMin:5,pitchMin:2,kitPlayers:8},playMode:'host',prompts:{name:'marco',career:'marco',motive:'marco',hunk:'marco',twist:'marco'}};}
 A.quickPlay=()=>{if(S.busy)return;closeModal();S.draft=newDraft('marco');S.draft.quick=true;S.draft.mechanics={...DIGITAL_MECH};S.draft.playMode='local';A.createGame();};
 function quickMenuHTML(){const online=!!S.caps.db;const kb=S.ui.kitBusy;
-  if(S.ui.qmSolo)return `<div class="eyebrow">Solo mode</div><h2>Who's the star?</h2><p class="small muted">Your name goes on the slate. Your heroine gets a name of her own in Round 1.</p>
+  if(S.ui.qmSolo)return `<div class="eyebrow">Solo mode</div><h2>Who's writing?</h2><p class="small muted">Your real name. It goes in the credits. Your heroine gets a name of her own in Round 1.</p>
     <input class="t" id="soloName" data-k="soloName" placeholder="Your name" maxlength="30" autocomplete="given-name" style="margin-top:6px">
     <div class="row" style="margin-top:14px"><button class="backbtn light" data-act="qmBack">← Back</button><span class="spacer"></span><button class="btn primary" data-act="startSolo">Action!</button></div>`;
   const opt=(act,tag,title,sub,dis)=>`<button class="choice qm" data-act="${act}" ${dis?'disabled':''}><span class="qm-tag">${tag}</span><b>${title}</b><span class="small">${sub}</span></button>`;
   return `<button class="backbtn light" data-act="closeModal" style="margin-bottom:10px">← Back to home</button><div class="eyebrow">Start a story</div><h2>How are you playing?</h2><p class="small muted">Everything’s ready to go. Just pick how you’re playing.</p>
   <div class="qm-sec">On your phones <span>digital</span></div>
   <div class="qm-list">
-   ${opt('qmSolo','Digital · 1 player','Solo mode','Just you. Roll your own heroine, fill out the studio’s test screening survey, then pitch your movie. Great for a test run or a cocoa-for-one night.')}
+   ${opt('qmSolo','Digital · 1 player','Solo mode','Just you. Roll your heroine, answer three silly questions, then pitch your movie. Great for a test run or a cocoa-for-one night.')}
    ${opt('quickH2H','Digital · 2 or 3 players','Head to Head',online?'Everyone plays on their own phone, side by side. Same rounds, one surprise we won’t spoil, and the studio picks a winner.':'Not available in this view.',!online)}
    ${opt('quickOnline','Digital · 3 to 8 players','Multiplayer',online?'Start it on your phone and friends join with a 4-letter code on theirs. Secret twists stay secret. No phone? Add them on the host’s device. Got a TV? Put it on the big screen.':'Not available in this view.',!online)}
   </div>
@@ -2655,7 +2661,7 @@ function breakInner(i,to){const qs=C().twistQuestions;const n=qs.length;const in
   return `<div class="svy" role="region" aria-label="Audience test screening survey">
    <div class="svy-hd"><div class="svy-studio">Marco’s Funhouse Studios · Audience Research</div><div class="svy-ttl">Test Screening Survey</div>
     <div class="svy-meta"><span>Comment card</span><span>${n} quick questions</span></div></div>
-   <p class="svy-intro">The studio is test-screening its next holiday movie and wants your honest opinion. Quick answers only.</p>
+   <p class="svy-intro">The studio is test-screening its next holiday movie and wants your honest opinion. Quick answers only. (There are no wrong answers. Funnier is better.)</p>
    ${Array.from({length:n},(_,k)=>item(k)).join('')}
    <div class="row svy-foot"><span class="spacer"></span><button class="btn primary" data-act="breakDone" data-to="${esc(to)}">Submit card →</button></div>
   </div>`;
