@@ -164,6 +164,8 @@ async function track(req, env) {
   if (!(await counter(env, 'track:' + (await sha(ip + ':' + today())), +env.TRACK_IP_DAILY_LIMIT || 300))) return json({ ok: true });
   const keys = [m ? e + ':' + m : e];
   if (e === 'visit' && b.n === 1) keys.push('visit_new');
+  const src = String(b.s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+  if (src && (e === 'visit' || e === 'start' || e === 'finish')) keys.push('src:' + src + ':' + e);
   await hofStub(env).fetch('https://do/track', { method: 'POST', body: JSON.stringify({ keys, day: today() }) });
   return json({ ok: true });
 }

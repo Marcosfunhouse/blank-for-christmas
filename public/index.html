@@ -3469,6 +3469,10 @@ function vAdmin(){
   ${a.loading&&!a.list?`<div class="paper center"><span class="spin-ld"></span> Loading…</div>`:''}
   ${a.tab==='stats'?(a.stats?statsHTML(a.stats):''):a.tab==='notes'&&a.notes?(a.notes.length?a.notes.map(n=>`<div class="paper adm-note"><div class="an-text">${nl2p(n.text)}</div><div class="adm-meta small">${new Date(n.created).toLocaleString()} · ${n.mode?esc(n.mode)+' game · ':''}${n.email?`<a href="mailto:${esc(n.email)}">${esc(n.email)}</a>`:'no email'}</div><div class="row" style="gap:8px">${S.ui.admDel===n.id?`<button class="btn small danger" data-act="admAct" data-a="deletenote" data-id="${n.id}">Tap again to delete</button>`:`<button class="btn small" data-act="admDelAsk" data-id="${n.id}">Delete</button>`}</div></div>`).join(''):`<div class="paper center"><p>No notes yet.</p></div>`)
    :a.list?(a.list.length?a.list.map(x=>hofPitchHTML(x,acts(x))).join(''):`<div class="paper center"><p>Nothing here right now.</p></div>`):''}`;}
+function srcTable(T,one){const S30={};Object.values(T).forEach(d=>Object.keys(d).forEach(ev=>{const m=ev.match(/^src:(.+):(visit|start|finish)$/);if(m){const o=S30[m[1]]||(S30[m[1]]={visit:0,start:0,finish:0});}}));
+  const keys=Object.keys(S30);keys.forEach(k=>['visit','start','finish'].forEach(e=>S30[k][e]=one('src:'+k+':'+e,30)));const list=keys.filter(k=>S30[k].visit||S30[k].start).sort((a,b)=>S30[b].visit-S30[a].visit);
+  return `<div class="paper"><div class="eyebrow">Where visitors came from · last 30 days</div>${list.length?`<table class="st-tbl"><thead><tr><th>Source</th><th>Visits</th><th>Games started</th><th>Finished</th></tr></thead><tbody>${list.map(k=>`<tr><td>${esc(k)}</td><td>${S30[k].visit}</td><td>${S30[k].start}</td><td>${S30[k].finish}</td></tr>`).join('')}</tbody></table>`:`<p class="small muted">No tagged visits yet.</p>`}
+    <p class="small muted" style="margin:8px 0 0">Add <b>?src=</b> to any link to label it, e.g. blankforchristmas.com/?src=ig_story. Untagged visits from Instagram, TikTok, Facebook and Google are guessed from where they came from.</p></div>`;}
 function statsHTML(j){const rows=j.rows||[];const T={};rows.forEach(r=>{(T[r.day]||(T[r.day]={}))[r.ev]=(T[r.day][r.ev]||0)+r.n;});
   const today=j.today||new Date().toISOString().slice(0,10);const dayAt=k=>new Date(Date.parse(today)-k*864e5).toISOString().slice(0,10);
   const sumE=(pre,days)=>{let t=0;for(let k=0;k<days;k++){const d=T[dayAt(k)]||{};Object.keys(d).forEach(ev=>{if(ev===pre||ev.startsWith(pre+':'))t+=d[ev];});}return t;};
@@ -3484,6 +3488,7 @@ function statsHTML(j){const rows=j.rows||[];const T={};rows.forEach(r=>{(T[r.day
    <div class="paper"><div class="eyebrow">Last 14 days</div><div class="st-chart">${bars}</div><div class="st-key"><span><i class="k1"></i>Visits</span><span><i class="k2"></i>Games started</span></div></div>
    <div class="paper"><div class="eyebrow">By mode · last 30 days</div><table class="st-tbl"><thead><tr><th>Mode</th><th>Started</th><th>Finished</th><th>Finish rate</th></tr></thead><tbody>${modes.map(mrow).join('')}</tbody></table>
     <p class="small muted" style="margin:8px 0 0">Started counts the person who set the game up (players who joined by code are below). Printed kit counts downloads.</p></div>
+   ${srcTable(T,one)}
    <div class="paper"><div class="eyebrow">Everything else</div><table class="st-tbl"><thead><tr><th></th><th>7 days</th><th>30 days</th></tr></thead><tbody>
     ${lc('join:online','Joined a Multiplayer game by code')}${lc('join:h2h','Joined a Head to Head by code')}${lc('submission','Deck the Hall of Fame submissions')}${lc('note','Notes for the studio')}${lc('hof','Opened Deck the Hall of Fame')}${lc('howto','Opened How to play')}${lc('sample','Opened the sample pitch')}${lc('roll','Scanned the randomizer QR')}${lc('kit','Kit downloads from a game menu')}</tbody></table>
     <p class="small muted" style="margin:8px 0 0">Counting since ${j.since||'today'}. Each browser tab counts as one visit per session.</p></div>`;}
@@ -3695,7 +3700,13 @@ async function webSample(prompt,opts){
   return await r.json();
 }
 /* Anonymous activity counter for the admin Stats tab. Web only; daily totals, no cookies, no IDs sent. */
-function track(e,m){if(!S.web)return;try{const body=JSON.stringify({e,m:m||'',n:arguments[2]?1:0});
+/* Where a visit came from: ?src=ig_story (or utm_source=...) on any link, else a guess from the referrer. Kept for this tab only. */
+function visitSrc(){try{let v=sessionStorage.getItem('hmh_src');if(v!==null)return v;const q=new URLSearchParams(location.search);v=q.get('src')||q.get('utm_source')||'';
+  if(!v){const r=(document.referrer||'').toLowerCase();v=/instagram/.test(r)?'instagram':/tiktok/.test(r)?'tiktok':/facebook|fb\.com/.test(r)?'facebook':/beehiiv|gooseletter/.test(r)?'gooseletter':/google\./.test(r)?'google':(r&&!r.includes(location.host))?'other_site':'';}
+  v=String(v).toLowerCase().replace(/[^a-z0-9_-]+/g,'_').slice(0,24);sessionStorage.setItem('hmh_src',v);
+  if(q.has('src')||q.has('utm_source')){['src','utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>q.delete(k));const qs=q.toString();history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);}
+  return v;}catch(e){return '';}}
+function track(e,m){if(!S.web)return;try{const body=JSON.stringify({e,m:m||'',n:arguments[2]?1:0,s:visitSrc()});
   if(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([body],{type:'text/plain'})))return;
   fetch('/api/track',{method:'POST',body,keepalive:true}).catch(()=>{});}catch(e){}}
 const gameMode=g=>!g?'':g.solo?'solo':g.h2h?'h2h':(g.playMode==='online'||g.playMode==='local'||g.playMode==='host')?g.playMode:'';
